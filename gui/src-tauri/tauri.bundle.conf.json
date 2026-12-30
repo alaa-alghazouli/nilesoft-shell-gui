@@ -1,0 +1,12 @@
+{
+  "bundle": {
+    "resources": {
+      "resources/shell/shell.dll": "shell.dll",
+      "resources/shell/shell.exe": "shell.exe",
+      "resources/shell/shell.nss": "shell.nss",
+      "resources/shell/license.txt": "LICENSE",
+      "resources/shell/readme.txt": "readme.txt",
+      "resources/shell/imports/**/*": "imports/"
+    }
+  }
+}

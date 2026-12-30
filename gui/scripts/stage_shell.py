@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Stage compiled Nilesoft Shell binaries and default imports for unified installer bundling.
+
+Copies from src/bin/ (after building src/Shell.sln) into gui/src-tauri/resources/shell/.
+"""
+
+from __future__ import annotations
+
+import shutil
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SRC_BIN = REPO_ROOT / "src" / "bin"
+DEST = REPO_ROOT / "gui" / "src-tauri" / "resources" / "shell"
+
+
+def main() -> int:
+    required = ["shell.dll", "shell.exe"]
+    missing = [f for f in required if not (SRC_BIN / f).exists()]
+    if missing:
+        print(
+            f"ERROR: Missing compiled Nilesoft Shell binaries in {SRC_BIN}: {', '.join(missing)}\n"
+            "Build src/Shell.sln in Release configuration on Windows first (see .github/workflows/gui-build.yml).",
+            file=sys.stderr,
+        )
+        return 1
+
+    if DEST.exists():
+        shutil.rmtree(DEST)
+    DEST.mkdir(parents=True, exist_ok=True)
+
+    for name in ["shell.dll", "shell.exe", "shell.nss", "license.txt", "readme.txt"]:
+        src = SRC_BIN / name
+        if src.exists():
+            shutil.copy2(src, DEST / name)
+            print(f"Staged {name}")
+
+    imports_src = SRC_BIN / "imports"
+    if imports_src.exists():
+        shutil.copytree(imports_src, DEST / "imports")
+        print("Staged imports/")
+
+    print(f"Done. Unified installer resources ready at {DEST}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
