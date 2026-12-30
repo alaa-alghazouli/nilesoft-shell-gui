@@ -4,6 +4,7 @@ import { useStudio } from '../state/store';
 import { languagesCatalog } from '../lib/catalogs';
 import { BoxEditor } from '../components/BoxEditor';
 import { ColorField } from '../components/ColorField';
+import { InfoHint } from '../components/InfoHint';
 import type { TipColors } from '../types/schema';
 
 const DELAY_PRESETS = [0, 100, 200, 400, 800, 1500];
@@ -34,9 +35,11 @@ export function SettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-          Choose how Nilesoft Shell behaves, pick your language, and customize hover tooltips.
+          Fine-tune how Nilesoft Shell behaves, pick your language, and customize hover tooltips — watch changes live in the left preview.
         </p>
       </div>
+
+      <div className="space-y-5">
 
       {/* Studio Preferences & Developer Mode */}
       <section className="studio-card space-y-4 p-5">
@@ -44,9 +47,14 @@ export function SettingsPage() {
           <div className="flex items-start gap-3">
             <Code2 size={20} style={{ color: 'var(--accent)' }} className="mt-0.5 shrink-0" aria-hidden="true" />
             <div>
-              <h2 className="text-sm font-semibold">Developer Mode</h2>
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+                Developer Mode
+                <InfoHint label="About Developer Mode">
+                  Unlocks the Developer tab in the sidebar with raw <code>.nss</code> scripts, diff viewer, 22 function namespaces, variables, loops, logs, and Windows diagnostics.
+                </InfoHint>
+              </h2>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                Optional advanced tab for power users who want custom scripts, expressions, logs, and diagnostics. Leave off for the simple view.
+                Optional advanced tab for power users. Leave off for the clean, no-code Simple Mode.
               </p>
             </div>
           </div>
@@ -67,8 +75,11 @@ export function SettingsPage() {
 
         <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-color)' }}>
           <fieldset className="space-y-1.5">
-            <legend className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            <legend className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
               Studio Appearance
+              <InfoHint label="About Studio Appearance">
+                Changes the look of this Studio window only (Light, Dark, or follow Windows). To change your right-click menu colors, visit the Appearance tab.
+              </InfoHint>
             </legend>
             <div className="flex gap-2">
               {(['system', 'light', 'dark'] as const).map((t) => (
@@ -91,8 +102,11 @@ export function SettingsPage() {
           </fieldset>
 
           <label className="space-y-1">
-            <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
               Custom Shell Install Directory (optional)
+              <InfoHint label="About Custom Install Directory">
+                Leave blank to auto-detect the installed folder. Only fill this in if you run a portable copy of Nilesoft Shell from a custom location.
+              </InfoHint>
             </span>
             <input
               type="text"
@@ -110,8 +124,11 @@ export function SettingsPage() {
         <h2 className="text-sm font-semibold">General & Exclusions</h2>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <fieldset className="space-y-2">
-            <legend className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            <legend className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
               Menu Priority
+              <InfoHint label="About Menu Priority">
+                Controls whether your custom items appear above (<strong>High</strong>) or alongside (<strong>Normal</strong>) built-in Windows items.
+              </InfoHint>
             </legend>
             <div className="flex gap-2">
               {[
@@ -138,7 +155,12 @@ export function SettingsPage() {
 
           <div className="space-y-2">
             <label htmlFor="showdelay-range" className="flex items-center justify-between text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-              <span>Submenu Open Delay</span>
+              <span className="inline-flex items-center gap-1">
+                Submenu Open Delay
+                <InfoHint label="About Submenu Open Delay">
+                  How long Windows waits when you hover over a submenu before popping it open. <strong>0–200ms</strong> feels snappy; <strong>400ms</strong> is Windows default.
+                </InfoHint>
+              </span>
               <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{s.showDelay} ms</span>
             </label>
             <input
@@ -282,7 +304,12 @@ export function SettingsPage() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <section className="studio-card space-y-3 p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Modify Existing Items</h2>
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+              Modify Existing Items
+              <InfoHint label="About Modify Existing Items">
+                Allows your Clean Up rules to rename, hide, move, reorder, or restyle built-in Windows right-click items.
+              </InfoHint>
+            </h2>
             <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
               <input
                 type="checkbox"
@@ -299,9 +326,9 @@ export function SettingsPage() {
             </legend>
             <div className="flex gap-1.5 text-xs">
               {[
-                { val: 0, label: 'Disable' },
-                { val: 1, label: 'Enable' },
-                { val: 2, label: 'Auto re-image' },
+                { val: 0, label: 'Off' },
+                { val: 1, label: 'On' },
+                { val: 2, label: 'Auto' },
               ].map((opt) => (
                 <button
                   key={opt.val}
@@ -341,7 +368,12 @@ export function SettingsPage() {
             ))}
           </div>
           <div className="space-y-1.5 border-t pt-3 text-xs" style={{ borderColor: 'var(--border-color)' }}>
-            <div className="font-medium" style={{ color: 'var(--text-muted)' }}>Auto Remove</div>
+            <div className="flex items-center gap-1 font-medium" style={{ color: 'var(--text-muted)' }}>
+              <span>Auto Remove</span>
+              <InfoHint label="About Auto Remove">
+                Automatically cleans up duplicate entries, greyed-out disabled items, or leftover back-to-back divider lines.
+              </InfoHint>
+            </div>
             <div className="flex flex-wrap gap-4">
               {(['duplicate', 'disabled', 'separator'] as const).map((k) => (
                 <label key={k} className="inline-flex cursor-pointer items-center gap-1.5 capitalize">
@@ -413,6 +445,9 @@ export function SettingsPage() {
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Info size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
             Tooltips
+            <InfoHint label="About Tooltips">
+              Controls the hover description cards shown inside your Windows right-click menu. Changes update immediately in the preview on the right.
+            </InfoHint>
           </h2>
           <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
             <input
@@ -461,14 +496,14 @@ export function SettingsPage() {
             />
           </label>
           <label className="space-y-1 text-xs">
-            <span style={{ color: 'var(--text-muted)' }}>Duration (sec)</span>
+            <span style={{ color: 'var(--text-muted)' }}>Duration (sec, 0–10)</span>
             <input
               type="number"
-              min={0.5}
-              max={30}
+              min={0}
+              max={10}
               step={0.5}
               value={s.tip.time}
-              onChange={(e) => setSettings((p) => ({ ...p, tip: { ...p.tip, time: Number(e.target.value) || 1.5 } }))}
+              onChange={(e) => setSettings((p) => ({ ...p, tip: { ...p.tip, time: Math.min(10, Math.max(0, Number(e.target.value) || 0)) } }))}
               className="studio-input py-1 text-xs"
             />
           </label>
@@ -552,6 +587,9 @@ export function SettingsPage() {
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Globe size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
             Localization ({languagesCatalog.length} bundled packs)
+            <InfoHint label="About Localization">
+              Switches the language of built-in Nilesoft Shell menus and labels. Arabic (<code>ar</code>) also supports Right-to-Left layout in Appearance → Layout &amp; Tip.
+            </InfoHint>
           </h2>
           {selectedLang?.rtl && (
             <span className="rounded-full px-2.5 py-0.5 text-[11px] font-medium" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
@@ -643,6 +681,7 @@ export function SettingsPage() {
           )}
         </div>
       </section>
+      </div>
     </div>
   );
 }

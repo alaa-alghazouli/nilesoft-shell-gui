@@ -5,6 +5,7 @@ import { idsCatalog } from '../lib/catalogs';
 import { uid } from '../lib/defaults';
 import { IconGlyph } from '../components/IconGlyph';
 import { IconPickerDialog } from '../components/IconPickerDialog';
+import { InfoHint } from '../components/InfoHint';
 import type { CleanupRule, FindMatchMode, IconRef } from '../types/schema';
 
 const MATCH_MODES: Array<{ id: FindMatchMode; label: string; preview: string }> = [
@@ -28,6 +29,7 @@ export function CleanupPage() {
 
   const curated = config.cleanupRules.filter((r) => r.curated);
   const custom = config.cleanupRules.filter((r) => !r.curated);
+  const activeCount = config.cleanupRules.filter((r) => r.enabled).length;
 
   const patchRule = (id: string, patch: Partial<CleanupRule>) => {
     updateConfig((p) => ({
@@ -66,19 +68,27 @@ export function CleanupPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Clean Up Windows Menu</h1>
-        <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-          Hide, move, or rename built-in Windows options you rarely use.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Clean Up Windows Menu</h1>
+          <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
+            Declutter built-in Windows options by removing, hiding, renaming, or tucking them into a neat submenu.
+          </p>
+        </div>
+        <span className="studio-pill" style={{ color: 'var(--accent)', borderColor: 'color-mix(in oklab, var(--accent) 35%, var(--border-color))', background: 'var(--accent-soft)' }}>
+          {activeCount} active rule{activeCount === 1 ? '' : 's'}
+        </span>
       </div>
 
       {/* Curated Windows Clutter Board */}
       <section className="studio-card space-y-4 p-5">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Filter size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
             Common Windows Clutter Board ({curated.length} rules)
+            <InfoHint label="About cleanup actions">
+              <strong>Remove</strong> deletes the item completely. <strong>Hide</strong> keeps it available when holding Shift. <strong>Keep / Modify</strong> leaves it visible so you can move it into a submenu (like <em>More options</em>), rename it, or give it a new icon.
+            </InfoHint>
           </h2>
         </div>
 
@@ -148,8 +158,13 @@ export function CleanupPage() {
 
       {/* Custom Modify Rule Builder */}
       <section className="studio-card space-y-4 p-5">
-        <h2 className="text-sm font-semibold">Custom Modify Rule Builder</h2>
-        <form onSubmit={addCustomRule} className="studio-subcard grid grid-cols-1 items-end gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_170px_130px_auto]">
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-sm font-semibold">Custom Modify Rule Builder</h2>
+          <InfoHint label="About Custom Rules">
+            Create rules for third-party app items (like Dropbox, 7-Zip, or Adobe) by matching the text shown in the Windows right-click menu.
+          </InfoHint>
+        </div>
+        <form onSubmit={addCustomRule} className="studio-subcard grid grid-cols-1 items-end gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_190px_130px_auto]">
           <label className="space-y-1 text-xs">
             <span style={{ color: 'var(--text-muted)' }}>Rule Label</span>
             <input type="text" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="e.g. Hide Dropbox" className="studio-input py-1.5 text-xs" />
@@ -159,7 +174,12 @@ export function CleanupPage() {
             <input type="text" value={newFind} onChange={(e) => setNewFind(e.target.value)} placeholder="e.g. Dropbox" className="studio-input py-1.5 text-xs" />
           </label>
           <label className="space-y-1 text-xs">
-            <span style={{ color: 'var(--text-muted)' }}>Match Mode</span>
+            <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+              Match Mode
+              <InfoHint label="About Match Mode">
+                Choose how strictly to match menu item text — e.g. <em>Contains</em> matches anywhere, <em>Whole word</em> avoids partial matches, and <em>!</em> modes exclude matching items.
+              </InfoHint>
+            </span>
             <select value={newMode} onChange={(e) => setNewMode(e.target.value as FindMatchMode)} className="studio-input py-1.5 text-xs">
               {MATCH_MODES.map((m) => (
                 <option key={m.id} value={m.id}>{m.label} ({m.preview})</option>

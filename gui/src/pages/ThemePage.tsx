@@ -2,9 +2,9 @@ import { useRef, useState } from 'react';
 import { Download, Plus, Trash2, Upload } from 'lucide-react';
 import { useStudio } from '../state/store';
 import { themePresetsCatalog, type ThemePreset } from '../lib/catalogs';
-import { LiveMenuPreview } from '../components/LiveMenuPreview';
 import { ColorField } from '../components/ColorField';
 import { BoxEditor } from '../components/BoxEditor';
+import { InfoHint } from '../components/InfoHint';
 import type { GradientStop, StateColorMatrix, ThemeConfig } from '../types/schema';
 
 type ThemeSection = 'presets' | 'base' | 'items' | 'frame' | 'symbols' | 'layout';
@@ -85,10 +85,10 @@ export function ThemePage() {
 
   const tabs: Array<{ id: ThemeSection; label: string }> = [
     { id: 'presets', label: 'Presets' },
-    { id: 'base', label: 'Background & Gradient' },
-    { id: 'items', label: 'Items & States' },
-    { id: 'frame', label: 'Border, Shadow & Font' },
-    { id: 'symbols', label: 'Symbols & Images' },
+    { id: 'base', label: 'Background' },
+    { id: 'items', label: 'Items' },
+    { id: 'frame', label: 'Frame & Font' },
+    { id: 'symbols', label: 'Icons' },
     { id: 'layout', label: 'Layout & Tip' },
   ];
 
@@ -127,11 +127,8 @@ export function ThemePage() {
         </div>
       </div>
 
-      {/* Live Preview */}
-      <LiveMenuPreview theme={t} tipSettings={config.settings.tip} />
-
-      {/* Section tabs */}
-      <div role="tablist" aria-label="Theme studio sections" className="flex overflow-x-auto border-b" style={{ borderColor: 'var(--border-color)' }}>
+      {/* Section tabs (preview stays pinned in left rail) */}
+      <div role="tablist" aria-label="Theme studio sections" className="flex flex-wrap border-b" style={{ borderColor: 'var(--border-color)' }}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -140,7 +137,7 @@ export function ThemePage() {
             id={`theme-tab-${tab.id}`}
             aria-selected={section === tab.id}
             onClick={() => setSection(tab.id)}
-            className="shrink-0 px-4 py-2.5 text-sm font-medium"
+            className="shrink-0 px-3 py-2.5 text-xs font-medium sm:text-sm"
             style={{ color: section === tab.id ? 'var(--accent)' : 'var(--text-muted)' }}
           >
             {tab.label}
@@ -191,7 +188,12 @@ export function ThemePage() {
           <div role="tabpanel" aria-labelledby="theme-tab-base" className="space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <label className="space-y-1">
-                <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Base Theme (<code>name</code>)</span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                  Base Theme
+                  <InfoHint label="About Base Theme">
+                    Selects the built-in foundation style (<em>modern</em> for rounded Windows 11 menus, <em>classic</em> for sharp Win32 menus, or <em>white/black</em>).
+                  </InfoHint>
+                </span>
                 <select value={t.name} onChange={(e) => setTheme((p) => ({ ...p, name: e.target.value }))} className="studio-input">
                   {['modern', 'classic', 'white', 'black', 'auto'].map((n) => (
                     <option key={n} value={n}>{n}</option>
@@ -199,7 +201,12 @@ export function ThemePage() {
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Dark Mode (<code>dark</code>)</span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                  Dark Mode
+                  <InfoHint label="About Dark Mode">
+                    Follows your Windows light/dark theme automatically, or locks your context menu to Dark or Light.
+                  </InfoHint>
+                </span>
                 <select
                   value={t.dark === 'auto' ? 'auto' : String(t.dark)}
                   onChange={(e) => setTheme((p) => ({ ...p, dark: e.target.value === 'auto' ? 'auto' : e.target.value === 'true' }))}
@@ -211,7 +218,12 @@ export function ThemePage() {
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>View Density (<code>view</code>)</span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                  View Density
+                  <InfoHint label="About View Density">
+                    Adjusts row spacing and height across every menu — <em>compact</em> fits more items, <em>large/wide</em> gives extra breathing room.
+                  </InfoHint>
+                </span>
                 <select value={t.view} onChange={(e) => setTheme((p) => ({ ...p, view: e.target.value }))} className="studio-input">
                   {['auto', 'compact', 'small', 'medium', 'large', 'wide'].map((v) => (
                     <option key={v} value={v}>{v}</option>
@@ -253,17 +265,24 @@ export function ThemePage() {
                 </button>
               </label>
               <label className="space-y-1 text-xs">
-                <span style={{ color: 'var(--text-muted)' }}>Backdrop Effect</span>
+                <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+                  Backdrop Effect
+                  <InfoHint label="About Backdrop Effect">
+                    <strong>Solid</strong> uses a flat color. <strong>Transparent</strong> reveals the desktop. <strong>Blur</strong> adds frosted blur. <strong>Acrylic</strong>, <strong>Mica</strong>, and <strong>Tabbed</strong> use Windows 11 glass surfaces.
+                  </InfoHint>
+                </span>
                 <select
                   value={String(t.background.effect)}
                   onChange={(e) => setTheme((p) => ({ ...p, background: { ...p.background, effect: e.target.value === 'auto' ? 'auto' : Number(e.target.value) } }))}
                   className="studio-input py-1.5 text-xs"
                 >
                   <option value="auto">Auto</option>
-                  <option value="0">0 — Disable (solid)</option>
+                  <option value="0">0 — Solid (disable)</option>
                   <option value="1">1 — Transparent</option>
                   <option value="2">2 — Blur</option>
                   <option value="3">3 — Acrylic</option>
+                  <option value="4">4 — Mica (Win11)</option>
+                  <option value="5">5 — Tabbed (Win11)</option>
                 </select>
               </label>
             </div>

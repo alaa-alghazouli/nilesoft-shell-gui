@@ -47,8 +47,6 @@ interface StudioContextValue {
   createProfile: (name: string) => Promise<void>;
   exportConfigJson: (kind: 'full' | 'theme') => void;
   importConfigJson: (raw: string, kind: 'full' | 'theme') => void;
-  showWizard: boolean;
-  setShowWizard: (v: boolean) => void;
   uiTheme: 'system' | 'light' | 'dark';
   setUiTheme: (t: 'system' | 'light' | 'dark') => void;
   previewMode: boolean;
@@ -73,7 +71,6 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [profiles, setProfiles] = useState<ProfileEntry[]>([]);
   const [systemFonts, setSystemFonts] = useState<string[]>(['Segoe UI', 'Consolas', 'Inter']);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [showWizard, setShowWizard] = useState(false);
   const [uiTheme, setUiTheme] = useState<'system' | 'light' | 'dark'>(() => {
     try {
       const s = localStorage.getItem('nilesoft-studio.ui-theme');
@@ -85,6 +82,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   });
 
   const compileTimer = useRef<number | null>(null);
+  const savedJsonRef = useRef<string | null>(null);
   const previewMode = !isTauriRuntime();
 
   const notify = useCallback((message: string, tone: ToastItem['tone'] = 'info') => {
@@ -137,6 +135,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         const loaded = await backend.loadConfig();
         if (!mounted) return;
         setConfig(loaded);
+        savedJsonRef.current = JSON.stringify(loaded);
         const out = await backend.compilePreview(loaded);
         if (!mounted) return;
         setCompiled(out);
@@ -154,9 +153,6 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setBackups(bks);
         setProfiles(profs);
         setSystemFonts(fonts);
-        if (!loaded.onboardingCompleted) {
-          setShowWizard(true);
-        }
       } catch (err) {
         notify(`Initial load failed: ${String(err)}`, 'error');
       } finally {
@@ -193,7 +189,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), prev]);
         setFuture([]);
       }
-      setDirty(true);
+      setDirty(savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current);
       return next;
     });
   }, []);
@@ -204,7 +200,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), prev]);
         setFuture([]);
       }
-      setDirty(true);
+      setDirty(savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current);
       return next;
     });
   }, []);
@@ -217,7 +213,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setFuture((f) => [cur, ...f.slice(0, MAX_HISTORY - 1)]);
         return previous;
       });
-      setDirty(true);
+      setDirty(savedJsonRef.current === null ? true : JSON.stringify(previous) !== savedJsonRef.current);
       return p.slice(0, -1);
     });
   }, []);
@@ -230,7 +226,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), cur]);
         return next;
       });
-      setDirty(true);
+      setDirty(savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current);
       return f.slice(1);
     });
   }, []);
@@ -239,6 +235,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     setApplying(true);
     try {
       const res = await backend.applyConfig(config, config.shellInstallDir);
+      savedJsonRef.current = JSON.stringify(config);
       setDirty(false);
       const out = await backend.compilePreview(config);
       setCompiled(out);
@@ -285,6 +282,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       setFuture([]);
       await backend.saveConfig(next, next.shellInstallDir);
       setProfiles(await backend.listProfiles(profileId, next.shellInstallDir));
+      savedJsonRef.current = JSON.stringify(next);
       setDirty(false);
       notify(`Switched to profile "${profileId}".`, 'info');
     } catch (err) {
@@ -386,8 +384,6 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     createProfile,
     exportConfigJson,
     importConfigJson,
-    showWizard,
-    setShowWizard,
     uiTheme,
     setUiTheme,
     previewMode,
@@ -396,7 +392,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     undo, redo, dirty, applying, compiled, existingFiles, systemStatus, backups, profiles,
     systemFonts, toasts, notify, dismissToast, refreshSystem, applyNow, createBackupNow,
     restoreBackupNow, switchProfile, createProfile, exportConfigJson, importConfigJson,
-    showWizard, uiTheme, previewMode,
+    uiTheme, previewMode,
   ]);
 
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;

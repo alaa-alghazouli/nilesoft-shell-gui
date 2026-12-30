@@ -33,6 +33,7 @@ import { commandsCatalog } from '../lib/catalogs';
 import { IconGlyph } from '../components/IconGlyph';
 import { IconPickerDialog } from '../components/IconPickerDialog';
 import { ConditionPicker } from '../components/ConditionPicker';
+import { InfoHint } from '../components/InfoHint';
 import type {
   IconRef,
   ItemNodeData,
@@ -149,8 +150,8 @@ function SortableTreeRow({
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.65 : node.enabled ? 1 : 0.55,
-    marginInlineStart: depth * 18,
+    opacity: isDragging ? 0.65 : node.enabled ? 1 : 0.52,
+    marginInlineStart: depth * 12,
   };
 
   const label =
@@ -469,8 +470,11 @@ export function MenusPage() {
 
       {/* Starter Packs strip */}
       <section className="studio-card p-4">
-        <div className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
-          Ready-to-Use Menu Packs (click to turn on or off)
+        <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+          <span>Ready-to-Use Menu Packs</span>
+          <InfoHint label="About Starter Menu Packs">
+            One-click bundles of popular commands (Terminal, File Manage, Go To, Taskbar, Developer). Toggle any pack on to add it to your menu tree where you can customize or delete individual items.
+          </InfoHint>
         </div>
         <div className="flex flex-wrap gap-2">
           {STARTER_PACKS.map((pack) => {
@@ -502,7 +506,7 @@ export function MenusPage() {
       </div>
 
       {/* Split Tree + Inspector */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
         {/* Tree Panel */}
         <section className="studio-card scroller max-h-[68vh] space-y-3 overflow-y-auto p-4">
           <div className="flex items-center justify-between text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -625,7 +629,12 @@ export function MenusPage() {
                   {/* Quick properties grid */}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
                     <label className="space-y-1">
-                      <span style={{ color: 'var(--text-muted)' }}>Shortcut Label</span>
+                      <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+                        Shortcut Label
+                        <InfoHint label="About Shortcut Label">
+                          Display hint shown on the right side of the menu row (e.g. <code>Ctrl+T</code>). Cosmetic only — does not register a global hotkey.
+                        </InfoHint>
+                      </span>
                       <input
                         type="text"
                         value={selectedNode.keys ?? ''}
@@ -635,7 +644,12 @@ export function MenusPage() {
                       />
                     </label>
                     <label className="space-y-1">
-                      <span style={{ color: 'var(--text-muted)' }}>Show As</span>
+                      <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+                        Show As
+                        <InfoHint label="About Show As">
+                          <strong>Normal</strong> is clickable, <strong>Hidden</strong> shows only with Shift, <strong>Disable</strong> greys it out, <strong>Static</strong> stays non-clickable, and <strong>Label</strong> renders as a section header.
+                        </InfoHint>
+                      </span>
                       <select
                         value={selectedNode.vis ?? 'normal'}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, vis: e.target.value } : n))}
@@ -662,7 +676,12 @@ export function MenusPage() {
                       </select>
                     </label>
                     <label className="space-y-1">
-                      <span style={{ color: 'var(--text-muted)' }}>Order in Menu</span>
+                      <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+                        Order in Menu
+                        <InfoHint label="About Order in Menu">
+                          Use <code>top</code>, <code>bottom</code>, <code>auto</code>, or a number like <code>1</code> to control where this item appears in the right-click menu.
+                        </InfoHint>
+                      </span>
                       <input
                         type="text"
                         value={selectedNode.pos ?? ''}
@@ -760,18 +779,18 @@ export function MenusPage() {
                       </select>
                     </label>
                     <label className="space-y-1">
-                      <span style={{ color: 'var(--text-muted)' }}>Time (s)</span>
+                      <span style={{ color: 'var(--text-muted)' }}>Time (0–10s)</span>
                       <input
                         type="number"
-                        min={0.5}
-                        max={30}
+                        min={0}
+                        max={10}
                         step={0.5}
                         value={selectedNode.tip?.time ?? ''}
                         placeholder="auto"
                         onChange={(e) =>
                           patchSelected((n) =>
                             n.kind === 'menu' || n.kind === 'item'
-                              ? { ...n, tip: n.tip ? { ...n.tip, time: e.target.value ? Number(e.target.value) : null } : null }
+                              ? { ...n, tip: n.tip ? { ...n.tip, time: e.target.value ? Math.min(10, Math.max(0, Number(e.target.value))) : null } : null }
                               : n,
                           )
                         }
@@ -813,14 +832,13 @@ export function MenusPage() {
                             className="studio-input py-1.5 text-xs"
                           >
                             <option value="cmd">cmd (app / URI / file)</option>
-                            <option value="cmd-prompt">cmd-prompt</option>
-                            <option value="cmd-line">cmd-line</option>
+                            <option value="cmd-prompt">cmd-prompt (CMD)</option>
+                            <option value="cmd-line">cmd-line (CMD)</option>
+                            <option value="cmd-powershell">cmd-powershell</option>
                             <option value="cmd-ps">cmd-ps (PowerShell)</option>
                             <option value="cmd-pwsh">cmd-pwsh (PS 7+)</option>
                             <option value="cmd-explorer">cmd-explorer</option>
                             <option value="cmd-shell">cmd-shell</option>
-                            <option value="cmd-open">cmd-open</option>
-                            <option value="run">run</option>
                             <option value="expr">Expression / command.*</option>
                             {config.developerMode && <option value="multi">Multi-step (Dev)</option>}
                           </select>
@@ -840,13 +858,25 @@ export function MenusPage() {
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <label className="space-y-1">
-                          <span style={{ color: 'var(--text-muted)' }}>Arguments (<code>args</code>)</span>
+                          <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+                            Arguments (<code>args</code>)
+                            {['cmd-line', 'cmd-prompt', 'cmd-powershell', 'cmd-ps', 'cmd-pwsh', 'cmd-explorer', 'cmd-shell'].includes(selectedNode.cmdType) && (
+                              <InfoHint label="About Arguments with command shorthands">
+                                Put arguments directly in <strong>Command / Target</strong> when using <code>{selectedNode.cmdType}</code> — Nilesoft Shell forbids combining <code>args=</code> with <code>cmd-*</code> shorthands.
+                              </InfoHint>
+                            )}
+                          </span>
                           <input
                             type="text"
+                            disabled={['cmd-line', 'cmd-prompt', 'cmd-powershell', 'cmd-ps', 'cmd-pwsh', 'cmd-explorer', 'cmd-shell'].includes(selectedNode.cmdType)}
                             value={selectedNode.args ?? ''}
                             onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, args: e.target.value || null } : n))}
-                            placeholder='"@sel.path"'
-                            className="studio-input py-1 font-mono text-xs"
+                            placeholder={
+                              ['cmd-line', 'cmd-prompt', 'cmd-powershell', 'cmd-ps', 'cmd-pwsh', 'cmd-explorer', 'cmd-shell'].includes(selectedNode.cmdType)
+                                ? 'Included in Command / Target above'
+                                : '"@sel.path"'
+                            }
+                            className="studio-input py-1 font-mono text-xs disabled:opacity-50"
                           />
                         </label>
                         <label className="space-y-1">
@@ -869,7 +899,10 @@ export function MenusPage() {
                             onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, admin: e.target.checked } : n))}
                             className="accent-[var(--accent)]"
                           />
-                          <span>Run as Admin (UAC)</span>
+                          <span>Run as Admin</span>
+                          <InfoHint label="About Run as Admin">
+                            Launches this command elevated with Windows Administrator permission (UAC prompt).
+                          </InfoHint>
                         </label>
                         <label className="inline-flex items-center gap-1.5">
                           <input
@@ -879,6 +912,9 @@ export function MenusPage() {
                             className="accent-[var(--accent)]"
                           />
                           <span>Wait</span>
+                          <InfoHint label="About Wait">
+                            Waits for the command to finish before closing or running any follow-up step.
+                          </InfoHint>
                         </label>
                         <select
                           aria-label="Window style"
