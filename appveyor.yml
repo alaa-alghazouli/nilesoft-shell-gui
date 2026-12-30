@@ -15,12 +15,6 @@ branches:
     - main
     - /^v\d+\.\d+\.\d+.*$/
 
-# Note: keep caches lean so AppVeyor's free cache limit is respected.
-cache:
-  - '%USERPROFILE%\.cargo\registry'
-  - '%USERPROFILE%\.cargo\git'
-  - '%APPVEYOR_BUILD_FOLDER%\gui\node_modules -> gui\package-lock.json'
-
 init:
   - ps: |
       # Select Python 3.12 (or fall back to whichever Python 3.x is installed)
@@ -37,49 +31,55 @@ init:
       node --version
       npm --version
 
-      # Install or update Rust stable for MSVC
+      # Seed NSIS 3.11 into Tauri's cache and PATH (AppVeyor's preinstalled NSIS lacks Win\RestartManager.nsh)
+      $nsisZip = "$env:TEMP\nsis-3.11.zip"
+      $nsisExtract = "$env:TEMP\nsis-extract"
+      $tauriNsis = "$env:LOCALAPPDATA\tauri\NSIS"
+      Invoke-WebRequest -Uri "https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.11/nsis-3.11.zip" -OutFile $nsisZip
+      if (Test-Path $nsisExtract) { Remove-Item $nsisExtract -Recurse -Force }
+      Expand-Archive -Path $nsisZip -DestinationPath $nsisExtract -Force
+      $makensis = Get-ChildItem -Path $nsisExtract -Filter "makensis.exe" -Recurse | Select-Object -First 1
+      if (-not $makensis) { throw "makensis.exe not found inside nsis-3.11.zip" }
+      if (Test-Path $tauriNsis) { Remove-Item $tauriNsis -Recurse -Force }
+      New-Item -ItemType Directory -Force -Path $tauriNsis | Out-Null
+      Copy-Item -Path "$($makensis.DirectoryName)\*" -Destination $tauriNsis -Recurse -Force
+      if (-not (Test-Path "$tauriNsis\Include\Win\RestartManager.nsh")) {
+        throw "Win\RestartManager.nsh missing from staged NSIS 3.11"
+      }
+      # Update process and persistent PATH for subsequent cmd/ps steps
+      $env:PATH = "$tauriNsis;" + (($env:PATH -split ';' | Where-Object { $_ -and ($_ -notmatch '\\NSIS(\\|$)') }) -join ';')
+      [Environment]::SetEnvironmentVariable("PATH", $env:PATH, "Process")
+      Write-Host "Staged NSIS at $tauriNsis"
+      & "$tauriNsis\makensis.exe" /VERSION
+
+      # Install Rust stable for MSVC if not present
       if (-not (Test-Path "$env:USERPROFILE\.cargo\bin\cargo.exe")) {
         Invoke-WebRequest -Uri "https://win.rustup.rs" -OutFile "$env:TEMP\rustup-init.exe"
-        & "$env:TEMP\rustup-init.exe" -y --default-toolchain stable --default-host x86_64-pc-windows-msvc --profile minimal
+        cmd /c "`"$env:TEMP\rustup-init.exe`" -y --default-toolchain stable --default-host x86_64-pc-windows-msvc --profile minimal"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         Remove-Item "$env:TEMP\rustup-init.exe" -Force
       }
       $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
-      rustup target add $env:RUST_TARGET
+      cmd /c "rustup target add $env:RUST_TARGET"
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       rustc --version
       cargo --version
 
 install:
   - cmd: nuget restore src\Shell.sln
-  - ps: |
-      Push-Location gui
-      npm ci
-      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      Pop-Location
+  - cmd: pushd gui && npm ci && popd
 
 before_build:
-  - ps: |
-      Push-Location gui
-      npm run typecheck
-      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      npm test
-      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      Pop-Location
+  - cmd: pushd gui && npm run typecheck && npm test && popd
 
 build_script:
   - cmd: msbuild /m /p:Configuration=release /p:Platform=%SHELL_PLATFORM% src\Shell.sln
   - cmd: python gui\scripts\stage_shell.py
-  - ps: |
-      Push-Location gui\src-tauri
-      cargo test --lib
-      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      Pop-Location
-
-      Push-Location gui
-      # AppVeyor sets CI=True (capital T), which Tauri CLI's clap parser rejects.
-      $env:CI = "true"
-      npx tauri build --config src-tauri/tauri.bundle.conf.json --target $env:RUST_TARGET
-      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      Pop-Location
+  # Build unified NSIS + MSI installer first, then run Rust unit tests reusing the same release target deps
+  # (avoids compiling all Tauri crates twice in debug + release on AppVeyor's 2-vCPU VM).
+  # AppVeyor sets CI=True (capital T), which Tauri CLI's clap parser rejects.
+  - cmd: set "CI=true" && pushd gui && npx tauri build --config src-tauri/tauri.bundle.conf.json --target %RUST_TARGET% && popd
+  - cmd: pushd gui\src-tauri && cargo test --lib --release --target %RUST_TARGET% && popd
 
 after_build:
   - ps: |
