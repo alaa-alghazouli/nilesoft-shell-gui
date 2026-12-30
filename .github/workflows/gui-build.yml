@@ -84,22 +84,20 @@ jobs:
         working-directory: gui/src-tauri
         run: cargo test --lib
 
-      - name: Build unified NSIS + MSI installer (Shell + Studio)
+      - name: Build unified NSIS installer (Shell + Studio)
         working-directory: gui
         run: npx tauri build --config src-tauri/tauri.bundle.conf.json --target ${{ matrix.target }}
 
-      - name: Collect installers and compute SHA256 checksums
+      - name: Collect installer and log SHA256 checksum
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist-release | Out-Null
           $nsis = "gui/src-tauri/target/${{ matrix.target }}/release/bundle/nsis"
-          $msi  = "gui/src-tauri/target/${{ matrix.target }}/release/bundle/msi"
           if (Test-Path $nsis) { Copy-Item "$nsis/*.exe" dist-release/ -Force }
-          if (Test-Path $msi)  { Copy-Item "$msi/*.msi"  dist-release/ -Force }
           Get-ChildItem dist-release -File | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$hash  $($_.Name)"
-          } | Set-Content -Encoding ascii "dist-release/SHA256SUMS-${{ matrix.shell_platform }}.txt"
+            Write-Host "SHA256  $hash  $($_.Name)"
+          }
           Get-ChildItem dist-release
 
       - name: Upload Windows installer artifacts
@@ -121,14 +119,25 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Merge SHA256 checksums
+      - name: Build SHA256 checksum section for release notes
         run: |
-          cat release-assets/SHA256SUMS-*.txt > release-assets/SHA256SUMS.txt
-          rm -f release-assets/SHA256SUMS-*.txt
+          {
+            echo "### SHA256 Checksums"
+            echo ""
+            echo "| File | SHA256 |"
+            echo "| --- | --- |"
+            for f in release-assets/*.exe; do
+              [ -f "$f" ] || continue
+              hash=$(sha256sum "$f" | awk '{print $1}')
+              echo "| \`$(basename "$f")\` | \`$hash\` |"
+            done
+          } > release-notes.md
+          cat release-notes.md
           ls -lh release-assets
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: release-assets/*
+          body_path: release-notes.md
+          files: release-assets/*.exe

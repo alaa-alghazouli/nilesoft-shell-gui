@@ -12,7 +12,7 @@ body:
       label: Component
       options:
         - Nilesoft Shell Studio (GUI)
-        - Unified Windows Installer (NSIS / MSI)
+        - Unified Windows Installer (NSIS)
         - Portable Executable
         - Generated .nss / Compiler
         - Core Shell (shell.dll / shell.exe)

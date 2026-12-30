@@ -27,7 +27,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": ["nsis"],
     "category": "Utility",
     "publisher": "Nilesoft Shell Studio (Community Fork)",
     "copyright": "Nilesoft Shell (c) Nilesoft; Studio GUI (c) Nilesoft Shell Studio Contributors",

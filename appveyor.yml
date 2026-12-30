@@ -75,7 +75,7 @@ before_build:
 build_script:
   - cmd: msbuild /m /p:Configuration=release /p:Platform=%SHELL_PLATFORM% src\Shell.sln
   - cmd: python gui\scripts\stage_shell.py
-  # Build unified NSIS + MSI installer first, then run Rust unit tests reusing the same release target deps
+  # Build unified NSIS installer first, then run Rust unit tests reusing the same release target deps
   # (avoids compiling all Tauri crates twice in debug + release on AppVeyor's 2-vCPU VM).
   # AppVeyor sets CI=True (capital T), which Tauri CLI's clap parser rejects.
   - cmd: set "CI=true" && pushd gui && npx tauri build --config src-tauri/tauri.bundle.conf.json --target %RUST_TARGET% && popd
@@ -85,13 +85,11 @@ after_build:
   - ps: |
       New-Item -ItemType Directory -Force -Path dist-release | Out-Null
       $nsis = "gui\src-tauri\target\$env:RUST_TARGET\release\bundle\nsis"
-      $msi  = "gui\src-tauri\target\$env:RUST_TARGET\release\bundle\msi"
       if (Test-Path $nsis) { Copy-Item "$nsis\*.exe" dist-release\ -Force }
-      if (Test-Path $msi)  { Copy-Item "$msi\*.msi"  dist-release\ -Force }
       Get-ChildItem dist-release -File | ForEach-Object {
         $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-        "$hash  $($_.Name)"
-      } | Set-Content -Encoding ascii "dist-release\SHA256SUMS-$env:SHELL_PLATFORM.txt"
+        Write-Host "SHA256  $hash  $($_.Name)"
+      }
       Get-ChildItem dist-release | Format-Table Name, Length
 
 # Tests already run in before_build and build_script.

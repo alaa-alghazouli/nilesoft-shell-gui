@@ -11,4 +11,4 @@ If you discover a security issue in **Nilesoft Shell Studio** (`gui/`), the unif
 
 - The unified installer requests Administrator privileges (UAC) solely to install into `C:\Program Files\Nilesoft Shell Studio`, scope Modify permissions on user-editable config directories (`shell.nss`, `imports\gui`, `imports\custom`, `.studio`, `.backups`), and register/unregister Nilesoft Shell COM extensions via `shell.exe`.
 - Studio does **not** perform DLL injection itself or collect telemetry.
-- All release installers are built publicly in GitHub Actions with `SHA256SUMS.txt` checksums published alongside every tagged release.
+- All release installers are built publicly with SHA256 checksums published in each release's notes.
