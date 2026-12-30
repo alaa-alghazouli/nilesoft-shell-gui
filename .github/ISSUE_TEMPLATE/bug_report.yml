@@ -1,0 +1,61 @@
+name: Bug Report
+description: Report a bug in Nilesoft Shell Studio or the unified installer
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! For bugs in the core `shell.dll` scripting engine itself, please consider also checking [moudey/Shell](https://github.com/moudey/Shell/issues).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Nilesoft Shell Studio (GUI)
+        - Unified Windows Installer (NSIS / MSI)
+        - Portable Executable
+        - Generated .nss / Compiler
+        - Core Shell (shell.dll / shell.exe)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version & Architecture
+      placeholder: e.g. v0.1.0 (x64)
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Windows Version
+      options:
+        - Windows 11 (24H2+)
+        - Windows 11 (23H2 or earlier)
+        - Windows 10
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open Nilesoft Shell Studio
+        2. Go to ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Screenshots (optional)
+      description: Paste relevant lines from Developer Mode -> shell.log Viewer, or attach a screenshot.
+      render: text

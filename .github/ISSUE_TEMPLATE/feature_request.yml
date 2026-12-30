@@ -1,0 +1,28 @@
+name: Feature Request
+description: Suggest an improvement for Nilesoft Shell Studio
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What would you like to add or improve?
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Why is this useful?
+      description: Describe the workflow or user problem this solves.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Target Audience
+      options:
+        - Everyone (Simple Mode)
+        - Power Users (Developer Mode)
+        - Installer / Packaging
+    validations:
+      required: true

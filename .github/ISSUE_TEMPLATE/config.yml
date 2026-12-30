@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Official Nilesoft Shell Documentation
+    url: https://nilesoft.org/docs
+    about: Reference documentation for .nss configuration, properties, and functions.
+  - name: Upstream Nilesoft Shell Issues (moudey/Shell)
+    url: https://github.com/moudey/Shell/issues
+    about: Report core shell.dll / Explorer integration bugs directly upstream.
+  - name: Discussions & Questions
+    url: https://github.com/alaa-alghazouli/Shell/discussions
+    about: Ask questions, share themes, or discuss ideas.
