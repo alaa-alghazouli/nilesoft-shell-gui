@@ -33,7 +33,7 @@
     "copyright": "Nilesoft Shell (c) Nilesoft; Studio GUI (c) Nilesoft Shell Studio Contributors",
     "license": "MIT",
     "licenseFile": "../../LICENSE",
-    "homepage": "https://github.com/alaa-alghazouli/nilesoft-shell-studio",
+    "homepage": "https://github.com/alaa-alghazouli/nilesoft-shell-gui",
     "shortDescription": "Visual Windows context menu manager powered by Nilesoft Shell",
     "longDescription": "Nilesoft Shell Studio is a community-maintained, no-code desktop GUI and unified installer for the MIT-licensed Nilesoft Shell context menu extender.",
     "icon": [

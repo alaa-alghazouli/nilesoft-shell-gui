@@ -6,10 +6,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/alaa-alghazouli/nilesoft-shell-studio.git",
+    "url": "https://github.com/alaa-alghazouli/nilesoft-shell-gui.git",
     "directory": "gui"
   },
-  "homepage": "https://github.com/alaa-alghazouli/nilesoft-shell-studio#readme",
+  "homepage": "https://github.com/alaa-alghazouli/nilesoft-shell-gui#readme",
   "keywords": [
     "nilesoft-shell",
     "windows",
