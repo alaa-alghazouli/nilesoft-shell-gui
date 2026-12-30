@@ -752,28 +752,86 @@ def extract_theme_presets() -> list[dict[str, Any]]:
     return presets
 
 
-def write_minimal_png(path: Path, size: int = 32) -> None:
-    """Write a crisp minimal blue diamond logo PNG without third-party dependencies."""
+def write_logo_png(path: Path, size: int = 32) -> None:
+    """Render the official 3-diamond Nilesoft Shell SVG logo from src/exe/src/Main.cpp:702.
+
+    Uses pure Python with 8x8 supersampling on edge pixels so icons remain crisp with zero
+    third-party dependencies.
+    """
+    # Exact SVG polygons from src/exe/src/Main.cpp:702 (viewBox 0 0 512 512), top-to-bottom paint order
+    raw_shapes: list[tuple[tuple[int, int, int], list[tuple[float, float]]]] = [
+        ((0x14, 0xDC, 0xFE), [(200, 100), (300, 0), (406, 106), (306, 206)]),
+        ((0x14, 0xA0, 0xFF), [(100, 200), (200, 100), (412, 312), (312, 412)]),
+        ((0x14, 0x65, 0xFF), [(106, 406), (206, 306), (312, 412), (212, 512)]),
+    ]
+    # Add ~4% breathing room around (256, 256) so top/bottom tips never touch the canvas edge
+    pad_scale = 0.92
+    shapes: list[tuple[tuple[int, int, int], list[tuple[float, float, float]], tuple[float, float, float, float]]] = []
+    for rgb, pts in raw_shapes:
+        scaled = [((x - 256.0) * pad_scale + 256.0, (y - 256.0) * pad_scale + 256.0) for x, y in pts]
+        edges: list[tuple[float, float, float]] = []
+        n = len(scaled)
+        # Ensure consistent outward-normal orientation via signed polygon area
+        area2 = sum(
+            scaled[i][0] * scaled[(i + 1) % n][1] - scaled[(i + 1) % n][0] * scaled[i][1]
+            for i in range(n)
+        )
+        sign = 1.0 if area2 >= 0 else -1.0
+        for i in range(n):
+            x0, y0 = scaled[i]
+            x1, y1 = scaled[(i + 1) % n]
+            # Signed distance edge coefficients: a*x + b*y + c >= 0 means inside
+            dx, dy = x1 - x0, y1 - y0
+            a = -dy * sign
+            b = dx * sign
+            c = -(a * x0 + b * y0)
+            edges.append((a, b, c))
+        xs = [p[0] for p in scaled]
+        ys = [p[1] for p in scaled]
+        shapes.append((rgb, edges, (min(xs), min(ys), max(xs), max(ys))))
+
+    def sample(vx: float, vy: float) -> tuple[int, int, int, int]:
+        # Painter's order: later shapes draw over earlier ones
+        for rgb, edges, (minx, miny, maxx, maxy) in reversed(shapes):
+            if minx <= vx <= maxx and miny <= vy <= maxy:
+                if all(a * vx + b * vy + c >= 0.0 for a, b, c in edges):
+                    return (rgb[0], rgb[1], rgb[2], 255)
+        return (0, 0, 0, 0)
+
+    inv = 512.0 / size
+    ss = 8 if size <= 64 else 4
+    ss_total = ss * ss
+    offsets = [(i + 0.5) / ss for i in range(ss)]
+
     pixels = bytearray()
-    cx = (size - 1) / 2.0
-    cy = (size - 1) / 2.0
     for y in range(size):
-        pixels.append(0)  # filter type 0
+        pixels.append(0)  # PNG filter type 0 (None)
+        vy0, vy1 = y * inv, (y + 1) * inv
         for x in range(size):
-            nx = (x - cx) / cx
-            ny = (y - cy) / cy
-            d = abs(nx) + abs(ny)
-            if d <= 0.85:
-                t = max(0.0, min(1.0, (y / max(1, size - 1))))
-                r = 20
-                g = int(220 * (1 - t) + 101 * t)
-                b = 255
-                a = 255
-            elif d <= 0.92:
-                r, g, b, a = 20, 160, 255, int(255 * (0.92 - d) / 0.07)
+            vx0, vx1 = x * inv, (x + 1) * inv
+            c0 = sample(vx0, vy0)
+            if (
+                sample(vx1, vy0) == c0
+                and sample(vx0, vy1) == c0
+                and sample(vx1, vy1) == c0
+                and sample((vx0 + vx1) * 0.5, (vy0 + vy1) * 0.5) == c0
+            ):
+                pixels.extend(c0)
+                continue
+            rs = gs = bs = as_ = 0
+            for oy in offsets:
+                vy = (y + oy) * inv
+                for ox in offsets:
+                    r, g, b, a = sample((x + ox) * inv, vy)
+                    if a:
+                        rs += r * a
+                        gs += g * a
+                        bs += b * a
+                        as_ += a
+            if as_ == 0:
+                pixels.extend((0, 0, 0, 0))
             else:
-                r, g, b, a = 0, 0, 0, 0
-            pixels.extend((r, g, b, a))
+                pixels.extend((rs // as_, gs // as_, bs // as_, as_ // ss_total))
 
     def chunk(ctype: bytes, data: bytes) -> bytes:
         crc = zlib.crc32(ctype + data) & 0xFFFFFFFF
@@ -796,11 +854,11 @@ def copy_assets() -> None:
     if ico_src.exists():
         shutil.copy2(ico_src, TAURI_ICONS_DIR / "icon.ico")
 
-    # Minimal Tauri PNG icons (can be replaced by `tauri icon` in CI)
-    write_minimal_png(TAURI_ICONS_DIR / "32x32.png", 32)
-    write_minimal_png(TAURI_ICONS_DIR / "128x128.png", 128)
-    write_minimal_png(TAURI_ICONS_DIR / "128x128@2x.png", 256)
-    write_minimal_png(GUI_ROOT / "public" / "favicon.png", 32)
+    # Supersampled 3-diamond Tauri PNG icons matching src/exe/src/Main.cpp:702
+    write_logo_png(TAURI_ICONS_DIR / "32x32.png", 32)
+    write_logo_png(TAURI_ICONS_DIR / "128x128.png", 128)
+    write_logo_png(TAURI_ICONS_DIR / "128x128@2x.png", 256)
+    write_logo_png(GUI_ROOT / "public" / "favicon.png", 32)
 
 
 def main() -> None:
