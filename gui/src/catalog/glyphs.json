@@ -1,0 +1,4664 @@
+[
+  {
+    "hex": "E000",
+    "escape": "\\uE000",
+    "codepoint": 57344,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E001",
+    "escape": "\\uE001",
+    "codepoint": 57345,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E002",
+    "escape": "\\uE002",
+    "codepoint": 57346,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E003",
+    "escape": "\\uE003",
+    "codepoint": 57347,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E004",
+    "escape": "\\uE004",
+    "codepoint": 57348,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E005",
+    "escape": "\\uE005",
+    "codepoint": 57349,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E006",
+    "escape": "\\uE006",
+    "codepoint": 57350,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E007",
+    "escape": "\\uE007",
+    "codepoint": 57351,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E008",
+    "escape": "\\uE008",
+    "codepoint": 57352,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E009",
+    "escape": "\\uE009",
+    "codepoint": 57353,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E00A",
+    "escape": "\\uE00A",
+    "codepoint": 57354,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E00B",
+    "escape": "\\uE00B",
+    "codepoint": 57355,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E00C",
+    "escape": "\\uE00C",
+    "codepoint": 57356,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E00D",
+    "escape": "\\uE00D",
+    "codepoint": 57357,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E00E",
+    "escape": "\\uE00E",
+    "codepoint": 57358,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E00F",
+    "escape": "\\uE00F",
+    "codepoint": 57359,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E010",
+    "escape": "\\uE010",
+    "codepoint": 57360,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E011",
+    "escape": "\\uE011",
+    "codepoint": 57361,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E012",
+    "escape": "\\uE012",
+    "codepoint": 57362,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E013",
+    "escape": "\\uE013",
+    "codepoint": 57363,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E014",
+    "escape": "\\uE014",
+    "codepoint": 57364,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E015",
+    "escape": "\\uE015",
+    "codepoint": 57365,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E016",
+    "escape": "\\uE016",
+    "codepoint": 57366,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E017",
+    "escape": "\\uE017",
+    "codepoint": 57367,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E018",
+    "escape": "\\uE018",
+    "codepoint": 57368,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E019",
+    "escape": "\\uE019",
+    "codepoint": 57369,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E01A",
+    "escape": "\\uE01A",
+    "codepoint": 57370,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E01B",
+    "escape": "\\uE01B",
+    "codepoint": 57371,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E01C",
+    "escape": "\\uE01C",
+    "codepoint": 57372,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E01D",
+    "escape": "\\uE01D",
+    "codepoint": 57373,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E01E",
+    "escape": "\\uE01E",
+    "codepoint": 57374,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E01F",
+    "escape": "\\uE01F",
+    "codepoint": 57375,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E020",
+    "escape": "\\uE020",
+    "codepoint": 57376,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E021",
+    "escape": "\\uE021",
+    "codepoint": 57377,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E022",
+    "escape": "\\uE022",
+    "codepoint": 57378,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E023",
+    "escape": "\\uE023",
+    "codepoint": 57379,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E024",
+    "escape": "\\uE024",
+    "codepoint": 57380,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E025",
+    "escape": "\\uE025",
+    "codepoint": 57381,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E026",
+    "escape": "\\uE026",
+    "codepoint": 57382,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E027",
+    "escape": "\\uE027",
+    "codepoint": 57383,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E028",
+    "escape": "\\uE028",
+    "codepoint": 57384,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E029",
+    "escape": "\\uE029",
+    "codepoint": 57385,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E02A",
+    "escape": "\\uE02A",
+    "codepoint": 57386,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E02B",
+    "escape": "\\uE02B",
+    "codepoint": 57387,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E02C",
+    "escape": "\\uE02C",
+    "codepoint": 57388,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E02D",
+    "escape": "\\uE02D",
+    "codepoint": 57389,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E02E",
+    "escape": "\\uE02E",
+    "codepoint": 57390,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E02F",
+    "escape": "\\uE02F",
+    "codepoint": 57391,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E030",
+    "escape": "\\uE030",
+    "codepoint": 57392,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E031",
+    "escape": "\\uE031",
+    "codepoint": 57393,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E032",
+    "escape": "\\uE032",
+    "codepoint": 57394,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E033",
+    "escape": "\\uE033",
+    "codepoint": 57395,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E034",
+    "escape": "\\uE034",
+    "codepoint": 57396,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E035",
+    "escape": "\\uE035",
+    "codepoint": 57397,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E036",
+    "escape": "\\uE036",
+    "codepoint": 57398,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E037",
+    "escape": "\\uE037",
+    "codepoint": 57399,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E038",
+    "escape": "\\uE038",
+    "codepoint": 57400,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E039",
+    "escape": "\\uE039",
+    "codepoint": 57401,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E03A",
+    "escape": "\\uE03A",
+    "codepoint": 57402,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E03B",
+    "escape": "\\uE03B",
+    "codepoint": 57403,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E03C",
+    "escape": "\\uE03C",
+    "codepoint": 57404,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E03D",
+    "escape": "\\uE03D",
+    "codepoint": 57405,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E03E",
+    "escape": "\\uE03E",
+    "codepoint": 57406,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E03F",
+    "escape": "\\uE03F",
+    "codepoint": 57407,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E040",
+    "escape": "\\uE040",
+    "codepoint": 57408,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E041",
+    "escape": "\\uE041",
+    "codepoint": 57409,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E042",
+    "escape": "\\uE042",
+    "codepoint": 57410,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E043",
+    "escape": "\\uE043",
+    "codepoint": 57411,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E044",
+    "escape": "\\uE044",
+    "codepoint": 57412,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E045",
+    "escape": "\\uE045",
+    "codepoint": 57413,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E046",
+    "escape": "\\uE046",
+    "codepoint": 57414,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E047",
+    "escape": "\\uE047",
+    "codepoint": 57415,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E048",
+    "escape": "\\uE048",
+    "codepoint": 57416,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E049",
+    "escape": "\\uE049",
+    "codepoint": 57417,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E04A",
+    "escape": "\\uE04A",
+    "codepoint": 57418,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E04B",
+    "escape": "\\uE04B",
+    "codepoint": 57419,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E04C",
+    "escape": "\\uE04C",
+    "codepoint": 57420,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E04D",
+    "escape": "\\uE04D",
+    "codepoint": 57421,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E04E",
+    "escape": "\\uE04E",
+    "codepoint": 57422,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E04F",
+    "escape": "\\uE04F",
+    "codepoint": 57423,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E050",
+    "escape": "\\uE050",
+    "codepoint": 57424,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E051",
+    "escape": "\\uE051",
+    "codepoint": 57425,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E052",
+    "escape": "\\uE052",
+    "codepoint": 57426,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E053",
+    "escape": "\\uE053",
+    "codepoint": 57427,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E054",
+    "escape": "\\uE054",
+    "codepoint": 57428,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E055",
+    "escape": "\\uE055",
+    "codepoint": 57429,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E056",
+    "escape": "\\uE056",
+    "codepoint": 57430,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E057",
+    "escape": "\\uE057",
+    "codepoint": 57431,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E058",
+    "escape": "\\uE058",
+    "codepoint": 57432,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E059",
+    "escape": "\\uE059",
+    "codepoint": 57433,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E05A",
+    "escape": "\\uE05A",
+    "codepoint": 57434,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E05B",
+    "escape": "\\uE05B",
+    "codepoint": 57435,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E05C",
+    "escape": "\\uE05C",
+    "codepoint": 57436,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E05D",
+    "escape": "\\uE05D",
+    "codepoint": 57437,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E05E",
+    "escape": "\\uE05E",
+    "codepoint": 57438,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E05F",
+    "escape": "\\uE05F",
+    "codepoint": 57439,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E060",
+    "escape": "\\uE060",
+    "codepoint": 57440,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E061",
+    "escape": "\\uE061",
+    "codepoint": 57441,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E062",
+    "escape": "\\uE062",
+    "codepoint": 57442,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E063",
+    "escape": "\\uE063",
+    "codepoint": 57443,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E064",
+    "escape": "\\uE064",
+    "codepoint": 57444,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E065",
+    "escape": "\\uE065",
+    "codepoint": 57445,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E066",
+    "escape": "\\uE066",
+    "codepoint": 57446,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E067",
+    "escape": "\\uE067",
+    "codepoint": 57447,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E068",
+    "escape": "\\uE068",
+    "codepoint": 57448,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E069",
+    "escape": "\\uE069",
+    "codepoint": 57449,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E06A",
+    "escape": "\\uE06A",
+    "codepoint": 57450,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E06B",
+    "escape": "\\uE06B",
+    "codepoint": 57451,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E06C",
+    "escape": "\\uE06C",
+    "codepoint": 57452,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E06D",
+    "escape": "\\uE06D",
+    "codepoint": 57453,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E06E",
+    "escape": "\\uE06E",
+    "codepoint": 57454,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E06F",
+    "escape": "\\uE06F",
+    "codepoint": 57455,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E070",
+    "escape": "\\uE070",
+    "codepoint": 57456,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E071",
+    "escape": "\\uE071",
+    "codepoint": 57457,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E072",
+    "escape": "\\uE072",
+    "codepoint": 57458,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E073",
+    "escape": "\\uE073",
+    "codepoint": 57459,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E074",
+    "escape": "\\uE074",
+    "codepoint": 57460,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E075",
+    "escape": "\\uE075",
+    "codepoint": 57461,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E076",
+    "escape": "\\uE076",
+    "codepoint": 57462,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E077",
+    "escape": "\\uE077",
+    "codepoint": 57463,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E078",
+    "escape": "\\uE078",
+    "codepoint": 57464,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E079",
+    "escape": "\\uE079",
+    "codepoint": 57465,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E07A",
+    "escape": "\\uE07A",
+    "codepoint": 57466,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E07B",
+    "escape": "\\uE07B",
+    "codepoint": 57467,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E07C",
+    "escape": "\\uE07C",
+    "codepoint": 57468,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E07D",
+    "escape": "\\uE07D",
+    "codepoint": 57469,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E07E",
+    "escape": "\\uE07E",
+    "codepoint": 57470,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E07F",
+    "escape": "\\uE07F",
+    "codepoint": 57471,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E080",
+    "escape": "\\uE080",
+    "codepoint": 57472,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E081",
+    "escape": "\\uE081",
+    "codepoint": 57473,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E082",
+    "escape": "\\uE082",
+    "codepoint": 57474,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E083",
+    "escape": "\\uE083",
+    "codepoint": 57475,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E084",
+    "escape": "\\uE084",
+    "codepoint": 57476,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E085",
+    "escape": "\\uE085",
+    "codepoint": 57477,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E086",
+    "escape": "\\uE086",
+    "codepoint": 57478,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E087",
+    "escape": "\\uE087",
+    "codepoint": 57479,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E088",
+    "escape": "\\uE088",
+    "codepoint": 57480,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E089",
+    "escape": "\\uE089",
+    "codepoint": 57481,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E08A",
+    "escape": "\\uE08A",
+    "codepoint": 57482,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E08B",
+    "escape": "\\uE08B",
+    "codepoint": 57483,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E08C",
+    "escape": "\\uE08C",
+    "codepoint": 57484,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E08D",
+    "escape": "\\uE08D",
+    "codepoint": 57485,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E08E",
+    "escape": "\\uE08E",
+    "codepoint": 57486,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E08F",
+    "escape": "\\uE08F",
+    "codepoint": 57487,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E090",
+    "escape": "\\uE090",
+    "codepoint": 57488,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E091",
+    "escape": "\\uE091",
+    "codepoint": 57489,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E092",
+    "escape": "\\uE092",
+    "codepoint": 57490,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E093",
+    "escape": "\\uE093",
+    "codepoint": 57491,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E094",
+    "escape": "\\uE094",
+    "codepoint": 57492,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E095",
+    "escape": "\\uE095",
+    "codepoint": 57493,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E096",
+    "escape": "\\uE096",
+    "codepoint": 57494,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E097",
+    "escape": "\\uE097",
+    "codepoint": 57495,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E098",
+    "escape": "\\uE098",
+    "codepoint": 57496,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E099",
+    "escape": "\\uE099",
+    "codepoint": 57497,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E09A",
+    "escape": "\\uE09A",
+    "codepoint": 57498,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E09B",
+    "escape": "\\uE09B",
+    "codepoint": 57499,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E09C",
+    "escape": "\\uE09C",
+    "codepoint": 57500,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E09D",
+    "escape": "\\uE09D",
+    "codepoint": 57501,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E09E",
+    "escape": "\\uE09E",
+    "codepoint": 57502,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E09F",
+    "escape": "\\uE09F",
+    "codepoint": 57503,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E0A0",
+    "escape": "\\uE0A0",
+    "codepoint": 57504,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0A1",
+    "escape": "\\uE0A1",
+    "codepoint": 57505,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0A2",
+    "escape": "\\uE0A2",
+    "codepoint": 57506,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0A3",
+    "escape": "\\uE0A3",
+    "codepoint": 57507,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0A4",
+    "escape": "\\uE0A4",
+    "codepoint": 57508,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0A5",
+    "escape": "\\uE0A5",
+    "codepoint": 57509,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0A6",
+    "escape": "\\uE0A6",
+    "codepoint": 57510,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0A7",
+    "escape": "\\uE0A7",
+    "codepoint": 57511,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0A8",
+    "escape": "\\uE0A8",
+    "codepoint": 57512,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0A9",
+    "escape": "\\uE0A9",
+    "codepoint": 57513,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0AA",
+    "escape": "\\uE0AA",
+    "codepoint": 57514,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0AB",
+    "escape": "\\uE0AB",
+    "codepoint": 57515,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0AC",
+    "escape": "\\uE0AC",
+    "codepoint": 57516,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0AD",
+    "escape": "\\uE0AD",
+    "codepoint": 57517,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0AE",
+    "escape": "\\uE0AE",
+    "codepoint": 57518,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0AF",
+    "escape": "\\uE0AF",
+    "codepoint": 57519,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B0",
+    "escape": "\\uE0B0",
+    "codepoint": 57520,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B1",
+    "escape": "\\uE0B1",
+    "codepoint": 57521,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B2",
+    "escape": "\\uE0B2",
+    "codepoint": 57522,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B3",
+    "escape": "\\uE0B3",
+    "codepoint": 57523,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B4",
+    "escape": "\\uE0B4",
+    "codepoint": 57524,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B5",
+    "escape": "\\uE0B5",
+    "codepoint": 57525,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B6",
+    "escape": "\\uE0B6",
+    "codepoint": 57526,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B7",
+    "escape": "\\uE0B7",
+    "codepoint": 57527,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B8",
+    "escape": "\\uE0B8",
+    "codepoint": 57528,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0B9",
+    "escape": "\\uE0B9",
+    "codepoint": 57529,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0BA",
+    "escape": "\\uE0BA",
+    "codepoint": 57530,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0BB",
+    "escape": "\\uE0BB",
+    "codepoint": 57531,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0BC",
+    "escape": "\\uE0BC",
+    "codepoint": 57532,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0BD",
+    "escape": "\\uE0BD",
+    "codepoint": 57533,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0BE",
+    "escape": "\\uE0BE",
+    "codepoint": 57534,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0BF",
+    "escape": "\\uE0BF",
+    "codepoint": 57535,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C0",
+    "escape": "\\uE0C0",
+    "codepoint": 57536,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C1",
+    "escape": "\\uE0C1",
+    "codepoint": 57537,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C2",
+    "escape": "\\uE0C2",
+    "codepoint": 57538,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C3",
+    "escape": "\\uE0C3",
+    "codepoint": 57539,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C4",
+    "escape": "\\uE0C4",
+    "codepoint": 57540,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C5",
+    "escape": "\\uE0C5",
+    "codepoint": 57541,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C6",
+    "escape": "\\uE0C6",
+    "codepoint": 57542,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C7",
+    "escape": "\\uE0C7",
+    "codepoint": 57543,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C8",
+    "escape": "\\uE0C8",
+    "codepoint": 57544,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0C9",
+    "escape": "\\uE0C9",
+    "codepoint": 57545,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0CA",
+    "escape": "\\uE0CA",
+    "codepoint": 57546,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0CB",
+    "escape": "\\uE0CB",
+    "codepoint": 57547,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0CC",
+    "escape": "\\uE0CC",
+    "codepoint": 57548,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0CD",
+    "escape": "\\uE0CD",
+    "codepoint": 57549,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0CE",
+    "escape": "\\uE0CE",
+    "codepoint": 57550,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0CF",
+    "escape": "\\uE0CF",
+    "codepoint": 57551,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D0",
+    "escape": "\\uE0D0",
+    "codepoint": 57552,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D1",
+    "escape": "\\uE0D1",
+    "codepoint": 57553,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D2",
+    "escape": "\\uE0D2",
+    "codepoint": 57554,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D3",
+    "escape": "\\uE0D3",
+    "codepoint": 57555,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D4",
+    "escape": "\\uE0D4",
+    "codepoint": 57556,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D5",
+    "escape": "\\uE0D5",
+    "codepoint": 57557,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D6",
+    "escape": "\\uE0D6",
+    "codepoint": 57558,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D7",
+    "escape": "\\uE0D7",
+    "codepoint": 57559,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D8",
+    "escape": "\\uE0D8",
+    "codepoint": 57560,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0D9",
+    "escape": "\\uE0D9",
+    "codepoint": 57561,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0DA",
+    "escape": "\\uE0DA",
+    "codepoint": 57562,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0DB",
+    "escape": "\\uE0DB",
+    "codepoint": 57563,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0DC",
+    "escape": "\\uE0DC",
+    "codepoint": 57564,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0DD",
+    "escape": "\\uE0DD",
+    "codepoint": 57565,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0DE",
+    "escape": "\\uE0DE",
+    "codepoint": 57566,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0DF",
+    "escape": "\\uE0DF",
+    "codepoint": 57567,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E0",
+    "escape": "\\uE0E0",
+    "codepoint": 57568,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E1",
+    "escape": "\\uE0E1",
+    "codepoint": 57569,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E2",
+    "escape": "\\uE0E2",
+    "codepoint": 57570,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E3",
+    "escape": "\\uE0E3",
+    "codepoint": 57571,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E4",
+    "escape": "\\uE0E4",
+    "codepoint": 57572,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E5",
+    "escape": "\\uE0E5",
+    "codepoint": 57573,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E6",
+    "escape": "\\uE0E6",
+    "codepoint": 57574,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E7",
+    "escape": "\\uE0E7",
+    "codepoint": 57575,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E8",
+    "escape": "\\uE0E8",
+    "codepoint": 57576,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0E9",
+    "escape": "\\uE0E9",
+    "codepoint": 57577,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0EA",
+    "escape": "\\uE0EA",
+    "codepoint": 57578,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0EB",
+    "escape": "\\uE0EB",
+    "codepoint": 57579,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0EC",
+    "escape": "\\uE0EC",
+    "codepoint": 57580,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0ED",
+    "escape": "\\uE0ED",
+    "codepoint": 57581,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0EE",
+    "escape": "\\uE0EE",
+    "codepoint": 57582,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0EF",
+    "escape": "\\uE0EF",
+    "codepoint": 57583,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F0",
+    "escape": "\\uE0F0",
+    "codepoint": 57584,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F1",
+    "escape": "\\uE0F1",
+    "codepoint": 57585,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F2",
+    "escape": "\\uE0F2",
+    "codepoint": 57586,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F3",
+    "escape": "\\uE0F3",
+    "codepoint": 57587,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F4",
+    "escape": "\\uE0F4",
+    "codepoint": 57588,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F5",
+    "escape": "\\uE0F5",
+    "codepoint": 57589,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F6",
+    "escape": "\\uE0F6",
+    "codepoint": 57590,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F7",
+    "escape": "\\uE0F7",
+    "codepoint": 57591,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F8",
+    "escape": "\\uE0F8",
+    "codepoint": 57592,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0F9",
+    "escape": "\\uE0F9",
+    "codepoint": 57593,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0FA",
+    "escape": "\\uE0FA",
+    "codepoint": 57594,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0FB",
+    "escape": "\\uE0FB",
+    "codepoint": 57595,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0FC",
+    "escape": "\\uE0FC",
+    "codepoint": 57596,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0FD",
+    "escape": "\\uE0FD",
+    "codepoint": 57597,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0FE",
+    "escape": "\\uE0FE",
+    "codepoint": 57598,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E0FF",
+    "escape": "\\uE0FF",
+    "codepoint": 57599,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E100",
+    "escape": "\\uE100",
+    "codepoint": 57600,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E101",
+    "escape": "\\uE101",
+    "codepoint": 57601,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E102",
+    "escape": "\\uE102",
+    "codepoint": 57602,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E103",
+    "escape": "\\uE103",
+    "codepoint": 57603,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E104",
+    "escape": "\\uE104",
+    "codepoint": 57604,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E105",
+    "escape": "\\uE105",
+    "codepoint": 57605,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E106",
+    "escape": "\\uE106",
+    "codepoint": 57606,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E107",
+    "escape": "\\uE107",
+    "codepoint": 57607,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E108",
+    "escape": "\\uE108",
+    "codepoint": 57608,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E109",
+    "escape": "\\uE109",
+    "codepoint": 57609,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E10A",
+    "escape": "\\uE10A",
+    "codepoint": 57610,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E10B",
+    "escape": "\\uE10B",
+    "codepoint": 57611,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E10C",
+    "escape": "\\uE10C",
+    "codepoint": 57612,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E10D",
+    "escape": "\\uE10D",
+    "codepoint": 57613,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E10E",
+    "escape": "\\uE10E",
+    "codepoint": 57614,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E10F",
+    "escape": "\\uE10F",
+    "codepoint": 57615,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E110",
+    "escape": "\\uE110",
+    "codepoint": 57616,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E111",
+    "escape": "\\uE111",
+    "codepoint": 57617,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E112",
+    "escape": "\\uE112",
+    "codepoint": 57618,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E113",
+    "escape": "\\uE113",
+    "codepoint": 57619,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E114",
+    "escape": "\\uE114",
+    "codepoint": 57620,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E115",
+    "escape": "\\uE115",
+    "codepoint": 57621,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E116",
+    "escape": "\\uE116",
+    "codepoint": 57622,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E117",
+    "escape": "\\uE117",
+    "codepoint": 57623,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E118",
+    "escape": "\\uE118",
+    "codepoint": 57624,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E119",
+    "escape": "\\uE119",
+    "codepoint": 57625,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E11A",
+    "escape": "\\uE11A",
+    "codepoint": 57626,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E11B",
+    "escape": "\\uE11B",
+    "codepoint": 57627,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E11C",
+    "escape": "\\uE11C",
+    "codepoint": 57628,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E11D",
+    "escape": "\\uE11D",
+    "codepoint": 57629,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E11E",
+    "escape": "\\uE11E",
+    "codepoint": 57630,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E11F",
+    "escape": "\\uE11F",
+    "codepoint": 57631,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E120",
+    "escape": "\\uE120",
+    "codepoint": 57632,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E121",
+    "escape": "\\uE121",
+    "codepoint": 57633,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E122",
+    "escape": "\\uE122",
+    "codepoint": 57634,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E123",
+    "escape": "\\uE123",
+    "codepoint": 57635,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E124",
+    "escape": "\\uE124",
+    "codepoint": 57636,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E125",
+    "escape": "\\uE125",
+    "codepoint": 57637,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E126",
+    "escape": "\\uE126",
+    "codepoint": 57638,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E127",
+    "escape": "\\uE127",
+    "codepoint": 57639,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E128",
+    "escape": "\\uE128",
+    "codepoint": 57640,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E129",
+    "escape": "\\uE129",
+    "codepoint": 57641,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E12A",
+    "escape": "\\uE12A",
+    "codepoint": 57642,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E12B",
+    "escape": "\\uE12B",
+    "codepoint": 57643,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E12C",
+    "escape": "\\uE12C",
+    "codepoint": 57644,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E12D",
+    "escape": "\\uE12D",
+    "codepoint": 57645,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E12E",
+    "escape": "\\uE12E",
+    "codepoint": 57646,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E12F",
+    "escape": "\\uE12F",
+    "codepoint": 57647,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E130",
+    "escape": "\\uE130",
+    "codepoint": 57648,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E131",
+    "escape": "\\uE131",
+    "codepoint": 57649,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E132",
+    "escape": "\\uE132",
+    "codepoint": 57650,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E133",
+    "escape": "\\uE133",
+    "codepoint": 57651,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E134",
+    "escape": "\\uE134",
+    "codepoint": 57652,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E135",
+    "escape": "\\uE135",
+    "codepoint": 57653,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E136",
+    "escape": "\\uE136",
+    "codepoint": 57654,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E137",
+    "escape": "\\uE137",
+    "codepoint": 57655,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E138",
+    "escape": "\\uE138",
+    "codepoint": 57656,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E139",
+    "escape": "\\uE139",
+    "codepoint": 57657,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E13A",
+    "escape": "\\uE13A",
+    "codepoint": 57658,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E13B",
+    "escape": "\\uE13B",
+    "codepoint": 57659,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E13C",
+    "escape": "\\uE13C",
+    "codepoint": 57660,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E13D",
+    "escape": "\\uE13D",
+    "codepoint": 57661,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E13E",
+    "escape": "\\uE13E",
+    "codepoint": 57662,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E13F",
+    "escape": "\\uE13F",
+    "codepoint": 57663,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E140",
+    "escape": "\\uE140",
+    "codepoint": 57664,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E141",
+    "escape": "\\uE141",
+    "codepoint": 57665,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E142",
+    "escape": "\\uE142",
+    "codepoint": 57666,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E143",
+    "escape": "\\uE143",
+    "codepoint": 57667,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E144",
+    "escape": "\\uE144",
+    "codepoint": 57668,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E145",
+    "escape": "\\uE145",
+    "codepoint": 57669,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E146",
+    "escape": "\\uE146",
+    "codepoint": 57670,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E147",
+    "escape": "\\uE147",
+    "codepoint": 57671,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E148",
+    "escape": "\\uE148",
+    "codepoint": 57672,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E149",
+    "escape": "\\uE149",
+    "codepoint": 57673,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E14A",
+    "escape": "\\uE14A",
+    "codepoint": 57674,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E14B",
+    "escape": "\\uE14B",
+    "codepoint": 57675,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E14C",
+    "escape": "\\uE14C",
+    "codepoint": 57676,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E14D",
+    "escape": "\\uE14D",
+    "codepoint": 57677,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E14E",
+    "escape": "\\uE14E",
+    "codepoint": 57678,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E14F",
+    "escape": "\\uE14F",
+    "codepoint": 57679,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E150",
+    "escape": "\\uE150",
+    "codepoint": 57680,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E151",
+    "escape": "\\uE151",
+    "codepoint": 57681,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E152",
+    "escape": "\\uE152",
+    "codepoint": 57682,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E153",
+    "escape": "\\uE153",
+    "codepoint": 57683,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E154",
+    "escape": "\\uE154",
+    "codepoint": 57684,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E155",
+    "escape": "\\uE155",
+    "codepoint": 57685,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E156",
+    "escape": "\\uE156",
+    "codepoint": 57686,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E157",
+    "escape": "\\uE157",
+    "codepoint": 57687,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E158",
+    "escape": "\\uE158",
+    "codepoint": 57688,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E159",
+    "escape": "\\uE159",
+    "codepoint": 57689,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E15A",
+    "escape": "\\uE15A",
+    "codepoint": 57690,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E15B",
+    "escape": "\\uE15B",
+    "codepoint": 57691,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E15C",
+    "escape": "\\uE15C",
+    "codepoint": 57692,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E15D",
+    "escape": "\\uE15D",
+    "codepoint": 57693,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E15E",
+    "escape": "\\uE15E",
+    "codepoint": 57694,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E15F",
+    "escape": "\\uE15F",
+    "codepoint": 57695,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E160",
+    "escape": "\\uE160",
+    "codepoint": 57696,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E161",
+    "escape": "\\uE161",
+    "codepoint": 57697,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E162",
+    "escape": "\\uE162",
+    "codepoint": 57698,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E163",
+    "escape": "\\uE163",
+    "codepoint": 57699,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E164",
+    "escape": "\\uE164",
+    "codepoint": 57700,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E165",
+    "escape": "\\uE165",
+    "codepoint": 57701,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E166",
+    "escape": "\\uE166",
+    "codepoint": 57702,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E167",
+    "escape": "\\uE167",
+    "codepoint": 57703,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E168",
+    "escape": "\\uE168",
+    "codepoint": 57704,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E169",
+    "escape": "\\uE169",
+    "codepoint": 57705,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E16A",
+    "escape": "\\uE16A",
+    "codepoint": 57706,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E16B",
+    "escape": "\\uE16B",
+    "codepoint": 57707,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E16C",
+    "escape": "\\uE16C",
+    "codepoint": 57708,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E16D",
+    "escape": "\\uE16D",
+    "codepoint": 57709,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E16E",
+    "escape": "\\uE16E",
+    "codepoint": 57710,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E16F",
+    "escape": "\\uE16F",
+    "codepoint": 57711,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E170",
+    "escape": "\\uE170",
+    "codepoint": 57712,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E171",
+    "escape": "\\uE171",
+    "codepoint": 57713,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E172",
+    "escape": "\\uE172",
+    "codepoint": 57714,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E173",
+    "escape": "\\uE173",
+    "codepoint": 57715,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E174",
+    "escape": "\\uE174",
+    "codepoint": 57716,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E175",
+    "escape": "\\uE175",
+    "codepoint": 57717,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E176",
+    "escape": "\\uE176",
+    "codepoint": 57718,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E177",
+    "escape": "\\uE177",
+    "codepoint": 57719,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E178",
+    "escape": "\\uE178",
+    "codepoint": 57720,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E179",
+    "escape": "\\uE179",
+    "codepoint": 57721,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E17A",
+    "escape": "\\uE17A",
+    "codepoint": 57722,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E17B",
+    "escape": "\\uE17B",
+    "codepoint": 57723,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E17C",
+    "escape": "\\uE17C",
+    "codepoint": 57724,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E17D",
+    "escape": "\\uE17D",
+    "codepoint": 57725,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E17E",
+    "escape": "\\uE17E",
+    "codepoint": 57726,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E17F",
+    "escape": "\\uE17F",
+    "codepoint": 57727,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E180",
+    "escape": "\\uE180",
+    "codepoint": 57728,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E181",
+    "escape": "\\uE181",
+    "codepoint": 57729,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E182",
+    "escape": "\\uE182",
+    "codepoint": 57730,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E183",
+    "escape": "\\uE183",
+    "codepoint": 57731,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E184",
+    "escape": "\\uE184",
+    "codepoint": 57732,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E185",
+    "escape": "\\uE185",
+    "codepoint": 57733,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E186",
+    "escape": "\\uE186",
+    "codepoint": 57734,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E187",
+    "escape": "\\uE187",
+    "codepoint": 57735,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E188",
+    "escape": "\\uE188",
+    "codepoint": 57736,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E189",
+    "escape": "\\uE189",
+    "codepoint": 57737,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E18A",
+    "escape": "\\uE18A",
+    "codepoint": 57738,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E18B",
+    "escape": "\\uE18B",
+    "codepoint": 57739,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E18C",
+    "escape": "\\uE18C",
+    "codepoint": 57740,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E18D",
+    "escape": "\\uE18D",
+    "codepoint": 57741,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E18E",
+    "escape": "\\uE18E",
+    "codepoint": 57742,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E18F",
+    "escape": "\\uE18F",
+    "codepoint": 57743,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E190",
+    "escape": "\\uE190",
+    "codepoint": 57744,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E191",
+    "escape": "\\uE191",
+    "codepoint": 57745,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E192",
+    "escape": "\\uE192",
+    "codepoint": 57746,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E193",
+    "escape": "\\uE193",
+    "codepoint": 57747,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E194",
+    "escape": "\\uE194",
+    "codepoint": 57748,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E195",
+    "escape": "\\uE195",
+    "codepoint": 57749,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E196",
+    "escape": "\\uE196",
+    "codepoint": 57750,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E197",
+    "escape": "\\uE197",
+    "codepoint": 57751,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E198",
+    "escape": "\\uE198",
+    "codepoint": 57752,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E199",
+    "escape": "\\uE199",
+    "codepoint": 57753,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E19A",
+    "escape": "\\uE19A",
+    "codepoint": 57754,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E19B",
+    "escape": "\\uE19B",
+    "codepoint": 57755,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E19C",
+    "escape": "\\uE19C",
+    "codepoint": 57756,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E19D",
+    "escape": "\\uE19D",
+    "codepoint": 57757,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E19E",
+    "escape": "\\uE19E",
+    "codepoint": 57758,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E19F",
+    "escape": "\\uE19F",
+    "codepoint": 57759,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A0",
+    "escape": "\\uE1A0",
+    "codepoint": 57760,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A1",
+    "escape": "\\uE1A1",
+    "codepoint": 57761,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A2",
+    "escape": "\\uE1A2",
+    "codepoint": 57762,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A3",
+    "escape": "\\uE1A3",
+    "codepoint": 57763,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A4",
+    "escape": "\\uE1A4",
+    "codepoint": 57764,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A5",
+    "escape": "\\uE1A5",
+    "codepoint": 57765,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A6",
+    "escape": "\\uE1A6",
+    "codepoint": 57766,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A7",
+    "escape": "\\uE1A7",
+    "codepoint": 57767,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A8",
+    "escape": "\\uE1A8",
+    "codepoint": 57768,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1A9",
+    "escape": "\\uE1A9",
+    "codepoint": 57769,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1AA",
+    "escape": "\\uE1AA",
+    "codepoint": 57770,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1AB",
+    "escape": "\\uE1AB",
+    "codepoint": 57771,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1AC",
+    "escape": "\\uE1AC",
+    "codepoint": 57772,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1AD",
+    "escape": "\\uE1AD",
+    "codepoint": 57773,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1AE",
+    "escape": "\\uE1AE",
+    "codepoint": 57774,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1AF",
+    "escape": "\\uE1AF",
+    "codepoint": 57775,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B0",
+    "escape": "\\uE1B0",
+    "codepoint": 57776,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B1",
+    "escape": "\\uE1B1",
+    "codepoint": 57777,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B2",
+    "escape": "\\uE1B2",
+    "codepoint": 57778,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B3",
+    "escape": "\\uE1B3",
+    "codepoint": 57779,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B4",
+    "escape": "\\uE1B4",
+    "codepoint": 57780,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B5",
+    "escape": "\\uE1B5",
+    "codepoint": 57781,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B6",
+    "escape": "\\uE1B6",
+    "codepoint": 57782,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B7",
+    "escape": "\\uE1B7",
+    "codepoint": 57783,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B8",
+    "escape": "\\uE1B8",
+    "codepoint": 57784,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1B9",
+    "escape": "\\uE1B9",
+    "codepoint": 57785,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1BA",
+    "escape": "\\uE1BA",
+    "codepoint": 57786,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1BB",
+    "escape": "\\uE1BB",
+    "codepoint": 57787,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1BC",
+    "escape": "\\uE1BC",
+    "codepoint": 57788,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1BD",
+    "escape": "\\uE1BD",
+    "codepoint": 57789,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1BE",
+    "escape": "\\uE1BE",
+    "codepoint": 57790,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1BF",
+    "escape": "\\uE1BF",
+    "codepoint": 57791,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C0",
+    "escape": "\\uE1C0",
+    "codepoint": 57792,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C1",
+    "escape": "\\uE1C1",
+    "codepoint": 57793,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C2",
+    "escape": "\\uE1C2",
+    "codepoint": 57794,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C3",
+    "escape": "\\uE1C3",
+    "codepoint": 57795,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C4",
+    "escape": "\\uE1C4",
+    "codepoint": 57796,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C5",
+    "escape": "\\uE1C5",
+    "codepoint": 57797,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C6",
+    "escape": "\\uE1C6",
+    "codepoint": 57798,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C7",
+    "escape": "\\uE1C7",
+    "codepoint": 57799,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C8",
+    "escape": "\\uE1C8",
+    "codepoint": 57800,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1C9",
+    "escape": "\\uE1C9",
+    "codepoint": 57801,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1CA",
+    "escape": "\\uE1CA",
+    "codepoint": 57802,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1CB",
+    "escape": "\\uE1CB",
+    "codepoint": 57803,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1CC",
+    "escape": "\\uE1CC",
+    "codepoint": 57804,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1CD",
+    "escape": "\\uE1CD",
+    "codepoint": 57805,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1CE",
+    "escape": "\\uE1CE",
+    "codepoint": 57806,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1CF",
+    "escape": "\\uE1CF",
+    "codepoint": 57807,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D0",
+    "escape": "\\uE1D0",
+    "codepoint": 57808,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D1",
+    "escape": "\\uE1D1",
+    "codepoint": 57809,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D2",
+    "escape": "\\uE1D2",
+    "codepoint": 57810,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D3",
+    "escape": "\\uE1D3",
+    "codepoint": 57811,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D4",
+    "escape": "\\uE1D4",
+    "codepoint": 57812,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D5",
+    "escape": "\\uE1D5",
+    "codepoint": 57813,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D6",
+    "escape": "\\uE1D6",
+    "codepoint": 57814,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D7",
+    "escape": "\\uE1D7",
+    "codepoint": 57815,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D8",
+    "escape": "\\uE1D8",
+    "codepoint": 57816,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1D9",
+    "escape": "\\uE1D9",
+    "codepoint": 57817,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1DA",
+    "escape": "\\uE1DA",
+    "codepoint": 57818,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1DB",
+    "escape": "\\uE1DB",
+    "codepoint": 57819,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1DC",
+    "escape": "\\uE1DC",
+    "codepoint": 57820,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1DD",
+    "escape": "\\uE1DD",
+    "codepoint": 57821,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1DE",
+    "escape": "\\uE1DE",
+    "codepoint": 57822,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1DF",
+    "escape": "\\uE1DF",
+    "codepoint": 57823,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E0",
+    "escape": "\\uE1E0",
+    "codepoint": 57824,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E1",
+    "escape": "\\uE1E1",
+    "codepoint": 57825,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E2",
+    "escape": "\\uE1E2",
+    "codepoint": 57826,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E3",
+    "escape": "\\uE1E3",
+    "codepoint": 57827,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E4",
+    "escape": "\\uE1E4",
+    "codepoint": 57828,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E5",
+    "escape": "\\uE1E5",
+    "codepoint": 57829,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E6",
+    "escape": "\\uE1E6",
+    "codepoint": 57830,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E7",
+    "escape": "\\uE1E7",
+    "codepoint": 57831,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E8",
+    "escape": "\\uE1E8",
+    "codepoint": 57832,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1E9",
+    "escape": "\\uE1E9",
+    "codepoint": 57833,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1EA",
+    "escape": "\\uE1EA",
+    "codepoint": 57834,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1EB",
+    "escape": "\\uE1EB",
+    "codepoint": 57835,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1EC",
+    "escape": "\\uE1EC",
+    "codepoint": 57836,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1ED",
+    "escape": "\\uE1ED",
+    "codepoint": 57837,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1EE",
+    "escape": "\\uE1EE",
+    "codepoint": 57838,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1EF",
+    "escape": "\\uE1EF",
+    "codepoint": 57839,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F0",
+    "escape": "\\uE1F0",
+    "codepoint": 57840,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F1",
+    "escape": "\\uE1F1",
+    "codepoint": 57841,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F2",
+    "escape": "\\uE1F2",
+    "codepoint": 57842,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F3",
+    "escape": "\\uE1F3",
+    "codepoint": 57843,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F4",
+    "escape": "\\uE1F4",
+    "codepoint": 57844,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F5",
+    "escape": "\\uE1F5",
+    "codepoint": 57845,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F6",
+    "escape": "\\uE1F6",
+    "codepoint": 57846,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F7",
+    "escape": "\\uE1F7",
+    "codepoint": 57847,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F8",
+    "escape": "\\uE1F8",
+    "codepoint": 57848,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1F9",
+    "escape": "\\uE1F9",
+    "codepoint": 57849,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1FA",
+    "escape": "\\uE1FA",
+    "codepoint": 57850,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1FB",
+    "escape": "\\uE1FB",
+    "codepoint": 57851,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1FC",
+    "escape": "\\uE1FC",
+    "codepoint": 57852,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1FD",
+    "escape": "\\uE1FD",
+    "codepoint": 57853,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1FE",
+    "escape": "\\uE1FE",
+    "codepoint": 57854,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E1FF",
+    "escape": "\\uE1FF",
+    "codepoint": 57855,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E200",
+    "escape": "\\uE200",
+    "codepoint": 57856,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E201",
+    "escape": "\\uE201",
+    "codepoint": 57857,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E202",
+    "escape": "\\uE202",
+    "codepoint": 57858,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E203",
+    "escape": "\\uE203",
+    "codepoint": 57859,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E204",
+    "escape": "\\uE204",
+    "codepoint": 57860,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E205",
+    "escape": "\\uE205",
+    "codepoint": 57861,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E206",
+    "escape": "\\uE206",
+    "codepoint": 57862,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E207",
+    "escape": "\\uE207",
+    "codepoint": 57863,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E208",
+    "escape": "\\uE208",
+    "codepoint": 57864,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E209",
+    "escape": "\\uE209",
+    "codepoint": 57865,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E20A",
+    "escape": "\\uE20A",
+    "codepoint": 57866,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E20B",
+    "escape": "\\uE20B",
+    "codepoint": 57867,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E20C",
+    "escape": "\\uE20C",
+    "codepoint": 57868,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E20D",
+    "escape": "\\uE20D",
+    "codepoint": 57869,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E20E",
+    "escape": "\\uE20E",
+    "codepoint": 57870,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E20F",
+    "escape": "\\uE20F",
+    "codepoint": 57871,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E210",
+    "escape": "\\uE210",
+    "codepoint": 57872,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E211",
+    "escape": "\\uE211",
+    "codepoint": 57873,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E212",
+    "escape": "\\uE212",
+    "codepoint": 57874,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E213",
+    "escape": "\\uE213",
+    "codepoint": 57875,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E214",
+    "escape": "\\uE214",
+    "codepoint": 57876,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E215",
+    "escape": "\\uE215",
+    "codepoint": 57877,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E216",
+    "escape": "\\uE216",
+    "codepoint": 57878,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E217",
+    "escape": "\\uE217",
+    "codepoint": 57879,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E218",
+    "escape": "\\uE218",
+    "codepoint": 57880,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E219",
+    "escape": "\\uE219",
+    "codepoint": 57881,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E21A",
+    "escape": "\\uE21A",
+    "codepoint": 57882,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E21B",
+    "escape": "\\uE21B",
+    "codepoint": 57883,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E21C",
+    "escape": "\\uE21C",
+    "codepoint": 57884,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E21D",
+    "escape": "\\uE21D",
+    "codepoint": 57885,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E21E",
+    "escape": "\\uE21E",
+    "codepoint": 57886,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E21F",
+    "escape": "\\uE21F",
+    "codepoint": 57887,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E220",
+    "escape": "\\uE220",
+    "codepoint": 57888,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E221",
+    "escape": "\\uE221",
+    "codepoint": 57889,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E222",
+    "escape": "\\uE222",
+    "codepoint": 57890,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E223",
+    "escape": "\\uE223",
+    "codepoint": 57891,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E224",
+    "escape": "\\uE224",
+    "codepoint": 57892,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E225",
+    "escape": "\\uE225",
+    "codepoint": 57893,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E226",
+    "escape": "\\uE226",
+    "codepoint": 57894,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E227",
+    "escape": "\\uE227",
+    "codepoint": 57895,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E228",
+    "escape": "\\uE228",
+    "codepoint": 57896,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E229",
+    "escape": "\\uE229",
+    "codepoint": 57897,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E22A",
+    "escape": "\\uE22A",
+    "codepoint": 57898,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E22B",
+    "escape": "\\uE22B",
+    "codepoint": 57899,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E22C",
+    "escape": "\\uE22C",
+    "codepoint": 57900,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E22D",
+    "escape": "\\uE22D",
+    "codepoint": 57901,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E22E",
+    "escape": "\\uE22E",
+    "codepoint": 57902,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E22F",
+    "escape": "\\uE22F",
+    "codepoint": 57903,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E230",
+    "escape": "\\uE230",
+    "codepoint": 57904,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E231",
+    "escape": "\\uE231",
+    "codepoint": 57905,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E232",
+    "escape": "\\uE232",
+    "codepoint": 57906,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E233",
+    "escape": "\\uE233",
+    "codepoint": 57907,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E234",
+    "escape": "\\uE234",
+    "codepoint": 57908,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E235",
+    "escape": "\\uE235",
+    "codepoint": 57909,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E236",
+    "escape": "\\uE236",
+    "codepoint": 57910,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E237",
+    "escape": "\\uE237",
+    "codepoint": 57911,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E238",
+    "escape": "\\uE238",
+    "codepoint": 57912,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E239",
+    "escape": "\\uE239",
+    "codepoint": 57913,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E23A",
+    "escape": "\\uE23A",
+    "codepoint": 57914,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E23B",
+    "escape": "\\uE23B",
+    "codepoint": 57915,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E23C",
+    "escape": "\\uE23C",
+    "codepoint": 57916,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E23D",
+    "escape": "\\uE23D",
+    "codepoint": 57917,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E23E",
+    "escape": "\\uE23E",
+    "codepoint": 57918,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E23F",
+    "escape": "\\uE23F",
+    "codepoint": 57919,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E240",
+    "escape": "\\uE240",
+    "codepoint": 57920,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E241",
+    "escape": "\\uE241",
+    "codepoint": 57921,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E242",
+    "escape": "\\uE242",
+    "codepoint": 57922,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E243",
+    "escape": "\\uE243",
+    "codepoint": 57923,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E244",
+    "escape": "\\uE244",
+    "codepoint": 57924,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E245",
+    "escape": "\\uE245",
+    "codepoint": 57925,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E246",
+    "escape": "\\uE246",
+    "codepoint": 57926,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E247",
+    "escape": "\\uE247",
+    "codepoint": 57927,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E248",
+    "escape": "\\uE248",
+    "codepoint": 57928,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E249",
+    "escape": "\\uE249",
+    "codepoint": 57929,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E24A",
+    "escape": "\\uE24A",
+    "codepoint": 57930,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E24B",
+    "escape": "\\uE24B",
+    "codepoint": 57931,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E24C",
+    "escape": "\\uE24C",
+    "codepoint": 57932,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E24D",
+    "escape": "\\uE24D",
+    "codepoint": 57933,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E24E",
+    "escape": "\\uE24E",
+    "codepoint": 57934,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E24F",
+    "escape": "\\uE24F",
+    "codepoint": 57935,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E250",
+    "escape": "\\uE250",
+    "codepoint": 57936,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E251",
+    "escape": "\\uE251",
+    "codepoint": 57937,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E252",
+    "escape": "\\uE252",
+    "codepoint": 57938,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E253",
+    "escape": "\\uE253",
+    "codepoint": 57939,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E254",
+    "escape": "\\uE254",
+    "codepoint": 57940,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E255",
+    "escape": "\\uE255",
+    "codepoint": 57941,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E256",
+    "escape": "\\uE256",
+    "codepoint": 57942,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E257",
+    "escape": "\\uE257",
+    "codepoint": 57943,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E258",
+    "escape": "\\uE258",
+    "codepoint": 57944,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E259",
+    "escape": "\\uE259",
+    "codepoint": 57945,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E25A",
+    "escape": "\\uE25A",
+    "codepoint": 57946,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E25B",
+    "escape": "\\uE25B",
+    "codepoint": 57947,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E25C",
+    "escape": "\\uE25C",
+    "codepoint": 57948,
+    "inFont": true,
+    "inTemplate": true
+  },
+  {
+    "hex": "E25D",
+    "escape": "\\uE25D",
+    "codepoint": 57949,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E25E",
+    "escape": "\\uE25E",
+    "codepoint": 57950,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E25F",
+    "escape": "\\uE25F",
+    "codepoint": 57951,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E260",
+    "escape": "\\uE260",
+    "codepoint": 57952,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E262",
+    "escape": "\\uE262",
+    "codepoint": 57954,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E263",
+    "escape": "\\uE263",
+    "codepoint": 57955,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E264",
+    "escape": "\\uE264",
+    "codepoint": 57956,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E265",
+    "escape": "\\uE265",
+    "codepoint": 57957,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E266",
+    "escape": "\\uE266",
+    "codepoint": 57958,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E267",
+    "escape": "\\uE267",
+    "codepoint": 57959,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E268",
+    "escape": "\\uE268",
+    "codepoint": 57960,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E269",
+    "escape": "\\uE269",
+    "codepoint": 57961,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E26A",
+    "escape": "\\uE26A",
+    "codepoint": 57962,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E26B",
+    "escape": "\\uE26B",
+    "codepoint": 57963,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E26C",
+    "escape": "\\uE26C",
+    "codepoint": 57964,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E26D",
+    "escape": "\\uE26D",
+    "codepoint": 57965,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E26E",
+    "escape": "\\uE26E",
+    "codepoint": 57966,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E26F",
+    "escape": "\\uE26F",
+    "codepoint": 57967,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E270",
+    "escape": "\\uE270",
+    "codepoint": 57968,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E271",
+    "escape": "\\uE271",
+    "codepoint": 57969,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E272",
+    "escape": "\\uE272",
+    "codepoint": 57970,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E273",
+    "escape": "\\uE273",
+    "codepoint": 57971,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E274",
+    "escape": "\\uE274",
+    "codepoint": 57972,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E275",
+    "escape": "\\uE275",
+    "codepoint": 57973,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E276",
+    "escape": "\\uE276",
+    "codepoint": 57974,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E277",
+    "escape": "\\uE277",
+    "codepoint": 57975,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E278",
+    "escape": "\\uE278",
+    "codepoint": 57976,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E279",
+    "escape": "\\uE279",
+    "codepoint": 57977,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E27A",
+    "escape": "\\uE27A",
+    "codepoint": 57978,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E27B",
+    "escape": "\\uE27B",
+    "codepoint": 57979,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E27C",
+    "escape": "\\uE27C",
+    "codepoint": 57980,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E27D",
+    "escape": "\\uE27D",
+    "codepoint": 57981,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E27E",
+    "escape": "\\uE27E",
+    "codepoint": 57982,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E27F",
+    "escape": "\\uE27F",
+    "codepoint": 57983,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E280",
+    "escape": "\\uE280",
+    "codepoint": 57984,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E281",
+    "escape": "\\uE281",
+    "codepoint": 57985,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E282",
+    "escape": "\\uE282",
+    "codepoint": 57986,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E283",
+    "escape": "\\uE283",
+    "codepoint": 57987,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E284",
+    "escape": "\\uE284",
+    "codepoint": 57988,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E285",
+    "escape": "\\uE285",
+    "codepoint": 57989,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E286",
+    "escape": "\\uE286",
+    "codepoint": 57990,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E287",
+    "escape": "\\uE287",
+    "codepoint": 57991,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E288",
+    "escape": "\\uE288",
+    "codepoint": 57992,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E289",
+    "escape": "\\uE289",
+    "codepoint": 57993,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E28A",
+    "escape": "\\uE28A",
+    "codepoint": 57994,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E28B",
+    "escape": "\\uE28B",
+    "codepoint": 57995,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E28C",
+    "escape": "\\uE28C",
+    "codepoint": 57996,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E28D",
+    "escape": "\\uE28D",
+    "codepoint": 57997,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E28E",
+    "escape": "\\uE28E",
+    "codepoint": 57998,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E28F",
+    "escape": "\\uE28F",
+    "codepoint": 57999,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E290",
+    "escape": "\\uE290",
+    "codepoint": 58000,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E291",
+    "escape": "\\uE291",
+    "codepoint": 58001,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E292",
+    "escape": "\\uE292",
+    "codepoint": 58002,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E293",
+    "escape": "\\uE293",
+    "codepoint": 58003,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E294",
+    "escape": "\\uE294",
+    "codepoint": 58004,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E295",
+    "escape": "\\uE295",
+    "codepoint": 58005,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E296",
+    "escape": "\\uE296",
+    "codepoint": 58006,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E297",
+    "escape": "\\uE297",
+    "codepoint": 58007,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E298",
+    "escape": "\\uE298",
+    "codepoint": 58008,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E299",
+    "escape": "\\uE299",
+    "codepoint": 58009,
+    "inFont": true,
+    "inTemplate": false
+  },
+  {
+    "hex": "E29A",
+    "escape": "\\uE29A",
+    "codepoint": 58010,
+    "inFont": true,
+    "inTemplate": false
+  }
+]

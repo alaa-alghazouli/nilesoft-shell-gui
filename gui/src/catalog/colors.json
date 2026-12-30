@@ -1,0 +1,622 @@
+[
+  {
+    "name": "color.aliceblue",
+    "css": "aliceblue"
+  },
+  {
+    "name": "color.antiquewhite",
+    "css": "antiquewhite"
+  },
+  {
+    "name": "color.aqua",
+    "css": "aqua"
+  },
+  {
+    "name": "color.aquamarine",
+    "css": "aquamarine"
+  },
+  {
+    "name": "color.azure",
+    "css": "azure"
+  },
+  {
+    "name": "color.beige",
+    "css": "beige"
+  },
+  {
+    "name": "color.bisque",
+    "css": "bisque"
+  },
+  {
+    "name": "color.black",
+    "css": "black"
+  },
+  {
+    "name": "color.blanchedalmond",
+    "css": "blanchedalmond"
+  },
+  {
+    "name": "color.blue",
+    "css": "blue"
+  },
+  {
+    "name": "color.blueviolet",
+    "css": "blueviolet"
+  },
+  {
+    "name": "color.brown",
+    "css": "brown"
+  },
+  {
+    "name": "color.burlywood",
+    "css": "burlywood"
+  },
+  {
+    "name": "color.cadetblue",
+    "css": "cadetblue"
+  },
+  {
+    "name": "color.chartreuse",
+    "css": "chartreuse"
+  },
+  {
+    "name": "color.chocolate",
+    "css": "chocolate"
+  },
+  {
+    "name": "color.coral",
+    "css": "coral"
+  },
+  {
+    "name": "color.cornflowerblue",
+    "css": "cornflowerblue"
+  },
+  {
+    "name": "color.cornsilk",
+    "css": "cornsilk"
+  },
+  {
+    "name": "color.crimson",
+    "css": "crimson"
+  },
+  {
+    "name": "color.cyan",
+    "css": "cyan"
+  },
+  {
+    "name": "color.darkblue",
+    "css": "darkblue"
+  },
+  {
+    "name": "color.darkcyan",
+    "css": "darkcyan"
+  },
+  {
+    "name": "color.darkgoldenrod",
+    "css": "darkgoldenrod"
+  },
+  {
+    "name": "color.darkgray",
+    "css": "darkgray"
+  },
+  {
+    "name": "color.darkgreen",
+    "css": "darkgreen"
+  },
+  {
+    "name": "color.darkkhaki",
+    "css": "darkkhaki"
+  },
+  {
+    "name": "color.darkmagenta",
+    "css": "darkmagenta"
+  },
+  {
+    "name": "color.darkolivegreen",
+    "css": "darkolivegreen"
+  },
+  {
+    "name": "color.darkorange",
+    "css": "darkorange"
+  },
+  {
+    "name": "color.darkorchid",
+    "css": "darkorchid"
+  },
+  {
+    "name": "color.darkred",
+    "css": "darkred"
+  },
+  {
+    "name": "color.darksalmon",
+    "css": "darksalmon"
+  },
+  {
+    "name": "color.darkseagreen",
+    "css": "darkseagreen"
+  },
+  {
+    "name": "color.darkslateblue",
+    "css": "darkslateblue"
+  },
+  {
+    "name": "color.darkslategray",
+    "css": "darkslategray"
+  },
+  {
+    "name": "color.darkturquoise",
+    "css": "darkturquoise"
+  },
+  {
+    "name": "color.darkviolet",
+    "css": "darkviolet"
+  },
+  {
+    "name": "color.deeppink",
+    "css": "deeppink"
+  },
+  {
+    "name": "color.deepskyblue",
+    "css": "deepskyblue"
+  },
+  {
+    "name": "color.dimgray",
+    "css": "dimgray"
+  },
+  {
+    "name": "color.dodgerblue",
+    "css": "dodgerblue"
+  },
+  {
+    "name": "color.firebrick",
+    "css": "firebrick"
+  },
+  {
+    "name": "color.floralwhite",
+    "css": "floralwhite"
+  },
+  {
+    "name": "color.forestgreen",
+    "css": "forestgreen"
+  },
+  {
+    "name": "color.fuchsia",
+    "css": "fuchsia"
+  },
+  {
+    "name": "color.gainsboro",
+    "css": "gainsboro"
+  },
+  {
+    "name": "color.ghostwhite",
+    "css": "ghostwhite"
+  },
+  {
+    "name": "color.gold",
+    "css": "gold"
+  },
+  {
+    "name": "color.goldenrod",
+    "css": "goldenrod"
+  },
+  {
+    "name": "color.gray",
+    "css": "gray"
+  },
+  {
+    "name": "color.green",
+    "css": "green"
+  },
+  {
+    "name": "color.greenyellow",
+    "css": "greenyellow"
+  },
+  {
+    "name": "color.honeydew",
+    "css": "honeydew"
+  },
+  {
+    "name": "color.hotpink",
+    "css": "hotpink"
+  },
+  {
+    "name": "color.indianred",
+    "css": "indianred"
+  },
+  {
+    "name": "color.indigo",
+    "css": "indigo"
+  },
+  {
+    "name": "color.ivory",
+    "css": "ivory"
+  },
+  {
+    "name": "color.khaki",
+    "css": "khaki"
+  },
+  {
+    "name": "color.lavender",
+    "css": "lavender"
+  },
+  {
+    "name": "color.lavenderblush",
+    "css": "lavenderblush"
+  },
+  {
+    "name": "color.lawngreen",
+    "css": "lawngreen"
+  },
+  {
+    "name": "color.lemonchiffon",
+    "css": "lemonchiffon"
+  },
+  {
+    "name": "color.lightblue",
+    "css": "lightblue"
+  },
+  {
+    "name": "color.lightcoral",
+    "css": "lightcoral"
+  },
+  {
+    "name": "color.lightcyan",
+    "css": "lightcyan"
+  },
+  {
+    "name": "color.lightgoldenrodyellow",
+    "css": "lightgoldenrodyellow"
+  },
+  {
+    "name": "color.lightgray",
+    "css": "lightgray"
+  },
+  {
+    "name": "color.lightgreen",
+    "css": "lightgreen"
+  },
+  {
+    "name": "color.lightpink",
+    "css": "lightpink"
+  },
+  {
+    "name": "color.lightsalmon",
+    "css": "lightsalmon"
+  },
+  {
+    "name": "color.lightseagreen",
+    "css": "lightseagreen"
+  },
+  {
+    "name": "color.lightskyblue",
+    "css": "lightskyblue"
+  },
+  {
+    "name": "color.lightslategray",
+    "css": "lightslategray"
+  },
+  {
+    "name": "color.lightsteelblue",
+    "css": "lightsteelblue"
+  },
+  {
+    "name": "color.lightyellow",
+    "css": "lightyellow"
+  },
+  {
+    "name": "color.lime",
+    "css": "lime"
+  },
+  {
+    "name": "color.limegreen",
+    "css": "limegreen"
+  },
+  {
+    "name": "color.linen",
+    "css": "linen"
+  },
+  {
+    "name": "color.magenta",
+    "css": "magenta"
+  },
+  {
+    "name": "color.maroon",
+    "css": "maroon"
+  },
+  {
+    "name": "color.mediumaquamarine",
+    "css": "mediumaquamarine"
+  },
+  {
+    "name": "color.mediumblue",
+    "css": "mediumblue"
+  },
+  {
+    "name": "color.mediumorchid",
+    "css": "mediumorchid"
+  },
+  {
+    "name": "color.mediumpurple",
+    "css": "mediumpurple"
+  },
+  {
+    "name": "color.mediumseagreen",
+    "css": "mediumseagreen"
+  },
+  {
+    "name": "color.mediumslateblue",
+    "css": "mediumslateblue"
+  },
+  {
+    "name": "color.mediumspringgreen",
+    "css": "mediumspringgreen"
+  },
+  {
+    "name": "color.mediumturquoise",
+    "css": "mediumturquoise"
+  },
+  {
+    "name": "color.mediumvioletred",
+    "css": "mediumvioletred"
+  },
+  {
+    "name": "color.midnightblue",
+    "css": "midnightblue"
+  },
+  {
+    "name": "color.mintcream",
+    "css": "mintcream"
+  },
+  {
+    "name": "color.mistyrose",
+    "css": "mistyrose"
+  },
+  {
+    "name": "color.moccasin",
+    "css": "moccasin"
+  },
+  {
+    "name": "color.navajowhite",
+    "css": "navajowhite"
+  },
+  {
+    "name": "color.navy",
+    "css": "navy"
+  },
+  {
+    "name": "color.oldlace",
+    "css": "oldlace"
+  },
+  {
+    "name": "color.olive",
+    "css": "olive"
+  },
+  {
+    "name": "color.olivedrab",
+    "css": "olivedrab"
+  },
+  {
+    "name": "color.orange",
+    "css": "orange"
+  },
+  {
+    "name": "color.orangered",
+    "css": "orangered"
+  },
+  {
+    "name": "color.orchid",
+    "css": "orchid"
+  },
+  {
+    "name": "color.palegoldenrod",
+    "css": "palegoldenrod"
+  },
+  {
+    "name": "color.palegreen",
+    "css": "palegreen"
+  },
+  {
+    "name": "color.paleturquoise",
+    "css": "paleturquoise"
+  },
+  {
+    "name": "color.palevioletred",
+    "css": "palevioletred"
+  },
+  {
+    "name": "color.papayawhip",
+    "css": "papayawhip"
+  },
+  {
+    "name": "color.peachpuff",
+    "css": "peachpuff"
+  },
+  {
+    "name": "color.peru",
+    "css": "peru"
+  },
+  {
+    "name": "color.pink",
+    "css": "pink"
+  },
+  {
+    "name": "color.plum",
+    "css": "plum"
+  },
+  {
+    "name": "color.powderblue",
+    "css": "powderblue"
+  },
+  {
+    "name": "color.purple",
+    "css": "purple"
+  },
+  {
+    "name": "color.red",
+    "css": "red"
+  },
+  {
+    "name": "color.rosybrown",
+    "css": "rosybrown"
+  },
+  {
+    "name": "color.royalblue",
+    "css": "royalblue"
+  },
+  {
+    "name": "color.saddlebrown",
+    "css": "saddlebrown"
+  },
+  {
+    "name": "color.salmon",
+    "css": "salmon"
+  },
+  {
+    "name": "color.sandybrown",
+    "css": "sandybrown"
+  },
+  {
+    "name": "color.seagreen",
+    "css": "seagreen"
+  },
+  {
+    "name": "color.seashell",
+    "css": "seashell"
+  },
+  {
+    "name": "color.sienna",
+    "css": "sienna"
+  },
+  {
+    "name": "color.silver",
+    "css": "silver"
+  },
+  {
+    "name": "color.skyblue",
+    "css": "skyblue"
+  },
+  {
+    "name": "color.slateblue",
+    "css": "slateblue"
+  },
+  {
+    "name": "color.slategray",
+    "css": "slategray"
+  },
+  {
+    "name": "color.snow",
+    "css": "snow"
+  },
+  {
+    "name": "color.springgreen",
+    "css": "springgreen"
+  },
+  {
+    "name": "color.steelblue",
+    "css": "steelblue"
+  },
+  {
+    "name": "color.tan",
+    "css": "tan"
+  },
+  {
+    "name": "color.teal",
+    "css": "teal"
+  },
+  {
+    "name": "color.thistle",
+    "css": "thistle"
+  },
+  {
+    "name": "color.tomato",
+    "css": "tomato"
+  },
+  {
+    "name": "color.transparent",
+    "css": "transparent"
+  },
+  {
+    "name": "color.turquoise",
+    "css": "turquoise"
+  },
+  {
+    "name": "color.violet",
+    "css": "violet"
+  },
+  {
+    "name": "color.wheat",
+    "css": "wheat"
+  },
+  {
+    "name": "color.white",
+    "css": "white"
+  },
+  {
+    "name": "color.whitesmoke",
+    "css": "whitesmoke"
+  },
+  {
+    "name": "color.yellow",
+    "css": "yellow"
+  },
+  {
+    "name": "color.yellowgreen",
+    "css": "yellowgreen"
+  },
+  {
+    "name": "color.random",
+    "css": "random"
+  },
+  {
+    "name": "color.default",
+    "css": "default"
+  },
+  {
+    "name": "color.invert",
+    "css": "invert"
+  },
+  {
+    "name": "color.accent",
+    "css": "accent"
+  },
+  {
+    "name": "color.accent_light1",
+    "css": "accent_light1"
+  },
+  {
+    "name": "color.accent_light2",
+    "css": "accent_light2"
+  },
+  {
+    "name": "color.accent_light3",
+    "css": "accent_light3"
+  },
+  {
+    "name": "color.accent_dark1",
+    "css": "accent_dark1"
+  },
+  {
+    "name": "color.accent_dark2",
+    "css": "accent_dark2"
+  },
+  {
+    "name": "color.accent_dark3",
+    "css": "accent_dark3"
+  },
+  {
+    "name": "color.opacity",
+    "css": "opacity"
+  },
+  {
+    "name": "color.lighten",
+    "css": "lighten"
+  },
+  {
+    "name": "color.darken",
+    "css": "darken"
+  },
+  {
+    "name": "color.rgba",
+    "css": "rgba"
+  }
+]

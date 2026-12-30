@@ -1,0 +1,164 @@
+[
+  {
+    "name": "command.copy",
+    "syntax": "command.copy('string copy to clipboard')",
+    "description": "copy to parameter clipboard.",
+    "hasArgs": true
+  },
+  {
+    "name": "command.sleep",
+    "syntax": "command.sleep(1000)",
+    "description": "Suspends the execution of the current thread until the time-out interval elapses.",
+    "hasArgs": true
+  },
+  {
+    "name": "command.random",
+    "syntax": "command.random(min value, max value)",
+    "description": "Suspends the execution of the current thread until the time-out interval elapses.",
+    "hasArgs": true
+  },
+  {
+    "name": "command.navigate",
+    "syntax": "command.navigate(path)",
+    "description": "Opens a folder in the same explorer window.",
+    "hasArgs": true
+  },
+  {
+    "name": "command.cascade_windows",
+    "syntax": "command.cascade_windows",
+    "description": "Built-in Shell command: Cascade Windows",
+    "hasArgs": false
+  },
+  {
+    "name": "command.copy_to_folder",
+    "syntax": "command.copy_to_folder",
+    "description": "Built-in Shell command: Copy To Folder",
+    "hasArgs": false
+  },
+  {
+    "name": "command.customize_this_folder",
+    "syntax": "command.customize_this_folder",
+    "description": "Built-in Shell command: Customize This Folder",
+    "hasArgs": false
+  },
+  {
+    "name": "command.find",
+    "syntax": "command.find",
+    "description": "Built-in Shell command: Find",
+    "hasArgs": false
+  },
+  {
+    "name": "command.folder_options",
+    "syntax": "command.folder_options",
+    "description": "Built-in Shell command: Folder Options",
+    "hasArgs": false
+  },
+  {
+    "name": "command.invert_selection",
+    "syntax": "command.invert_selection",
+    "description": "Built-in Shell command: Invert Selection",
+    "hasArgs": false
+  },
+  {
+    "name": "command.minimize_all_windows",
+    "syntax": "command.minimize_all_windows",
+    "description": "Built-in Shell command: Minimize All Windows",
+    "hasArgs": false
+  },
+  {
+    "name": "command.move_to_folder",
+    "syntax": "command.move_to_folder",
+    "description": "Built-in Shell command: Move To Folder",
+    "hasArgs": false
+  },
+  {
+    "name": "command.redo",
+    "syntax": "command.redo",
+    "description": "Built-in Shell command: Redo",
+    "hasArgs": false
+  },
+  {
+    "name": "command.refresh",
+    "syntax": "command.refresh",
+    "description": "Built-in Shell command: Refresh",
+    "hasArgs": false
+  },
+  {
+    "name": "command.restart_explorer",
+    "syntax": "command.restart_explorer",
+    "description": "Built-in Shell command: Restart Explorer",
+    "hasArgs": false
+  },
+  {
+    "name": "command.restore_all_windows",
+    "syntax": "command.restore_all_windows",
+    "description": "Built-in Shell command: Restore All Windows",
+    "hasArgs": false
+  },
+  {
+    "name": "command.run",
+    "syntax": "command.run",
+    "description": "Built-in Shell command: Run",
+    "hasArgs": false
+  },
+  {
+    "name": "command.search",
+    "syntax": "command.search",
+    "description": "Built-in Shell command: Search",
+    "hasArgs": false
+  },
+  {
+    "name": "command.select_all",
+    "syntax": "command.select_all",
+    "description": "Built-in Shell command: Select All",
+    "hasArgs": false
+  },
+  {
+    "name": "command.select_none",
+    "syntax": "command.select_none",
+    "description": "Built-in Shell command: Select None",
+    "hasArgs": false
+  },
+  {
+    "name": "command.show_windows_side_by_side",
+    "syntax": "command.show_windows_side_by_side",
+    "description": "Built-in Shell command: Show Windows Side By Side",
+    "hasArgs": false
+  },
+  {
+    "name": "command.show_windows_stacked",
+    "syntax": "command.show_windows_stacked",
+    "description": "Built-in Shell command: Show Windows Stacked",
+    "hasArgs": false
+  },
+  {
+    "name": "command.switcher",
+    "syntax": "command.switcher",
+    "description": "Built-in Shell command: Switcher",
+    "hasArgs": false
+  },
+  {
+    "name": "command.toggle_desktop",
+    "syntax": "command.toggle_desktop",
+    "description": "Built-in Shell command: Toggle Desktop",
+    "hasArgs": false
+  },
+  {
+    "name": "command.toggleext",
+    "syntax": "command.toggleext",
+    "description": "Built-in Shell command: Toggleext",
+    "hasArgs": false
+  },
+  {
+    "name": "command.togglehidden",
+    "syntax": "command.togglehidden",
+    "description": "Built-in Shell command: Togglehidden",
+    "hasArgs": false
+  },
+  {
+    "name": "command.undo",
+    "syntax": "command.undo",
+    "description": "Built-in Shell command: Undo",
+    "hasArgs": false
+  }
+]

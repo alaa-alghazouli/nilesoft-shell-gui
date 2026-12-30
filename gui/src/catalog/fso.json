@@ -1,0 +1,233 @@
+[
+  {
+    "enumName": "FSO_TITLEBAR",
+    "value": "titlebar",
+    "label": "Titlebar",
+    "group": "window",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_EDIT",
+    "value": "edit",
+    "label": "Text Edit Box",
+    "group": "window",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_START",
+    "value": "start",
+    "label": "Start Button (Win+X)",
+    "group": "window",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_TASKBAR",
+    "value": "taskbar",
+    "label": "Taskbar",
+    "group": "window",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_DESKTOP",
+    "value": "desktop",
+    "label": "Desktop Icon",
+    "group": "object",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_DIRECTORY",
+    "value": "dir",
+    "label": "Folder",
+    "group": "object",
+    "aliases": [
+      "directory"
+    ]
+  },
+  {
+    "enumName": "FSO_FILE",
+    "value": "file",
+    "label": "File",
+    "group": "object",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_DRIVE",
+    "value": "drive",
+    "label": "Drive (All)",
+    "group": "drive",
+    "aliases": [
+      "root"
+    ]
+  },
+  {
+    "enumName": "FSO_NAMESPACE",
+    "value": "namespace",
+    "label": "Namespace (All)",
+    "group": "namespace",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_DRIVE_FIXED",
+    "value": "fixed",
+    "label": "Fixed Drive",
+    "group": "drive",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_DRIVE_VHD",
+    "value": "vhd",
+    "label": "Virtual Drive (VHD)",
+    "group": "drive",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_DRIVE_USB",
+    "value": "usb",
+    "label": "USB Drive",
+    "group": "drive",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_DRIVE_DVD",
+    "value": "dvd",
+    "label": "DVD / Optical Drive",
+    "group": "drive",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_DRIVE_REMOVABLE",
+    "value": "removable",
+    "label": "Removable Drive",
+    "group": "drive",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_DRIVE_REMOTE",
+    "value": "remote",
+    "label": "Network Drive",
+    "group": "drive",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_NAMESPACE_COMPUTER",
+    "value": "computer",
+    "label": "This PC",
+    "group": "namespace",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_NAMESPACE_RECYCLEBIN",
+    "value": "recyclebin",
+    "label": "Recycle Bin",
+    "group": "namespace",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_BACK",
+    "value": "back",
+    "label": "Background (All)",
+    "group": "background",
+    "aliases": []
+  },
+  {
+    "enumName": "FSO_BACK_DIRECTORY",
+    "value": "back.dir",
+    "label": "Folder Background",
+    "group": "background",
+    "aliases": [
+      "back.directory",
+      "dir.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_NAMESPACE",
+    "value": "back.namespace",
+    "label": "Namespace Background",
+    "group": "background",
+    "aliases": [
+      "namespace.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_NAMESPACE_COMPUTER",
+    "value": "back.computer",
+    "label": "This PC Background",
+    "group": "background",
+    "aliases": [
+      "computer.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_NAMESPACE_RECYCLEBIN",
+    "value": "back.recyclebin",
+    "label": "Recycle Bin Background",
+    "group": "background",
+    "aliases": [
+      "recyclebin.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_DRIVE",
+    "value": "back.drive",
+    "label": "Drive Background (All)",
+    "group": "background",
+    "aliases": [
+      "back.root",
+      "drive.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_DRIVE_FIXED",
+    "value": "back.fixed",
+    "label": "Fixed Drive Background",
+    "group": "background",
+    "aliases": [
+      "fixed.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_DRIVE_USB",
+    "value": "back.usb",
+    "label": "USB Drive Background",
+    "group": "background",
+    "aliases": [
+      "usb.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_DRIVE_VHD",
+    "value": "back.vhd",
+    "label": "VHD Drive Background",
+    "group": "background",
+    "aliases": [
+      "vhd.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_DRIVE_DVD",
+    "value": "back.dvd",
+    "label": "DVD Drive Background",
+    "group": "background",
+    "aliases": [
+      "dvd.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_DRIVE_REMOVABLE",
+    "value": "back.removable",
+    "label": "Removable Drive Background",
+    "group": "background",
+    "aliases": [
+      "removable.back"
+    ]
+  },
+  {
+    "enumName": "FSO_BACK_DRIVE_REMOTE",
+    "value": "back.remote",
+    "label": "Network Drive Background",
+    "group": "background",
+    "aliases": [
+      "remote.back"
+    ]
+  }
+]

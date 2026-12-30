@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-windows/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/resources/shell/
+__pycache__/
+*.pyc
+.shell-preview/
+*.local

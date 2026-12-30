@@ -1,0 +1,4470 @@
+[
+  {
+    "name": "app",
+    "aliases": [],
+    "description": "Application paths, version, and runtime metadata",
+    "entries": [
+      {
+        "name": "app.directory",
+        "syntax": "app.directory // usage in section context\n'@app.directory' // usage inside quoted-string literals",
+        "description": "Returns the path of Shell directory.",
+        "params": [],
+        "example": "app.directory // usage in section context\n'@app.directory' // usage inside quoted-string literals"
+      },
+      {
+        "name": "app.cfg",
+        "syntax": "shell.nss",
+        "description": "Returns the path of the configuration file shell.nss (or shell.shl\nin older installations).",
+        "params": [],
+        "example": "app.cfg // usage in section context\n'@app.cfg' // usage inside quoted-string literals"
+      },
+      {
+        "name": "app.dll",
+        "syntax": "shell.dll",
+        "description": "Returns the path of shell.dll.",
+        "params": [],
+        "example": "app.dll // usage in section context\n'@app.dll' // usage inside quoted-string literals"
+      },
+      {
+        "name": "app.exe",
+        "syntax": "shell.exe",
+        "description": "Returns the path of shell.exe.",
+        "params": [],
+        "example": "app.exe // usage in section context\n'@app.exe' // usage inside quoted-string literals"
+      },
+      {
+        "name": "app.name",
+        "syntax": "app.name // usage in section context\n'@app.name' // usage inside quoted-string literals",
+        "description": "Returns application name.",
+        "params": [],
+        "example": "app.name // usage in section context\n'@app.name' // usage inside quoted-string literals"
+      },
+      {
+        "name": "app.version",
+        "syntax": "app.version // usage in section context\n'@app.version' // usage inside quoted-string literals",
+        "description": "Returns Shell version.",
+        "params": [],
+        "example": "app.version // usage in section context\n'@app.version' // usage inside quoted-string literals"
+      },
+      {
+        "name": "app.is64",
+        "syntax": "app.is64 // usage in section context\n'@app.is64' // usage inside quoted-string literals",
+        "description": "Returns the architecture of the application.",
+        "params": [],
+        "example": "app.is64 // usage in section context\n'@app.is64' // usage inside quoted-string literals"
+      },
+      {
+        "name": "app.about",
+        "syntax": "app.about // usage in section context\n'@app.about' // usage inside quoted-string literals",
+        "description": "Returns Shell information.",
+        "params": [],
+        "example": "app.about // usage in section context\n'@app.about' // usage inside quoted-string literals"
+      },
+      {
+        "name": "app.reload",
+        "syntax": "app.reload // usage in section context\n'@app.reload' // usage inside quoted-string literals",
+        "description": "Reload the configuration file.",
+        "params": [],
+        "example": "app.reload // usage in section context\n'@app.reload' // usage inside quoted-string literals"
+      },
+      {
+        "name": "app.unload",
+        "syntax": "app.unload // usage in section context\n'@app.unload' // usage inside quoted-string literals",
+        "description": "Unload the configuration file.",
+        "params": [],
+        "example": "app.unload // usage in section context\n'@app.unload' // usage inside quoted-string literals"
+      }
+    ]
+  },
+  {
+    "name": "appx",
+    "aliases": [
+      "package"
+    ],
+    "description": "Windows Store / MSIX package queries (alias: package)",
+    "entries": [
+      {
+        "name": "appx",
+        "syntax": "appx(packageName)\nappx.path(packageName)",
+        "description": "Returns the path of Package.",
+        "params": [
+          {
+            "name": "packageName",
+            "description": "can be passed in full name or part of name."
+          }
+        ],
+        "example": "appx.path(\"WindowsTerminal\")\n// result:\n// C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.11.3471.0_x64__8wekyb3d8bbwe"
+      },
+      {
+        "name": "appx.name",
+        "syntax": "appx.name(packageName)",
+        "description": "Returns the display name of the Package.",
+        "params": [
+          {
+            "name": "packageName",
+            "description": "can be passed in full name or part of name."
+          }
+        ],
+        "example": "appx.name(\"WindowsTerminal\")\n// result:\n// Windows Terminal"
+      },
+      {
+        "name": "appx.id",
+        "syntax": "appx.id(packageName)",
+        "description": "Returns the full name of the Package.",
+        "params": [
+          {
+            "name": "packageName",
+            "description": "can be passed in full name or part of name."
+          }
+        ],
+        "example": "appx.id(\"WindowsTerminal\")\n// result:\n// Microsoft.WindowsTerminal_1.11.3471.0_x64__8wekyb3d8bbwe"
+      },
+      {
+        "name": "appx.family",
+        "syntax": "appx.family(packageName)",
+        "description": "Returns the family name of the Package.",
+        "params": [
+          {
+            "name": "packageName",
+            "description": "can be passed in full name or part of name."
+          }
+        ],
+        "example": "appx.family(\"WindowsTerminal\")\n// result:\n// Microsoft.WindowsTerminal_8wekyb3d8bbwe"
+      },
+      {
+        "name": "appx.version",
+        "syntax": "appx.version(packageName)",
+        "description": "Returns version of the Package.",
+        "params": [
+          {
+            "name": "packageName",
+            "description": "can be passed in full name or part of name."
+          }
+        ],
+        "example": "appx.version(\"WindowsTerminal\")\n// result:\n// 1.11.3471.0"
+      },
+      {
+        "name": "appx.shell",
+        "syntax": "appx.shell(packageName)",
+        "description": "Return package settings to run.",
+        "params": [
+          {
+            "name": "packageName",
+            "description": "can be passed in full name or part of name."
+          }
+        ],
+        "example": "appx.shell(\"WindowsTerminal\")\n// result:\n// shell:appsFolder\\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App"
+      }
+    ]
+  },
+  {
+    "name": "clipboard",
+    "aliases": [],
+    "description": "Read, write, and inspect the system clipboard",
+    "entries": [
+      {
+        "name": "clipboard.get",
+        "syntax": "clipboard.get",
+        "description": "Returns the value of the stored clipboard.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "clipboard.set",
+        "syntax": "clipboard.set(\"Hello world!\")",
+        "description": "Store a value in the clipboard.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "clipboard.length",
+        "syntax": "clipboard.length",
+        "description": "Returns the length of the value stored in the clipboard.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "clipboard.is_empty",
+        "syntax": "clipboard.is_empty",
+        "description": "Verifies that there is a value stored in the clipboard.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "clipboard.empty",
+        "syntax": "clipboard.empty",
+        "description": "Empty values stored in the clipboard.",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "color",
+    "aliases": [],
+    "description": "Named colors, RGB/RGBA, lighten/darken, opacity, and accent colors",
+    "entries": [
+      {
+        "name": "color.aliceblue",
+        "syntax": "color.aliceblue",
+        "description": "Predefined color aliceblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.antiquewhite",
+        "syntax": "color.antiquewhite",
+        "description": "Predefined color antiquewhite",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.aqua",
+        "syntax": "color.aqua",
+        "description": "Predefined color aqua",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.aquamarine",
+        "syntax": "color.aquamarine",
+        "description": "Predefined color aquamarine",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.azure",
+        "syntax": "color.azure",
+        "description": "Predefined color azure",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.beige",
+        "syntax": "color.beige",
+        "description": "Predefined color beige",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.bisque",
+        "syntax": "color.bisque",
+        "description": "Predefined color bisque",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.black",
+        "syntax": "color.black",
+        "description": "Predefined color black",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.blanchedalmond",
+        "syntax": "color.blanchedalmond",
+        "description": "Predefined color blanchedalmond",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.blue",
+        "syntax": "color.blue",
+        "description": "Predefined color blue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.blueviolet",
+        "syntax": "color.blueviolet",
+        "description": "Predefined color blueviolet",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.brown",
+        "syntax": "color.brown",
+        "description": "Predefined color brown",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.burlywood",
+        "syntax": "color.burlywood",
+        "description": "Predefined color burlywood",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.cadetblue",
+        "syntax": "color.cadetblue",
+        "description": "Predefined color cadetblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.chartreuse",
+        "syntax": "color.chartreuse",
+        "description": "Predefined color chartreuse",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.chocolate",
+        "syntax": "color.chocolate",
+        "description": "Predefined color chocolate",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.coral",
+        "syntax": "color.coral",
+        "description": "Predefined color coral",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.cornflowerblue",
+        "syntax": "color.cornflowerblue",
+        "description": "Predefined color cornflowerblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.cornsilk",
+        "syntax": "color.cornsilk",
+        "description": "Predefined color cornsilk",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.crimson",
+        "syntax": "color.crimson",
+        "description": "Predefined color crimson",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.cyan",
+        "syntax": "color.cyan",
+        "description": "Predefined color cyan",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkblue",
+        "syntax": "color.darkblue",
+        "description": "Predefined color darkblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkcyan",
+        "syntax": "color.darkcyan",
+        "description": "Predefined color darkcyan",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkgoldenrod",
+        "syntax": "color.darkgoldenrod",
+        "description": "Predefined color darkgoldenrod",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkgray",
+        "syntax": "color.darkgray",
+        "description": "Predefined color darkgray",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkgreen",
+        "syntax": "color.darkgreen",
+        "description": "Predefined color darkgreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkkhaki",
+        "syntax": "color.darkkhaki",
+        "description": "Predefined color darkkhaki",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkmagenta",
+        "syntax": "color.darkmagenta",
+        "description": "Predefined color darkmagenta",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkolivegreen",
+        "syntax": "color.darkolivegreen",
+        "description": "Predefined color darkolivegreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkorange",
+        "syntax": "color.darkorange",
+        "description": "Predefined color darkorange",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkorchid",
+        "syntax": "color.darkorchid",
+        "description": "Predefined color darkorchid",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkred",
+        "syntax": "color.darkred",
+        "description": "Predefined color darkred",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darksalmon",
+        "syntax": "color.darksalmon",
+        "description": "Predefined color darksalmon",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkseagreen",
+        "syntax": "color.darkseagreen",
+        "description": "Predefined color darkseagreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkslateblue",
+        "syntax": "color.darkslateblue",
+        "description": "Predefined color darkslateblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkslategray",
+        "syntax": "color.darkslategray",
+        "description": "Predefined color darkslategray",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkturquoise",
+        "syntax": "color.darkturquoise",
+        "description": "Predefined color darkturquoise",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darkviolet",
+        "syntax": "color.darkviolet",
+        "description": "Predefined color darkviolet",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.deeppink",
+        "syntax": "color.deeppink",
+        "description": "Predefined color deeppink",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.deepskyblue",
+        "syntax": "color.deepskyblue",
+        "description": "Predefined color deepskyblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.dimgray",
+        "syntax": "color.dimgray",
+        "description": "Predefined color dimgray",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.dodgerblue",
+        "syntax": "color.dodgerblue",
+        "description": "Predefined color dodgerblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.firebrick",
+        "syntax": "color.firebrick",
+        "description": "Predefined color firebrick",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.floralwhite",
+        "syntax": "color.floralwhite",
+        "description": "Predefined color floralwhite",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.forestgreen",
+        "syntax": "color.forestgreen",
+        "description": "Predefined color forestgreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.fuchsia",
+        "syntax": "color.fuchsia",
+        "description": "Predefined color fuchsia",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.gainsboro",
+        "syntax": "color.gainsboro",
+        "description": "Predefined color gainsboro",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.ghostwhite",
+        "syntax": "color.ghostwhite",
+        "description": "Predefined color ghostwhite",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.gold",
+        "syntax": "color.gold",
+        "description": "Predefined color gold",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.goldenrod",
+        "syntax": "color.goldenrod",
+        "description": "Predefined color goldenrod",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.gray",
+        "syntax": "color.gray",
+        "description": "Predefined color gray",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.green",
+        "syntax": "color.green",
+        "description": "Predefined color green",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.greenyellow",
+        "syntax": "color.greenyellow",
+        "description": "Predefined color greenyellow",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.honeydew",
+        "syntax": "color.honeydew",
+        "description": "Predefined color honeydew",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.hotpink",
+        "syntax": "color.hotpink",
+        "description": "Predefined color hotpink",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.indianred",
+        "syntax": "color.indianred",
+        "description": "Predefined color indianred",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.indigo",
+        "syntax": "color.indigo",
+        "description": "Predefined color indigo",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.ivory",
+        "syntax": "color.ivory",
+        "description": "Predefined color ivory",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.khaki",
+        "syntax": "color.khaki",
+        "description": "Predefined color khaki",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lavender",
+        "syntax": "color.lavender",
+        "description": "Predefined color lavender",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lavenderblush",
+        "syntax": "color.lavenderblush",
+        "description": "Predefined color lavenderblush",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lawngreen",
+        "syntax": "color.lawngreen",
+        "description": "Predefined color lawngreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lemonchiffon",
+        "syntax": "color.lemonchiffon",
+        "description": "Predefined color lemonchiffon",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightblue",
+        "syntax": "color.lightblue",
+        "description": "Predefined color lightblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightcoral",
+        "syntax": "color.lightcoral",
+        "description": "Predefined color lightcoral",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightcyan",
+        "syntax": "color.lightcyan",
+        "description": "Predefined color lightcyan",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightgoldenrodyellow",
+        "syntax": "color.lightgoldenrodyellow",
+        "description": "Predefined color lightgoldenrodyellow",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightgray",
+        "syntax": "color.lightgray",
+        "description": "Predefined color lightgray",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightgreen",
+        "syntax": "color.lightgreen",
+        "description": "Predefined color lightgreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightpink",
+        "syntax": "color.lightpink",
+        "description": "Predefined color lightpink",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightsalmon",
+        "syntax": "color.lightsalmon",
+        "description": "Predefined color lightsalmon",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightseagreen",
+        "syntax": "color.lightseagreen",
+        "description": "Predefined color lightseagreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightskyblue",
+        "syntax": "color.lightskyblue",
+        "description": "Predefined color lightskyblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightslategray",
+        "syntax": "color.lightslategray",
+        "description": "Predefined color lightslategray",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightsteelblue",
+        "syntax": "color.lightsteelblue",
+        "description": "Predefined color lightsteelblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lightyellow",
+        "syntax": "color.lightyellow",
+        "description": "Predefined color lightyellow",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lime",
+        "syntax": "color.lime",
+        "description": "Predefined color lime",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.limegreen",
+        "syntax": "color.limegreen",
+        "description": "Predefined color limegreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.linen",
+        "syntax": "color.linen",
+        "description": "Predefined color linen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.magenta",
+        "syntax": "color.magenta",
+        "description": "Predefined color magenta",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.maroon",
+        "syntax": "color.maroon",
+        "description": "Predefined color maroon",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mediumaquamarine",
+        "syntax": "color.mediumaquamarine",
+        "description": "Predefined color mediumaquamarine",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mediumblue",
+        "syntax": "color.mediumblue",
+        "description": "Predefined color mediumblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mediumorchid",
+        "syntax": "color.mediumorchid",
+        "description": "Predefined color mediumorchid",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mediumpurple",
+        "syntax": "color.mediumpurple",
+        "description": "Predefined color mediumpurple",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mediumseagreen",
+        "syntax": "color.mediumseagreen",
+        "description": "Predefined color mediumseagreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mediumslateblue",
+        "syntax": "color.mediumslateblue",
+        "description": "Predefined color mediumslateblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mediumspringgreen",
+        "syntax": "color.mediumspringgreen",
+        "description": "Predefined color mediumspringgreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mediumturquoise",
+        "syntax": "color.mediumturquoise",
+        "description": "Predefined color mediumturquoise",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mediumvioletred",
+        "syntax": "color.mediumvioletred",
+        "description": "Predefined color mediumvioletred",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.midnightblue",
+        "syntax": "color.midnightblue",
+        "description": "Predefined color midnightblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mintcream",
+        "syntax": "color.mintcream",
+        "description": "Predefined color mintcream",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.mistyrose",
+        "syntax": "color.mistyrose",
+        "description": "Predefined color mistyrose",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.moccasin",
+        "syntax": "color.moccasin",
+        "description": "Predefined color moccasin",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.navajowhite",
+        "syntax": "color.navajowhite",
+        "description": "Predefined color navajowhite",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.navy",
+        "syntax": "color.navy",
+        "description": "Predefined color navy",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.oldlace",
+        "syntax": "color.oldlace",
+        "description": "Predefined color oldlace",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.olive",
+        "syntax": "color.olive",
+        "description": "Predefined color olive",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.olivedrab",
+        "syntax": "color.olivedrab",
+        "description": "Predefined color olivedrab",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.orange",
+        "syntax": "color.orange",
+        "description": "Predefined color orange",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.orangered",
+        "syntax": "color.orangered",
+        "description": "Predefined color orangered",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.orchid",
+        "syntax": "color.orchid",
+        "description": "Predefined color orchid",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.palegoldenrod",
+        "syntax": "color.palegoldenrod",
+        "description": "Predefined color palegoldenrod",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.palegreen",
+        "syntax": "color.palegreen",
+        "description": "Predefined color palegreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.paleturquoise",
+        "syntax": "color.paleturquoise",
+        "description": "Predefined color paleturquoise",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.palevioletred",
+        "syntax": "color.palevioletred",
+        "description": "Predefined color palevioletred",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.papayawhip",
+        "syntax": "color.papayawhip",
+        "description": "Predefined color papayawhip",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.peachpuff",
+        "syntax": "color.peachpuff",
+        "description": "Predefined color peachpuff",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.peru",
+        "syntax": "color.peru",
+        "description": "Predefined color peru",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.pink",
+        "syntax": "color.pink",
+        "description": "Predefined color pink",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.plum",
+        "syntax": "color.plum",
+        "description": "Predefined color plum",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.powderblue",
+        "syntax": "color.powderblue",
+        "description": "Predefined color powderblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.purple",
+        "syntax": "color.purple",
+        "description": "Predefined color purple",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.red",
+        "syntax": "color.red",
+        "description": "Predefined color red",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.rosybrown",
+        "syntax": "color.rosybrown",
+        "description": "Predefined color rosybrown",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.royalblue",
+        "syntax": "color.royalblue",
+        "description": "Predefined color royalblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.saddlebrown",
+        "syntax": "color.saddlebrown",
+        "description": "Predefined color saddlebrown",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.salmon",
+        "syntax": "color.salmon",
+        "description": "Predefined color salmon",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.sandybrown",
+        "syntax": "color.sandybrown",
+        "description": "Predefined color sandybrown",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.seagreen",
+        "syntax": "color.seagreen",
+        "description": "Predefined color seagreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.seashell",
+        "syntax": "color.seashell",
+        "description": "Predefined color seashell",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.sienna",
+        "syntax": "color.sienna",
+        "description": "Predefined color sienna",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.silver",
+        "syntax": "color.silver",
+        "description": "Predefined color silver",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.skyblue",
+        "syntax": "color.skyblue",
+        "description": "Predefined color skyblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.slateblue",
+        "syntax": "color.slateblue",
+        "description": "Predefined color slateblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.slategray",
+        "syntax": "color.slategray",
+        "description": "Predefined color slategray",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.snow",
+        "syntax": "color.snow",
+        "description": "Predefined color snow",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.springgreen",
+        "syntax": "color.springgreen",
+        "description": "Predefined color springgreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.steelblue",
+        "syntax": "color.steelblue",
+        "description": "Predefined color steelblue",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.tan",
+        "syntax": "color.tan",
+        "description": "Predefined color tan",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.teal",
+        "syntax": "color.teal",
+        "description": "Predefined color teal",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.thistle",
+        "syntax": "color.thistle",
+        "description": "Predefined color thistle",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.tomato",
+        "syntax": "color.tomato",
+        "description": "Predefined color tomato",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.transparent",
+        "syntax": "color.transparent",
+        "description": "Predefined color transparent",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.turquoise",
+        "syntax": "color.turquoise",
+        "description": "Predefined color turquoise",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.violet",
+        "syntax": "color.violet",
+        "description": "Predefined color violet",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.wheat",
+        "syntax": "color.wheat",
+        "description": "Predefined color wheat",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.white",
+        "syntax": "color.white",
+        "description": "Predefined color white",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.whitesmoke",
+        "syntax": "color.whitesmoke",
+        "description": "Predefined color whitesmoke",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.yellow",
+        "syntax": "color.yellow",
+        "description": "Predefined color yellow",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.yellowgreen",
+        "syntax": "color.yellowgreen",
+        "description": "Predefined color yellowgreen",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.random",
+        "syntax": "color.random",
+        "description": "Predefined color random",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.default",
+        "syntax": "color.default",
+        "description": "Predefined color default",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.invert",
+        "syntax": "color.invert",
+        "description": "Predefined color invert",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.accent",
+        "syntax": "color.accent",
+        "description": "Predefined color accent",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.accent_light1",
+        "syntax": "color.accent_light1",
+        "description": "Predefined color accent_light1",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.accent_light2",
+        "syntax": "color.accent_light2",
+        "description": "Predefined color accent_light2",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.accent_light3",
+        "syntax": "color.accent_light3",
+        "description": "Predefined color accent_light3",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.accent_dark1",
+        "syntax": "color.accent_dark1",
+        "description": "Predefined color accent_dark1",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.accent_dark2",
+        "syntax": "color.accent_dark2",
+        "description": "Predefined color accent_dark2",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.accent_dark3",
+        "syntax": "color.accent_dark3",
+        "description": "Predefined color accent_dark3",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.opacity",
+        "syntax": "color.opacity",
+        "description": "Predefined color opacity",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.lighten",
+        "syntax": "color.lighten",
+        "description": "Predefined color lighten",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.darken",
+        "syntax": "color.darken",
+        "description": "Predefined color darken",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.rgba",
+        "syntax": "color.rgba",
+        "description": "Predefined color rgba",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.rgb",
+        "syntax": "color.rgb(red, green, blue)",
+        "description": "Color helper function color.rgb",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "color.box",
+        "syntax": "color.box",
+        "description": "Color helper function color.box",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "command",
+    "aliases": [],
+    "description": "Built-in Explorer and Shell actions (copy, navigate, restart, toggle)",
+    "entries": [
+      {
+        "name": "command.copy",
+        "syntax": "command.copy('string copy to clipboard')",
+        "description": "copy to parameter clipboard.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.sleep",
+        "syntax": "command.sleep(milliseconds)",
+        "description": "Suspends the execution of the current thread until the time-out interval elapses.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.random",
+        "syntax": "command.random(min value, max value)",
+        "description": "Suspends the execution of the current thread until the time-out interval elapses.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.navigate",
+        "syntax": "command.navigate(path)",
+        "description": "Opens a folder in the same explorer window.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.cascade_windows",
+        "syntax": "command.cascade_windows",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.copy_to_folder",
+        "syntax": "command.copy_to_folder",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.customize_this_folder",
+        "syntax": "command.customize_this_folder",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.find",
+        "syntax": "command.find",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.folder_options",
+        "syntax": "command.folder_options",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.invert_selection",
+        "syntax": "command.invert_selection",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.minimize_all_windows",
+        "syntax": "command.minimize_all_windows",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.move_to_folder",
+        "syntax": "command.move_to_folder",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.redo",
+        "syntax": "command.redo",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.refresh",
+        "syntax": "command.refresh",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.restart_explorer",
+        "syntax": "command.restart_explorer",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.restore_all_windows",
+        "syntax": "command.restore_all_windows",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.run",
+        "syntax": "command.run",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.search",
+        "syntax": "command.search",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.select_all",
+        "syntax": "command.select_all",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.select_none",
+        "syntax": "command.select_none",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.show_windows_side_by_side",
+        "syntax": "command.show_windows_side_by_side",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.show_windows_stacked",
+        "syntax": "command.show_windows_stacked",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.switcher",
+        "syntax": "command.switcher",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.toggle_desktop",
+        "syntax": "command.toggle_desktop",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.toggleext",
+        "syntax": "command.toggleext",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.togglehidden",
+        "syntax": "command.togglehidden",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "command.undo",
+        "syntax": "command.undo",
+        "description": "",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "id",
+    "aliases": [],
+    "description": "System context menu item identifiers and titles/icons",
+    "entries": [
+      {
+        "name": "id.add_a_network_location",
+        "syntax": "id.add_a_network_location",
+        "description": "System menu item identifier (add a network location)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.adjust_date_time",
+        "syntax": "id.adjust_date_time",
+        "description": "System menu item identifier (adjust date time)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.align_icons_to_grid",
+        "syntax": "id.align_icons_to_grid",
+        "description": "System menu item identifier (align icons to grid)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.arrange_by",
+        "syntax": "id.arrange_by",
+        "description": "System menu item identifier (arrange by)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.auto_arrange_icons",
+        "syntax": "id.auto_arrange_icons",
+        "description": "System menu item identifier (auto arrange icons)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.autoplay",
+        "syntax": "id.autoplay",
+        "description": "System menu item identifier (autoplay)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.cancel",
+        "syntax": "id.cancel",
+        "description": "System menu item identifier (cancel)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.cascade_windows",
+        "syntax": "id.cascade_windows",
+        "description": "System menu item identifier (cascade windows)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.cast_to_device",
+        "syntax": "id.cast_to_device",
+        "description": "System menu item identifier (cast to device)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.cleanup",
+        "syntax": "id.cleanup",
+        "description": "System menu item identifier (cleanup)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.collapse",
+        "syntax": "id.collapse",
+        "description": "System menu item identifier (collapse)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.collapse_all_groups",
+        "syntax": "id.collapse_all_groups",
+        "description": "System menu item identifier (collapse all groups)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.collapse_group",
+        "syntax": "id.collapse_group",
+        "description": "System menu item identifier (collapse group)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.command_prompt",
+        "syntax": "id.command_prompt",
+        "description": "System menu item identifier (command prompt)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.compressed",
+        "syntax": "id.compressed",
+        "description": "System menu item identifier (compressed)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.configure",
+        "syntax": "id.configure",
+        "description": "System menu item identifier (configure)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.content",
+        "syntax": "id.content",
+        "description": "System menu item identifier (content)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.control_panel",
+        "syntax": "id.control_panel",
+        "description": "System menu item identifier (control panel)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.copy",
+        "syntax": "id.copy",
+        "description": "System menu item identifier (copy)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.copy_as_path",
+        "syntax": "id.copy_as_path",
+        "description": "System menu item identifier (copy as path)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.copy_here",
+        "syntax": "id.copy_here",
+        "description": "System menu item identifier (copy here)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.copy_path",
+        "syntax": "id.copy_path",
+        "description": "System menu item identifier (copy path)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.copy_to",
+        "syntax": "id.copy_to",
+        "description": "System menu item identifier (copy to)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.copy_to_folder",
+        "syntax": "id.copy_to_folder",
+        "description": "System menu item identifier (copy to folder)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.cortana",
+        "syntax": "id.cortana",
+        "description": "System menu item identifier (cortana)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.create_shortcut",
+        "syntax": "id.create_shortcut",
+        "description": "System menu item identifier (create shortcut)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.create_shortcuts",
+        "syntax": "id.create_shortcuts",
+        "description": "System menu item identifier (create shortcuts)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.create_shortcuts_here",
+        "syntax": "id.create_shortcuts_here",
+        "description": "System menu item identifier (create shortcuts here)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.customize_notification_icons",
+        "syntax": "id.customize_notification_icons",
+        "description": "System menu item identifier (customize notification icons)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.customize_this_folder",
+        "syntax": "id.customize_this_folder",
+        "description": "System menu item identifier (customize this folder)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.cut",
+        "syntax": "id.cut",
+        "description": "System menu item identifier (cut)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.delete",
+        "syntax": "id.delete",
+        "description": "System menu item identifier (delete)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.desktop",
+        "syntax": "id.desktop",
+        "description": "System menu item identifier (desktop)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.details",
+        "syntax": "id.details",
+        "description": "System menu item identifier (details)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.device_manager",
+        "syntax": "id.device_manager",
+        "description": "System menu item identifier (device manager)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.disconnect",
+        "syntax": "id.disconnect",
+        "description": "System menu item identifier (disconnect)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.disconnect_network_drive",
+        "syntax": "id.disconnect_network_drive",
+        "description": "System menu item identifier (disconnect network drive)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.display_settings",
+        "syntax": "id.display_settings",
+        "description": "System menu item identifier (display settings)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.edit",
+        "syntax": "id.edit",
+        "description": "System menu item identifier (edit)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.eject",
+        "syntax": "id.eject",
+        "description": "System menu item identifier (eject)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.empty_recycle_bin",
+        "syntax": "id.empty_recycle_bin",
+        "description": "System menu item identifier (empty recycle bin)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.erase_this_disc",
+        "syntax": "id.erase_this_disc",
+        "description": "System menu item identifier (erase this disc)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.exit_explorer",
+        "syntax": "id.exit_explorer",
+        "description": "System menu item identifier (exit explorer)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.expand",
+        "syntax": "id.expand",
+        "description": "System menu item identifier (expand)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.expand_all_groups",
+        "syntax": "id.expand_all_groups",
+        "description": "System menu item identifier (expand all groups)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.expand_group",
+        "syntax": "id.expand_group",
+        "description": "System menu item identifier (expand group)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.expand_to_current_folder",
+        "syntax": "id.expand_to_current_folder",
+        "description": "System menu item identifier (expand to current folder)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.extra_large_icons",
+        "syntax": "id.extra_large_icons",
+        "description": "System menu item identifier (extra large icons)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.extract_all",
+        "syntax": "id.extract_all",
+        "description": "System menu item identifier (extract all)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.extract_to",
+        "syntax": "id.extract_to",
+        "description": "System menu item identifier (extract to)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.file_explorer",
+        "syntax": "id.file_explorer",
+        "description": "System menu item identifier (file explorer)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.folder_options",
+        "syntax": "id.folder_options",
+        "description": "System menu item identifier (folder options)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.format",
+        "syntax": "id.format",
+        "description": "System menu item identifier (format)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.give_access_to",
+        "syntax": "id.give_access_to",
+        "description": "System menu item identifier (give access to)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.group_by",
+        "syntax": "id.group_by",
+        "description": "System menu item identifier (group by)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.include_in_library",
+        "syntax": "id.include_in_library",
+        "description": "System menu item identifier (include in library)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.insert_unicode_control_character",
+        "syntax": "id.insert_unicode_control_character",
+        "description": "System menu item identifier (insert unicode control character)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.install",
+        "syntax": "id.install",
+        "description": "System menu item identifier (install)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.large_icons",
+        "syntax": "id.large_icons",
+        "description": "System menu item identifier (large icons)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.list",
+        "syntax": "id.list",
+        "description": "System menu item identifier (list)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.lock_all_taskbars",
+        "syntax": "id.lock_all_taskbars",
+        "description": "System menu item identifier (lock all taskbars)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.lock_the_taskbar",
+        "syntax": "id.lock_the_taskbar",
+        "description": "System menu item identifier (lock the taskbar)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.make_available_offline",
+        "syntax": "id.make_available_offline",
+        "description": "System menu item identifier (make available offline)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.make_available_online",
+        "syntax": "id.make_available_online",
+        "description": "System menu item identifier (make available online)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.manage",
+        "syntax": "id.manage",
+        "description": "System menu item identifier (manage)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.map_as_drive",
+        "syntax": "id.map_as_drive",
+        "description": "System menu item identifier (map as drive)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.map_network_drive",
+        "syntax": "id.map_network_drive",
+        "description": "System menu item identifier (map network drive)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.medium_icons",
+        "syntax": "id.medium_icons",
+        "description": "System menu item identifier (medium icons)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.merge",
+        "syntax": "id.merge",
+        "description": "System menu item identifier (merge)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.more_options",
+        "syntax": "id.more_options",
+        "description": "System menu item identifier (more options)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.mount",
+        "syntax": "id.mount",
+        "description": "System menu item identifier (mount)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.move_here",
+        "syntax": "id.move_here",
+        "description": "System menu item identifier (move here)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.move_to",
+        "syntax": "id.move_to",
+        "description": "System menu item identifier (move to)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.move_to_folder",
+        "syntax": "id.move_to_folder",
+        "description": "System menu item identifier (move to folder)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.new",
+        "syntax": "id.new",
+        "description": "System menu item identifier (new)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.new_folder",
+        "syntax": "id.new_folder",
+        "description": "System menu item identifier (new folder)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.new_item",
+        "syntax": "id.new_item",
+        "description": "System menu item identifier (new item)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.news_and_interests",
+        "syntax": "id.news_and_interests",
+        "description": "System menu item identifier (news and interests)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.next_desktop_background",
+        "syntax": "id.next_desktop_background",
+        "description": "System menu item identifier (next desktop background)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open",
+        "syntax": "id.open",
+        "description": "System menu item identifier (open)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_as_portable",
+        "syntax": "id.open_as_portable",
+        "description": "System menu item identifier (open as portable)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_autoplay",
+        "syntax": "id.open_autoplay",
+        "description": "System menu item identifier (open autoplay)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_command_prompt",
+        "syntax": "id.open_command_prompt",
+        "description": "System menu item identifier (open command prompt)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_command_window_here",
+        "syntax": "id.open_command_window_here",
+        "description": "System menu item identifier (open command window here)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_file_location",
+        "syntax": "id.open_file_location",
+        "description": "System menu item identifier (open file location)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_folder_location",
+        "syntax": "id.open_folder_location",
+        "description": "System menu item identifier (open folder location)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_in_new_process",
+        "syntax": "id.open_in_new_process",
+        "description": "System menu item identifier (open in new process)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_in_new_tab",
+        "syntax": "id.open_in_new_tab",
+        "description": "System menu item identifier (open in new tab)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_in_new_window",
+        "syntax": "id.open_in_new_window",
+        "description": "System menu item identifier (open in new window)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_new_tab",
+        "syntax": "id.open_new_tab",
+        "description": "System menu item identifier (open new tab)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_new_window",
+        "syntax": "id.open_new_window",
+        "description": "System menu item identifier (open new window)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_powershell_window_here",
+        "syntax": "id.open_powershell_window_here",
+        "description": "System menu item identifier (open powershell window here)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_windows_powershell",
+        "syntax": "id.open_windows_powershell",
+        "description": "System menu item identifier (open windows powershell)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.open_with",
+        "syntax": "id.open_with",
+        "description": "System menu item identifier (open with)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.options",
+        "syntax": "id.options",
+        "description": "System menu item identifier (options)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.paste",
+        "syntax": "id.paste",
+        "description": "System menu item identifier (paste)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.paste_shortcut",
+        "syntax": "id.paste_shortcut",
+        "description": "System menu item identifier (paste shortcut)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.personalize",
+        "syntax": "id.personalize",
+        "description": "System menu item identifier (personalize)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.pin_current_folder_to_quick_access",
+        "syntax": "id.pin_current_folder_to_quick_access",
+        "description": "System menu item identifier (pin current folder to quick access)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.pin_to_quick_access",
+        "syntax": "id.pin_to_quick_access",
+        "description": "System menu item identifier (pin to quick access)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.pin_to_start",
+        "syntax": "id.pin_to_start",
+        "description": "System menu item identifier (pin to start)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.pin_to_taskbar",
+        "syntax": "id.pin_to_taskbar",
+        "description": "System menu item identifier (pin to taskbar)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.play",
+        "syntax": "id.play",
+        "description": "System menu item identifier (play)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.play_with_windows_media_player",
+        "syntax": "id.play_with_windows_media_player",
+        "description": "System menu item identifier (play with windows media player)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.power_options",
+        "syntax": "id.power_options",
+        "description": "System menu item identifier (power options)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.preview",
+        "syntax": "id.preview",
+        "description": "System menu item identifier (preview)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.print",
+        "syntax": "id.print",
+        "description": "System menu item identifier (print)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.properties",
+        "syntax": "id.properties",
+        "description": "System menu item identifier (properties)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.reconversion",
+        "syntax": "id.reconversion",
+        "description": "System menu item identifier (reconversion)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.redo",
+        "syntax": "id.redo",
+        "description": "System menu item identifier (redo)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.refresh",
+        "syntax": "id.refresh",
+        "description": "System menu item identifier (refresh)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.remove_from_quick_access",
+        "syntax": "id.remove_from_quick_access",
+        "description": "System menu item identifier (remove from quick access)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.remove_properties",
+        "syntax": "id.remove_properties",
+        "description": "System menu item identifier (remove properties)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.rename",
+        "syntax": "id.rename",
+        "description": "System menu item identifier (rename)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.restore",
+        "syntax": "id.restore",
+        "description": "System menu item identifier (restore)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.restore_default_libraries",
+        "syntax": "id.restore_default_libraries",
+        "description": "System menu item identifier (restore default libraries)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.restore_previous_versions",
+        "syntax": "id.restore_previous_versions",
+        "description": "System menu item identifier (restore previous versions)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.rotate_left",
+        "syntax": "id.rotate_left",
+        "description": "System menu item identifier (rotate left)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.rotate_right",
+        "syntax": "id.rotate_right",
+        "description": "System menu item identifier (rotate right)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.run",
+        "syntax": "id.run",
+        "description": "System menu item identifier (run)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.run_as_administrator",
+        "syntax": "id.run_as_administrator",
+        "description": "System menu item identifier (run as administrator)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.run_as_another_user",
+        "syntax": "id.run_as_another_user",
+        "description": "System menu item identifier (run as another user)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.search",
+        "syntax": "id.search",
+        "description": "System menu item identifier (search)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.select_all",
+        "syntax": "id.select_all",
+        "description": "System menu item identifier (select all)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.send_to",
+        "syntax": "id.send_to",
+        "description": "System menu item identifier (send to)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.set_as_desktop_background",
+        "syntax": "id.set_as_desktop_background",
+        "description": "System menu item identifier (set as desktop background)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.set_as_desktop_wallpaper",
+        "syntax": "id.set_as_desktop_wallpaper",
+        "description": "System menu item identifier (set as desktop wallpaper)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.settings",
+        "syntax": "id.settings",
+        "description": "System menu item identifier (settings)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.share",
+        "syntax": "id.share",
+        "description": "System menu item identifier (share)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.share_with",
+        "syntax": "id.share_with",
+        "description": "System menu item identifier (share with)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.shield",
+        "syntax": "id.shield",
+        "description": "System menu item identifier (shield)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_all_folders",
+        "syntax": "id.show_all_folders",
+        "description": "System menu item identifier (show all folders)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_cortana_button",
+        "syntax": "id.show_cortana_button",
+        "description": "System menu item identifier (show cortana button)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_desktop_icons",
+        "syntax": "id.show_desktop_icons",
+        "description": "System menu item identifier (show desktop icons)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_file_extensions",
+        "syntax": "id.show_file_extensions",
+        "description": "System menu item identifier (show file extensions)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_hidden_files",
+        "syntax": "id.show_hidden_files",
+        "description": "System menu item identifier (show hidden files)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_libraries",
+        "syntax": "id.show_libraries",
+        "description": "System menu item identifier (show libraries)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_network",
+        "syntax": "id.show_network",
+        "description": "System menu item identifier (show network)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_pen_button",
+        "syntax": "id.show_pen_button",
+        "description": "System menu item identifier (show pen button)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_people_on_the_taskbar",
+        "syntax": "id.show_people_on_the_taskbar",
+        "description": "System menu item identifier (show people on the taskbar)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_task_view_button",
+        "syntax": "id.show_task_view_button",
+        "description": "System menu item identifier (show task view button)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_the_desktop",
+        "syntax": "id.show_the_desktop",
+        "description": "System menu item identifier (show the desktop)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_this_pc",
+        "syntax": "id.show_this_pc",
+        "description": "System menu item identifier (show this pc)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_touch_keyboard_button",
+        "syntax": "id.show_touch_keyboard_button",
+        "description": "System menu item identifier (show touch keyboard button)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_touchpad_button",
+        "syntax": "id.show_touchpad_button",
+        "description": "System menu item identifier (show touchpad button)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_windows_side_by_side",
+        "syntax": "id.show_windows_side_by_side",
+        "description": "System menu item identifier (show windows side by side)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.show_windows_stacked",
+        "syntax": "id.show_windows_stacked",
+        "description": "System menu item identifier (show windows stacked)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.small_icons",
+        "syntax": "id.small_icons",
+        "description": "System menu item identifier (small icons)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.sort_by",
+        "syntax": "id.sort_by",
+        "description": "System menu item identifier (sort by)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.store",
+        "syntax": "id.store",
+        "description": "System menu item identifier (store)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.task_manager",
+        "syntax": "id.task_manager",
+        "description": "System menu item identifier (task manager)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.taskbar_settings",
+        "syntax": "id.taskbar_settings",
+        "description": "System menu item identifier (taskbar settings)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.tiles",
+        "syntax": "id.tiles",
+        "description": "System menu item identifier (tiles)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.troubleshoot_compatibility",
+        "syntax": "id.troubleshoot_compatibility",
+        "description": "System menu item identifier (troubleshoot compatibility)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.turn_off_bitlocker",
+        "syntax": "id.turn_off_bitlocker",
+        "description": "System menu item identifier (turn off bitlocker)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.turn_on_bitlocker",
+        "syntax": "id.turn_on_bitlocker",
+        "description": "System menu item identifier (turn on bitlocker)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.undo",
+        "syntax": "id.undo",
+        "description": "System menu item identifier (undo)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.unpin_from_quick_access",
+        "syntax": "id.unpin_from_quick_access",
+        "description": "System menu item identifier (unpin from quick access)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.unpin_from_start",
+        "syntax": "id.unpin_from_start",
+        "description": "System menu item identifier (unpin from start)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.unpin_from_taskbar",
+        "syntax": "id.unpin_from_taskbar",
+        "description": "System menu item identifier (unpin from taskbar)",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "id.view",
+        "syntax": "id.view",
+        "description": "System menu item identifier (view)",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "image",
+    "aliases": [],
+    "description": "Glyph, SVG, icon resource, and shape generators",
+    "entries": [
+      {
+        "name": "image.glyph",
+        "syntax": "image.glyph(0xE00B)",
+        "description": "Return font icon with color and size option.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "image.res",
+        "syntax": "image.res(path)",
+        "description": "Returns an icon through a path or through resources.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "image.svg",
+        "syntax": "image.svg('<svg viewBox=\"0 0 100 100\"><path fill=\"red\" d=\"M0 0 L 100 0 L50\n100 Z\"/></svg>')",
+        "description": "Returns an svg image via a string or from a file path.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "image.rect",
+        "syntax": "image.rect(#0000ff)",
+        "description": "Returns a colored rectangle icon of an optional size.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "image.segoe",
+        "syntax": "image.segoe(\\uxxxx)",
+        "description": "Returns a glyph from \"Segoe Fluent Icons\" if present then \"Segoe MDL2 Assets\".",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "image.fluent",
+        "syntax": "image.fluent(\\uxxxx)",
+        "description": "Returns a glyph from \"Segoe Fluent Icons\" with optional size.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "image.mdl",
+        "syntax": "image.mdl(\\uxxxx)",
+        "description": "Returns a glyph from \"Segoe MDL2 Assets\" with optional size.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "image.default",
+        "syntax": "image.default",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "icon.box",
+        "syntax": "icon.box([[\"path to file\"], [index]])",
+        "description": "",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "ini",
+    "aliases": [],
+    "description": "Read and write INI configuration files",
+    "entries": [
+      {
+        "name": "ini.get",
+        "syntax": "ini.get('path\\to\\ini file', \"section\", \"key\")",
+        "description": "Returns the value of the key",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "ini.set",
+        "syntax": "ini.set('path\\to\\ini file', \"section\", \"key\", \"value\")",
+        "description": "Set the key value.",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "input",
+    "aliases": [],
+    "description": "Prompt the user for text input",
+    "entries": [
+      {
+        "name": "input",
+        "syntax": "input(\"Title\", \"Prompt\")",
+        "description": "Show the input box with the window title and call parameter passed.\nThe function returns a non-zero value if the OK button is pressed. Otherwise, it returns zero.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "input.result",
+        "syntax": "input.result",
+        "description": "Returns the input value resulting from the input box.",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "io",
+    "aliases": [],
+    "description": "File system queries, attributes, timestamps, rename, and create",
+    "entries": [
+      {
+        "name": "io.attribute",
+        "syntax": "io.attribute.archive\nio.attribute.compressed\nio.attribute.device\nio.attribute.directory\nio.attribute.encrypted\nio.attribute.hidden\nio.attribute.invalid\nio.attribute.normal\nio.attribute.offline\nio.attribute.readonly\nio.attribute.sparsefile\nio.attribute.system\nio.attribute.temporary\nio.attribute.virtual",
+        "description": "",
+        "params": [],
+        "example": "io.attribute.archive\nio.attribute.compressed\nio.attribute.device\nio.attribute.directory\nio.attribute.encrypted\nio.attribute.hidden\nio.attribute.invalid\nio.attribute.normal\nio.attribute.offline\nio.attribute.readonly\nio.attribute.sparsefile\nio.attribute.system\nio.attribute.temporary\nio.attribute.virtual"
+      },
+      {
+        "name": "io.attributes",
+        "syntax": "io.attributes(path)",
+        "description": "Retrieves file system attributes for a specified path.",
+        "params": [],
+        "example": "// check if path is hidden\nio.attribute.hidden(path)\n// check if path is directory\nio.attribute.directory(path)\nvar { atrr = io.attributes(path) }\n// check if attr is hidden\nio.attribute.hidden(atrr)\n// check if attr is directory\nio.attribute.directory(atrr)"
+      },
+      {
+        "name": "io.copy",
+        "syntax": "io.copy(pathFrom, pathTo)",
+        "description": "Copies an existing file to a new file.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.move",
+        "syntax": "io.move(oldPath, newPath)",
+        "description": "Moves an existing file or a directory, including its children..",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.rename",
+        "syntax": "io.rename(oldName, newName)",
+        "description": "Rename a file or directory.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.delete",
+        "syntax": "io.delete(path)",
+        "description": "Deletes an existing path.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.directory.create",
+        "syntax": "io.directory.create (io.dir.create)",
+        "description": "Create new directory.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.directory.exists",
+        "syntax": "io.directory.exists (io.dir.exists)",
+        "description": "Check if one or more directories exists.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.directory.empty",
+        "syntax": "io.directory.empty (io.dir.empty)",
+        "description": "Check if one or more directory is empty.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.file.size",
+        "syntax": "io.file.size(path)",
+        "description": "Retrieves the size of the specified file, in bytes.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.file.exists",
+        "syntax": "io.file.exists(path)",
+        "description": "Check if one or more files exists.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.file.read",
+        "syntax": "io.file.read(path)",
+        "description": "Read file contents as text with character count option.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.file.create",
+        "syntax": "io.file.create(path)",
+        "description": "Create new file with content option.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.file.write",
+        "syntax": "io.file.write(path, \"Hello World!\")",
+        "description": "Writing to a file with new content.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.file.append",
+        "syntax": "io.file.append(path, \"Hello \")",
+        "description": "Appends text to an existing file, or to a new file if the specified file does not exist.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.datetime",
+        "syntax": "io.datetime.created(sel.path)\nio.datetime.modified(sel.path)\nio.datetime.accessed(sel.path)\nio.datetime.created(sel.path, 'y/m/d')\nio.datetime.modified(sel.path, 'y/m/d')\nio.datetime.accessed(sel.path, 'y/m/d')",
+        "description": "Gets or Sets the time of the file.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "io.meta",
+        "syntax": "io.meta('path\\to\\file',\"System.Size\"))",
+        "description": "Gets meta data by property key.",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "key",
+    "aliases": [],
+    "description": "Keyboard modifier checks (shift, ctrl, alt, mouse buttons) and send keys",
+    "entries": [
+      {
+        "name": "keys",
+        "syntax": "key.alt\nkey.apps\nkey.back\nkey.cancel\nkey.capital\nkey.capslock\nkey.control\nkey.delete\nkey.down\nkey.end\nkey.enter\nkey.escape\nkey.execute\nkey.f1\nkey.f10\nkey.f11\nkey.f12\nkey.f2\nkey.f3\nkey.f4\nkey.f5\nkey.f6\nkey.f7\nkey.f8\nkey.f9\nkey.help\nkey.home\nkey.insert\nkey.lalt\nkey.lcontrol\nkey.left\nkey.lshift\nkey.lwin\nkey.next\nkey.none\nkey.pagedown\nkey.pageup\nkey.pause\nkey.play\nkey.print\nkey.printscreen\nkey.prior\nkey.ralt\nkey.rcontrol\nkey.return\nkey.right\nkey.rshift\nkey.rwin\nkey.shift\nkey.snapshot\nkey.space\nkey.tab\nkey.up\nkey.win",
+        "description": "",
+        "params": [],
+        "example": "key.alt\nkey.apps\nkey.back\nkey.cancel\nkey.capital\nkey.capslock\nkey.control\nkey.delete\nkey.down\nkey.end\nkey.enter\nkey.escape\nkey.execute\nkey.f1\nkey.f10\nkey.f11\nkey.f12\nkey.f2\nkey.f3\nkey.f4\nkey.f5\nkey.f6\nkey.f7\nkey.f8\nkey.f9\nkey.help\nkey.home\nkey.insert\nkey.lalt\nkey.lcontrol\nkey.left\nkey.lshift\nkey.lwin\nkey.next\nkey.none\nkey.pagedown\nkey.pageup\nkey.pause\nkey.play\nkey.print\nkey.printscreen\nkey.prior\nkey.ralt\nkey.rcontrol\nkey.return\nkey.right\nkey.rshift\nkey.rwin\nkey.shift\nkey.snapshot\nkey.space\nkey.tab\nkey.up\nkey.win"
+      },
+      {
+        "name": "key",
+        "syntax": "// check if SHIFT key is pressed\nkey(key.shift)\n// or\nkey == key.shift\n// or\nkey.shift()\n// check if tow keys (SHIFT+CTRL) is pressed\nkey(key.shift, key.control)\n// check if keys (SHIFT+CTRL+X) is pressed\nkey(key.shift, key.control, 87)",
+        "description": "",
+        "params": [],
+        "example": "// check if SHIFT key is pressed\nkey(key.shift)\n// or\nkey == key.shift\n// or\nkey.shift()\n// check if tow keys (SHIFT+CTRL) is pressed\nkey(key.shift, key.control)\n// check if keys (SHIFT+CTRL+X) is pressed\nkey(key.shift, key.control, 87)"
+      },
+      {
+        "name": "key.send",
+        "syntax": "key.send(key.f5)\nkey.send(key.ctrl,'n')\nkey.send(key.shift, key.delete)",
+        "description": "Send one or more keys to the current window.",
+        "params": [],
+        "example": "key.send(key.f5)\nkey.send(key.ctrl,'n')\nkey.send(key.shift, key.delete)"
+      }
+    ]
+  },
+  {
+    "name": "msg",
+    "aliases": [],
+    "description": "Display modal message boxes and play system beeps",
+    "entries": [
+      {
+        "name": "msg",
+        "syntax": "msg(text, title?, flags?)",
+        "description": "Displays a modal message box dialog and returns the clicked button ID.",
+        "params": [
+          {
+            "name": "text",
+            "description": "The message text to display."
+          },
+          {
+            "name": "title",
+            "description": "Optional dialog title (defaults to Nilesoft Shell)."
+          },
+          {
+            "name": "flags",
+            "description": "Bitwise-OR combination of icon, button, default button, and modality flags."
+          }
+        ],
+        "example": "msg(\"Hello!\", \"Nilesoft Shell\", msg.info | msg.ok)"
+      },
+      {
+        "name": "msg.beep",
+        "syntax": "msg.beep(type?)",
+        "description": "Plays a system waveform sound.",
+        "params": [],
+        "example": "msg.beep(msg.warning)"
+      },
+      {
+        "name": "msg.error",
+        "syntax": "msg.error",
+        "description": "A stop-sign icon appears in the message box.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.question",
+        "syntax": "msg.question",
+        "description": "A question-mark icon appears in the message box.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.warning",
+        "syntax": "msg.warning",
+        "description": "An exclamation-point icon appears in the message box.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.info",
+        "syntax": "msg.info",
+        "description": "An icon consisting of a lowercase letter i in a circle appears in the message box.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.ok",
+        "syntax": "msg.ok",
+        "description": "The message box contains one push button: OK. This is the default.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.okcancel",
+        "syntax": "msg.okcancel",
+        "description": "The message box contains two push buttons: OK and Cancel.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.yesnocancel",
+        "syntax": "msg.yesnocancel",
+        "description": "The message box contains three push buttons: Yes, No, and Cancel.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.yesno",
+        "syntax": "msg.yesno",
+        "description": "The message box contains two push buttons: Yes and No.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.defbutton1",
+        "syntax": "msg.defbutton1",
+        "description": "The first button is the default button.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.defbutton2",
+        "syntax": "msg.defbutton2",
+        "description": "The second button is the default button.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.defbutton3",
+        "syntax": "msg.defbutton3",
+        "description": "The third button is the default button.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.applmodal",
+        "syntax": "msg.applmodal",
+        "description": "The user must respond to the message box before continuing work in the current window. However, the user can\nmove to the windows of other threads and work in those windows.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.taskmodal",
+        "syntax": "msg.taskmodal",
+        "description": "Same as msg.applmodal except that all the top-level windows belonging to the current thread are disabled.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.right",
+        "syntax": "msg.right",
+        "description": "The text is right-justified.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.rtlreading",
+        "syntax": "msg.rtlreading",
+        "description": "Displays message and caption text using right-to-left reading order on Hebrew and Arabic systems.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.setforeground",
+        "syntax": "msg.setforeground",
+        "description": "The message box becomes the foreground window.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.topmost",
+        "syntax": "msg.topmost",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.idok",
+        "syntax": "msg.idok",
+        "description": "The OK button was selected.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.idcancel",
+        "syntax": "msg.idcancel",
+        "description": "The Cancel button was selected.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.idyes",
+        "syntax": "msg.idyes",
+        "description": "The Yes button was selected.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "msg.idno",
+        "syntax": "msg.idno",
+        "description": "The No button was selected.",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "path",
+    "aliases": [],
+    "description": "Path manipulation, exists checks, join, parent, name, and extension",
+    "entries": [
+      {
+        "name": "path.combine",
+        "syntax": "path.combine (path.join)",
+        "description": "Combines an array of strings into a path.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.currentdirectory",
+        "syntax": "path.currentdirectory (path.curdir)",
+        "description": "Retrieves the current directory for the current process.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.directory.name",
+        "syntax": "path.directory.name (path.dir.name)",
+        "description": "Return the directory name from the path.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.directory.box",
+        "syntax": "path.directory.box (path.dir.box)",
+        "description": "Shows the directory selection box and returns the path of the specified directory.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.empty",
+        "syntax": "path.empty(path)",
+        "description": "Check if one or more path is empty.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.exists",
+        "syntax": "path.exists(path)",
+        "description": "Check if one or more path exists..",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.full",
+        "syntax": "path.full(path)",
+        "description": "Returns the absolute path for the specified path string.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.short",
+        "syntax": "path.short(path)",
+        "description": "Retrieves the short path form of the specified path.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.name",
+        "syntax": "path.name(path)",
+        "description": "Return the name from the path.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.location",
+        "syntax": "path.location (path.parent)",
+        "description": "Return the path of the parent",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.location.name",
+        "syntax": "path.location.name(path)",
+        "description": "Return the name from the parent",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.root",
+        "syntax": "path.root(path)",
+        "description": "Return the drive path",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.title",
+        "syntax": "path.title(path)",
+        "description": "Return the title from the path",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.type",
+        "syntax": "path.type(path) == type.file",
+        "description": "Return the type of path",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.file.name",
+        "syntax": "path.file.name(path)",
+        "description": "Return the name of path",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.file.title",
+        "syntax": "path.file.title(path)",
+        "description": "Return the name of path without extension",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.file.ext",
+        "syntax": "path.file.ext(path)",
+        "description": "Return the extension of path",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.file.box",
+        "syntax": "path.file.box",
+        "description": "Shows the file selection box and returns the path of the specified file.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.files",
+        "syntax": "path.files(sys.dir, [\"*\"], flags[2=files | 3=dirs | 5=files+dirs | 8=quots | 16=full path], sep)\n// get all files and dirs\npath.files(sys.dir)\npath.files(sys.dir, \"*\")\n// get all files with .exe\npath.files(sys.dir,\"*.exe\")\n// full path + quots\npath.files(sys.dir, '*', 8|16)",
+        "description": "Returns all files with the ability to filter.",
+        "params": [],
+        "example": "path.files(sys.dir, [\"*\"], flags[2=files | 3=dirs | 5=files+dirs | 8=quots | 16=full path], sep)\n// get all files and dirs\npath.files(sys.dir)\npath.files(sys.dir, \"*\")\n// get all files with .exe\npath.files(sys.dir,\"*.exe\")\n// full path + quots\npath.files(sys.dir, '*', 8|16)"
+      },
+      {
+        "name": "path.isabsolute",
+        "syntax": "path.isabsolute(path)",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.isrelative",
+        "syntax": "path.isrelative(path)",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.isfile",
+        "syntax": "path.isfile(path)",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.isdirectory",
+        "syntax": "path.isdirectory(path)",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.isroot",
+        "syntax": "path.isroot (path.isdrive)",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.isclsid",
+        "syntax": "path.isclsid (path.isnamespace)",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.isexe",
+        "syntax": "path.isexe(path)",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.removeextension",
+        "syntax": "path.removeextension",
+        "description": "Remove the extension from the passed parameter.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.lnk",
+        "syntax": "path.lnk(path)",
+        "description": "Return a path from the shortcut",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.lnk.type",
+        "syntax": "path.lnk.type(path)",
+        "description": "Return type from the shortcut",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.lnk.dir",
+        "syntax": "path.lnk.dir(path)",
+        "description": "Return a dir path from the shortcut",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.lnk.icon",
+        "syntax": "path.lnk.icon(path)",
+        "description": "Return a icon path and index from the shortcut",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.getknownfolder",
+        "syntax": "path.getknownfolder('{905e63b6-c1bf-494e-b29c-65b732d3d21a}')",
+        "description": "Retrieves the full path of a known folder identified.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.separator(path.sep)",
+        "syntax": "path.separator(path.sep)",
+        "description": "Replacing the back slash with a forward slash or defining a spacer.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "path.wsl",
+        "syntax": "path.wsl",
+        "description": "convert the path to wsl path",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "process",
+    "aliases": [],
+    "description": "Host process handle, name, ID, path, and Explorer detection",
+    "entries": [
+      {
+        "name": "process.handle",
+        "syntax": "process.handle",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "process.name",
+        "syntax": "process.name",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "process.id",
+        "syntax": "process.id",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "process.path",
+        "syntax": "process.path",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "process.is_explorer",
+        "syntax": "process.is_explorer",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "process.used",
+        "syntax": "process.used",
+        "description": "",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "reg",
+    "aliases": [],
+    "description": "Windows Registry read, write, and exists checks",
+    "entries": [
+      {
+        "name": "registry-hives",
+        "syntax": "HKCU\nHKCR\nHKLM\nHKU\nHKEY_CLASSES_ROOT\nHKEY_CURRENT_USER\nHKEY_LOCAL_MACHINE\nHKEY_USERS",
+        "description": "",
+        "params": [],
+        "example": "HKCU\nHKCR\nHKLM\nHKU\nHKEY_CLASSES_ROOT\nHKEY_CURRENT_USER\nHKEY_LOCAL_MACHINE\nHKEY_USERS"
+      },
+      {
+        "name": "registry-types",
+        "syntax": "reg.none // No data type\nreg.sz // REG_SZ\nreg.expand // REG_EXPAND_SZ\nreg.binary // REG_BINARY\nreg.multi // REG_MULTI_SZ\nreg.dword // REG_DWORD\nreg.qword // REG_QWORD",
+        "description": "",
+        "params": [],
+        "example": "reg.none // No data type\nreg.sz // REG_SZ\nreg.expand // REG_EXPAND_SZ\nreg.binary // REG_BINARY\nreg.multi // REG_MULTI_SZ\nreg.dword // REG_DWORD\nreg.qword // REG_QWORD"
+      },
+      {
+        "name": "reg-function",
+        "syntax": "reg(reg.lm, 'SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion','ProductName')",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "reg.exists",
+        "syntax": "reg.exists('HKCU\\Control Panel\\Desktop')",
+        "description": "Check that the key or value name exists",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "reg.get",
+        "syntax": "reg('HKCU\\Control Panel\\Desktop', \"WallPaper\")\nreg.get('HKCU\\Control Panel\\Desktop', \"WallPaper\")\nreg.get('HKCU\\Control Panel\\Desktop')",
+        "description": "Read data by value name",
+        "params": [],
+        "example": "reg('HKCU\\Control Panel\\Desktop', \"WallPaper\")\nreg.get('HKCU\\Control Panel\\Desktop', \"WallPaper\")\nreg.get('HKCU\\Control Panel\\Desktop')"
+      },
+      {
+        "name": "reg.set",
+        "syntax": "reg.set('HKCU\\Software\\Nilesoft\\Shell')",
+        "description": "Allows creating a subkey with the value name and value data",
+        "params": [],
+        "example": "reg.set('HKCU\\Software\\Nilesoft\\Shell')\nCreate Subkey with value and set value data type.\nreg.set('HKCU\\Software\\Nilesoft\\Shell', \"test-int\", 1, reg.dword)\nreg.set('HKCU\\Software\\Nilesoft\\Shell', \"test-str\", 1, reg.sz)\nreg.set('HKCU\\Software\\Nilesoft\\Shell', \"test-str\", 'some string', reg.sz)"
+      },
+      {
+        "name": "reg.delete",
+        "syntax": "reg.delete('HKCU\\Software\\Nilesoft\\Shell', 'test-auto')",
+        "description": "Allows deleting a subkey or deleting a value",
+        "params": [],
+        "example": "reg.delete('HKCU\\Software\\Nilesoft\\Shell', 'test-auto')\nDelete subkey.\nreg.delete('HKCU\\Software\\Nilesoft\\Shell')"
+      },
+      {
+        "name": "reg.keys",
+        "syntax": "reg.keys('HKCU\\Software\\Nilesoft\\Shell')",
+        "description": "Returns all subkey names",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "reg.values",
+        "syntax": "reg.values('HKCU\\Software\\Nilesoft\\Shell')",
+        "description": "Returns all value names",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "regex",
+    "aliases": [],
+    "description": "Regular expression match and replace helpers",
+    "entries": [
+      {
+        "name": "regex.match",
+        "syntax": "regex.match(str, pattern)",
+        "description": "Returns true if a match exists, false otherwise.",
+        "params": [],
+        "example": "regex.match(str, pattern)"
+      },
+      {
+        "name": "regex.matches",
+        "syntax": "regex.matches(str, pattern)",
+        "description": "Returns an array of strings",
+        "params": [],
+        "example": "regex.matches(str, pattern)"
+      },
+      {
+        "name": "regex.replace",
+        "syntax": "regex.replace(str, pattern, \"new str\")",
+        "description": "",
+        "params": [],
+        "example": "regex.replace(str, pattern, \"new str\")"
+      }
+    ]
+  },
+  {
+    "name": "sel",
+    "aliases": [],
+    "description": "Currently selected files, folders, paths, counts, and extensions",
+    "entries": [
+      {
+        "name": "sel",
+        "syntax": "sel(quote=false, separator=' ')",
+        "description": "Returns all selected items with double quotation mark and custom separator.",
+        "params": [
+          {
+            "name": "quote",
+            "description": "Sets if the return value shall be quoted."
+          },
+          {
+            "name": "separator",
+            "description": "Separator to join the different items from the selection."
+          }
+        ],
+        "example": "sel\nsel(true)\nsel(true, \"\\n\")"
+      },
+      {
+        "name": "sel.path",
+        "syntax": "sel.path",
+        "description": "Returns the path of the selected item..",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.path.name",
+        "syntax": "sel.path.name",
+        "description": "Returns the name without the extension of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.path.length",
+        "syntax": "sel.path.length",
+        "description": "Returns the number of characters in the path of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.path.title",
+        "syntax": "sel.path.title",
+        "description": "Returns the path title of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.path.quote",
+        "syntax": "sel.path.quote",
+        "description": "Returns the path of the selected item. with double quotation mark.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.short",
+        "syntax": "sel.short",
+        "description": "Returns the short path of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.short.length",
+        "syntax": "sel.short.length",
+        "description": "Returns the number of characters in the short path of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.raw",
+        "syntax": "sel.raw",
+        "description": "Returns the path of the selected item in raw format.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.raw.length",
+        "syntax": "sel.raw.length",
+        "description": "Returns the number of characters in the raw path of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.root",
+        "syntax": "sel.root",
+        "description": "Returns the root directory from the path of the selected items.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.name",
+        "syntax": "sel.name",
+        "description": "Returns the name and extension of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.name.length",
+        "syntax": "sel.name.length",
+        "description": "Returns the number of characters in the name of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.title",
+        "syntax": "sel.title",
+        "description": "Returns the name without extension of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.title.length",
+        "syntax": "sel.title.length",
+        "description": "Returns the number of characters in the name without extension of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.parent",
+        "syntax": "sel.parent",
+        "description": "Returns the directory path for the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.parent.quote",
+        "syntax": "sel.parent.quote",
+        "description": "Returns the directory path for the selected item with quotation mark.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.parent.raw",
+        "syntax": "sel.parent.raw",
+        "description": "Returns the directory path for the selected item in raw format.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.parent.name",
+        "syntax": "sel.parent.name",
+        "description": "Returns the name of the parent of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.parent.length",
+        "syntax": "sel.parent.length",
+        "description": "Returns the number of characters in the parent path of the selected item.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.count",
+        "syntax": "sel.count",
+        "description": "Returns count selected items.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.back",
+        "syntax": "sel.back",
+        "description": "Returns whether the selection is in the background.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.curdir",
+        "syntax": "sel.curdir or sel.workdir",
+        "description": "Returns the path of current working directory.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.file",
+        "syntax": "sel.file",
+        "description": "Returns the path for the selected item. If it is a file",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.file.name",
+        "syntax": "sel.file.name",
+        "description": "Returns the name for the selected item. If it is a file.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.file.name.length",
+        "syntax": "sel.file.name.length",
+        "description": "Returns the number of characters in the name of the selected item. If it is a file.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.file.ext",
+        "syntax": "sel.file.ext",
+        "description": "Returns the extension for the selected item. If it is a file.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.file.title",
+        "syntax": "sel.file.title",
+        "description": "Returns the name without an extension for the selected item. If it is a file.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.file.quote",
+        "syntax": "sel.file.quote",
+        "description": "Returns the path for the selected item with quotation mark. If it is a file.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.directory",
+        "syntax": "sel.directory",
+        "description": "Returns the path for the selected item. If it is a directory.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.directory.name",
+        "syntax": "sel.directory.name",
+        "description": "Returns the name for the selected item. If it is a directory.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.directory.length",
+        "syntax": "sel.directory.length",
+        "description": "Returns the number of characters in the path of the selected item. If it is a directory.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.directory.quote",
+        "syntax": "sel.directory.quote",
+        "description": "Returns the path for the selected item with quotation mark. If it is a directory.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.get",
+        "syntax": "sel.get(index=0",
+        "description": "Returns the path of the selected item by referring to the index number.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.path.raw",
+        "syntax": "sel.path.raw(index=0",
+        "description": "Returns the raw path of the selected item by referring to the index number.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.length",
+        "syntax": "sel.length(index=0",
+        "description": "Returns the number of characters in the path of the selected item by referring to the index number.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.readonly",
+        "syntax": "sel.readonly(index=0",
+        "description": "Returns whether the selected item by referring to the index number is read-only.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.hidden",
+        "syntax": "sel.hidden(index=0",
+        "description": "Returns whether the selected item by referring to the index number is hidden.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.meta",
+        "syntax": "sel.meta(\"System.Size\"))",
+        "description": "Gets meta data by property key.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.lnk",
+        "syntax": "sel.lnk",
+        "description": "Return the target file/dir path from the selected shortcut",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.lnk.type",
+        "syntax": "sel.lnk.type",
+        "description": "Return type the shortcut",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.lnk.dir",
+        "syntax": "sel.lnk.dir",
+        "description": "Return a dir path from the shortcut",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sel.lnk.icon",
+        "syntax": "sel.lnk.icon",
+        "description": "Return a icon path and index from the shortcut",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "str",
+    "aliases": [
+      "string"
+    ],
+    "description": "String manipulation, casing, splitting, formatting, and GUIDs",
+    "entries": [
+      {
+        "name": "str.get",
+        "syntax": "str.get (str.at)",
+        "description": "Returns a character from a specific location in the string.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.set",
+        "syntax": "str.set(\"Hello World!\", 6, '-')",
+        "description": "Sets a character with a specific location in the string.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.contains",
+        "syntax": "str.contains(\"Hello World!\", 'World')",
+        "description": "Returns a value indicating whether a specified substring occurs within this string.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.empty",
+        "syntax": "str.empty (str.null)",
+        "description": "Tests whether the string contains characters.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.start",
+        "syntax": "str.start(\"Hello World!\", \"World!\")",
+        "description": "Checks whether the string starts with the specified prefix.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.end",
+        "syntax": "str.end(\"Hello World!\", \"World!\")",
+        "description": "Checks whether the string ends with the specified suffix.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.equals",
+        "syntax": "str.equals(\"Hello World!\", \"Hello World!\")",
+        "description": "Determines whether two String have the same value.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.not",
+        "syntax": "str.not(\"Hello World!\", \"Hello-World!\")",
+        "description": "Determine if two strings do not have the same value.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.length",
+        "syntax": "str.length (str.len)",
+        "description": "Gets the number of characters in the current string.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.trim",
+        "syntax": "str.trim(\" Hello World! \")",
+        "description": "Returns a new string in which all leading and trailing occurrences of a set of specified characters from the current string are removed.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.trimstart",
+        "syntax": "str.trimstart(\" Hello World!\")",
+        "description": "Returns a new string in which all leading occurrences of a set of specified characters from the current string are removed.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.trimend",
+        "syntax": "str.trimend(\"Hello World! \")",
+        "description": "Returns a new string in which all trailing occurrences of a set of specified characters from the current string are removed.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.find",
+        "syntax": "str.find(\"Hello World!\", \"lo\")",
+        "description": "Searches a string in a forward direction for the first occurrence of a substring that matches a specified sequence of characters.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.findlast",
+        "syntax": "str.findlast(\"Hello World!\", \"Wor\")",
+        "description": "Searches a string in a backward direction for the first occurrence of a substring that matches a specified sequence of characters.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.lower",
+        "syntax": "str.lower(\"Hello World!\")",
+        "description": "Returns a copy of this string converted to lowercase.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.upper",
+        "syntax": "str.upper(\"Hello World!\")",
+        "description": "Returns a copy of this string converted to uppercase.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.left",
+        "syntax": "str.left(\"Hello World!\", 5)",
+        "description": "Extracts the left part of a string.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.right",
+        "syntax": "str.right(\"Hello World!\", 5)",
+        "description": "Extracts the right part of a string.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.sub",
+        "syntax": "str.sub(\"Hello World!\", 5)",
+        "description": "Copies a substring of at most some number of characters from a string beginning from a specified position.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.remove",
+        "syntax": "str.replace(\"Hello World!\", \" \")",
+        "description": "Removes an element or a range of elements in a string from a specified position.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.replace",
+        "syntax": "str.replace(\"Hello World!\", \"World\", \"User\")",
+        "description": "Replace elements in a string at a specified position with specific characters or characters copied from other ranges or strings.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.padleft",
+        "syntax": "str.padleft(\"Hello World!\", \"*\")",
+        "description": "Returns a new string of a specified length in which the beginning of the current string is padded with spaces or with a specified character.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.padright",
+        "syntax": "str.padright(\"Hello World!\", \"*\")",
+        "description": "Returns a new string of a specified length in which the end of the current string is padded with spaces or with a specified character.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.padding",
+        "syntax": "str.padding(\"Hello World!\", \"*\")",
+        "description": "Returns a new string of a specified length in which the start and end of the current string is padded with spaces or with a specified character.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.guid",
+        "syntax": "str.guid",
+        "description": "Returns a new guid string",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.capitalize",
+        "syntax": "str.capitalize('hello world')",
+        "description": "Returns a new capitalize string",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "str.res",
+        "syntax": "str.res(-4640)",
+        "description": "Returns a string resource from the executable file. \"shell32.dll\" is the default file.",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "sys",
+    "aliases": [],
+    "description": "Operating system info, dark mode, language, datetime, and directories",
+    "entries": [
+      {
+        "name": "sys.name",
+        "syntax": "sys.name",
+        "description": "Returns Windows name.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.type",
+        "syntax": "sys.type == 64",
+        "description": "Returns system architecture.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.is64",
+        "syntax": "sys.is64",
+        "description": "Returns if system architecture is x64.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.dark",
+        "syntax": "sys.dark",
+        "description": "Check if dark mode is enabled.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.var",
+        "syntax": "sys.var('WINDIR')",
+        "description": "Retrieves the value of an environment variable.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.version",
+        "syntax": "sys.version (sys.ver)",
+        "description": "Windows version.",
+        "params": [],
+        "example": "sys.version\nsys.version.build\nsys.version.major\nsys.version.minor\nsys.version.name\nsys.version.type"
+      },
+      {
+        "name": "sys.datetime",
+        "syntax": "sys.datetime (system.datetime)",
+        "description": "Date and time format",
+        "params": [],
+        "example": "sys.datetime // the date and time in a short format (Format: YYYY.MM.DD-HH.MM.SS).\nsys.datetime.short // the date and time in a short format (Format: YYYY.MM.DD-HH.MM.SS).\nsys.datetime.dayofweek (sys.datetime.dw) // the day of the week as a number (Sunday as 1)\nsys.datetime.date // the full date in a long format (Format: YYYY.MM.DD).\nsys.datetime.yy // the year part of the current date as a two-digit number.\nsys.datetime.year (sys.datetime.y) // the year part of the current date as a four-digit number.\nsys.datetime.month (sys.datetime.m) // the month part of the current date.\nsys.datetime.day (sys.datetime.d) // the day part of the current date.\nsys.datetime.time // the full time in hours, minutes, and seconds (Format: HH.MM.SS).\nsys.datetime.pm // \"AM\" or \"PM\" based on the current time.\nsys.datetime.hour (sys.datetime.h) // the hour part of the current time (24-hour format).\nsys.datetime.minute (sys.datetime.min) // the minutes part of the current time.\nsys.datetime.second (sys.datetime.s) // the seconds part of the current time.\nsys.datetime.milliseconds (sys.datetime.ms) // the milliseconds part of the current time as a three-digit number.\nsys.datetime(\"D\") // the full date in a short format (Format: DD/MM/YYYY).\nsys.datetime(\"Y\") // the year part of the current date as a four-digit number.\nsys.datetime(\"y\") // the year part of the current date as a two-digit number.\nsys.datetime(\"m\") // the month part of the current date as a two-digit number.\nsys.datetime(\"d\") // the day part of the current date as a two-digit number.\nsys.datetime(\"P\") (sys.datetime(\"p\")) // \"AM\" or \"PM\" based on the current time.\nsys.datetime(\"h\") // the hour part of the current time as a two-digit number (12-hour format).\nsys.datetime(\"H\") // the hour part of the current time as a two-digit number (24-hour format).\nsys.datetime(\"M\") // the minute part of the current time as a two-digit number.\nsys.datetime(\"S\") // the second part of the current time as a two-digit number.\nsys.datetime(\"s\") // the milliseconds part of the current time as a three-digit number.\ndatetime(\"y/m/d\") // the date in a short format (Format: YYYY/MM/DD).\ndatetime(\"h:M P\") // the time in a short format (Format: HH:MM AM/PM).\ndatetime(\"H.M.S.s\") // the time in a long format (Format: HH.MM.SS.MS)."
+      },
+      {
+        "name": "sys.paths",
+        "syntax": "sys // %WINDIR%\nsys.root // %SYSTEMDRIVE%\nsys.programdata // %PROGRAMDATA%\nsys.prog // %PROGRAMFILES%\nsys.prog32 // %PROGRAMFILES(x86)%\nsys.templates\nsys.users\nsys.appdata // %APPDATA%\nsys.temp // %TEMP%\nsys.directory (sys.dir) // %WINDIR%\nsys.path // %WINDIR%\nsys.bin // %WINDIR%\\system32\nsys.bin32\nsys.bin64\nsys.wow",
+        "description": "",
+        "params": [],
+        "example": "sys // %WINDIR%\nsys.root // %SYSTEMDRIVE%\nsys.programdata // %PROGRAMDATA%\nsys.prog // %PROGRAMFILES%\nsys.prog32 // %PROGRAMFILES(x86)%\nsys.templates\nsys.users\nsys.appdata // %APPDATA%\nsys.temp // %TEMP%\nsys.directory (sys.dir) // %WINDIR%\nsys.path // %WINDIR%\nsys.bin // %WINDIR%\\system32\nsys.bin32\nsys.bin64\nsys.wow"
+      },
+      {
+        "name": "sys.is_primary_monitor",
+        "syntax": "sys.is_primary_monitor",
+        "description": "Returns true if the current monitor is the primary",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.langid",
+        "syntax": "sys.langid",
+        "description": "Returns the language ID",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.extended",
+        "syntax": "sys.extended",
+        "description": "Returns whether the Shift key is currently pressed",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.is11",
+        "syntax": "sys.is11",
+        "description": "Returns whether the Windows version is 11",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.is10",
+        "syntax": "sys.is10",
+        "description": "Returns whether the Windows version is 10",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.is81",
+        "syntax": "sys.is81",
+        "description": "Returns whether the Windows version is 8.1",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.is8",
+        "syntax": "sys.is8",
+        "description": "Returns whether the Windows version is 8",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "sys.is7",
+        "syntax": "sys.is7",
+        "description": "Returns whether the Windows version is 7",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "this",
+    "aliases": [],
+    "description": "Properties of the current context menu item being modified or rendered",
+    "entries": [
+      {
+        "name": "this.type",
+        "syntax": "this.type",
+        "description": "Returns the type of the current item [item = 0, menu = 1, separator = 2]",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "this.checked",
+        "syntax": "this.checked",
+        "description": "Returns true if the current item is checked",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "this.pos",
+        "syntax": "this.pos",
+        "description": "Returns the position of the current item in the context menu",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "this.disabled",
+        "syntax": "this.disabled",
+        "description": "Returns true if the current item is disabled",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "this.sys",
+        "syntax": "this.sys",
+        "description": "Returns true if the current item is a system item",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "this.title",
+        "syntax": "this.title",
+        "description": "Returns the title of the current item",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "this.id",
+        "syntax": "this.id",
+        "description": "Returns the ID of the current item",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "this.count",
+        "syntax": "this.count",
+        "description": "Returns the number of items in the context menu",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "this.length",
+        "syntax": "this.length",
+        "description": "Returns the length of the current item's title",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "user",
+    "aliases": [],
+    "description": "Current username and standard user folders (desktop, downloads, appdata)",
+    "entries": [
+      {
+        "name": "user.name",
+        "syntax": "user.name",
+        "description": "Returns the current username.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.home",
+        "syntax": "user.home",
+        "description": "User directory path: user.home",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.appdata",
+        "syntax": "user.appdata",
+        "description": "User directory path: user.appdata",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.contacts",
+        "syntax": "user.contacts",
+        "description": "User directory path: user.contacts",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.desktop",
+        "syntax": "user.desktop",
+        "description": "User directory path: user.desktop",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.directory",
+        "syntax": "user.directory (user.dir)",
+        "description": "User directory path: user.directory",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.documents",
+        "syntax": "user.documents",
+        "description": "User directory path: user.documents",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.documentslibrary",
+        "syntax": "user.documentslibrary",
+        "description": "User directory path: user.documentslibrary",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.downloads",
+        "syntax": "user.downloads",
+        "description": "User directory path: user.downloads",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.favorites",
+        "syntax": "user.favorites",
+        "description": "User directory path: user.favorites",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.libraries",
+        "syntax": "user.libraries",
+        "description": "User directory path: user.libraries",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.localappdata",
+        "syntax": "user.localappdata",
+        "description": "User directory path: user.localappdata",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.music",
+        "syntax": "user.music",
+        "description": "User directory path: user.music",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.personal",
+        "syntax": "user.personal",
+        "description": "User directory path: user.personal",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.pictures",
+        "syntax": "user.pictures",
+        "description": "User directory path: user.pictures",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.profile",
+        "syntax": "user.profile",
+        "description": "User directory path: user.profile",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.quicklaunch",
+        "syntax": "user.quicklaunch",
+        "description": "User directory path: user.quicklaunch",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.sendto",
+        "syntax": "user.sendto",
+        "description": "User directory path: user.sendto",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.startmenu",
+        "syntax": "user.startmenu",
+        "description": "User directory path: user.startmenu",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.temp",
+        "syntax": "user.temp",
+        "description": "User directory path: user.temp",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.templates",
+        "syntax": "user.templates",
+        "description": "User directory path: user.templates",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "user.videos",
+        "syntax": "user.videos",
+        "description": "User directory path: user.videos",
+        "params": [],
+        "example": ""
+      }
+    ]
+  },
+  {
+    "name": "window",
+    "aliases": [
+      "wnd"
+    ],
+    "description": "Target window metadata, type checks, and WM_COMMAND/SendMessage (alias: wnd)",
+    "entries": [
+      {
+        "name": "window.is_taskbar",
+        "syntax": "window.is_taskbar",
+        "description": "Returns true if the window handle is for the Taskbar window",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.is_desktop",
+        "syntax": "window.is_desktop",
+        "description": "Returns true if the window handle is for the Desktop window",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.is_explorer",
+        "syntax": "window.is_explorer",
+        "description": "Returns true if the window handle is for the Explorer window",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.is_tree",
+        "syntax": "window.is_tree",
+        "description": "Returns true if the window handle is for the Side window",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.is_edit",
+        "syntax": "window.is_edit",
+        "description": "Returns true if the window handle is for the Edit menu",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.is_start",
+        "syntax": "window.is_start",
+        "description": "Returns true if the window handle is for the Win+X menu",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.send",
+        "syntax": "window.send(name, msg, wparam, lparam)",
+        "description": "Search for the window by name and send the specified message",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.post",
+        "syntax": "window.post(name, msg, wparam, lparam)",
+        "description": "Search for the window by name and send the specified message without waiting",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.command",
+        "syntax": "window.command(command)",
+        "description": "Send WM_COMMAND to current window.",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.handle",
+        "syntax": "window.handle",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.name",
+        "syntax": "window.name",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.title",
+        "syntax": "window.title",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.owner",
+        "syntax": "window.owner",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.parent",
+        "syntax": "window.parent",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.parent.handle",
+        "syntax": "window.parent.handle",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.parent.name",
+        "syntax": "window.parent.name",
+        "description": "",
+        "params": [],
+        "example": ""
+      },
+      {
+        "name": "window.is_contextmenuhandler",
+        "syntax": "window.is_contextmenuhandler",
+        "description": "",
+        "params": [],
+        "example": ""
+      }
+    ]
+  }
+]
