@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   CheckCircle2,
   Code2,
@@ -20,7 +21,10 @@ import { ThemePage } from './pages/ThemePage';
 import { IconsPage } from './pages/IconsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DeveloperPage } from './pages/DeveloperPage';
-import { OnboardingWizard } from './components/OnboardingWizard';
+import { LiveMenuPreview } from './components/LiveMenuPreview';
+import { InfoHint } from './components/InfoHint';
+import { languagesCatalog } from './lib/catalogs';
+import { PREVIEW_CONTEXT_GROUPS, PREVIEW_CONTEXTS } from './lib/windowsMenus';
 import type { PageId } from './types/schema';
 
 function StudioShell() {
@@ -40,6 +44,10 @@ function StudioShell() {
     dismissToast,
   } = useStudio();
 
+  const [previewContext, setPreviewContext] = useState<string>('file');
+  const [customOnlyPreview, setCustomOnlyPreview] = useState(false);
+  const [holdShiftPreview, setHoldShiftPreview] = useState(false);
+
   if (!ready) {
     return (
       <div className="flex h-full items-center justify-center text-sm" style={{ color: 'var(--text-muted)' }}>
@@ -49,14 +57,14 @@ function StudioShell() {
   }
 
   const navItems: Array<{ id: PageId; label: string; icon: React.ReactNode }> = [
-    { id: 'dashboard', label: 'Home', icon: <Home size={17} aria-hidden="true" /> },
-    { id: 'menus', label: 'Menus', icon: <ListTree size={17} aria-hidden="true" /> },
-    { id: 'cleanup', label: 'Clean Up', icon: <Filter size={17} aria-hidden="true" /> },
-    { id: 'theme', label: 'Appearance', icon: <Palette size={17} aria-hidden="true" /> },
-    { id: 'icons', label: 'Icons', icon: <ImageIcon size={17} aria-hidden="true" /> },
-    { id: 'settings', label: 'Settings', icon: <Settings size={17} aria-hidden="true" /> },
+    { id: 'dashboard', label: 'Home', icon: <Home size={15} aria-hidden="true" /> },
+    { id: 'menus', label: 'Menus', icon: <ListTree size={15} aria-hidden="true" /> },
+    { id: 'cleanup', label: 'Clean Up', icon: <Filter size={15} aria-hidden="true" /> },
+    { id: 'theme', label: 'Appearance', icon: <Palette size={15} aria-hidden="true" /> },
+    { id: 'icons', label: 'Icons', icon: <ImageIcon size={15} aria-hidden="true" /> },
+    { id: 'settings', label: 'Settings', icon: <Settings size={15} aria-hidden="true" /> },
     ...(config.developerMode
-      ? [{ id: 'developer' as const, label: 'Developer', icon: <Code2 size={17} aria-hidden="true" /> }]
+      ? [{ id: 'developer' as const, label: 'Developer', icon: <Code2 size={15} aria-hidden="true" /> }]
       : []),
   ];
 
@@ -79,24 +87,38 @@ function StudioShell() {
     }
   };
 
+  const selectedLang = languagesCatalog.find((l) => l.code === config.language.mode);
+  const activeCleanupCount = config.cleanupRules.filter((r) => r.enabled).length;
+
   return (
-    <div className="flex h-full min-h-0 flex-col md:flex-row">
-      {/* Sidebar */}
-      <aside
-        className="flex shrink-0 flex-col border-b md:w-56 md:border-r md:border-b-0"
-        style={{ background: 'var(--surface-panel)', borderColor: 'var(--border-color)' }}
-      >
-        <div className="flex items-center gap-2.5 px-4 py-4">
-          <img src="/favicon.png" alt="" width={26} height={26} className="rounded" aria-hidden="true" />
-          <div className="min-w-0">
-            <div className="truncate text-sm font-semibold">Shell Studio</div>
-            <div className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              {config.activeProfile}
+    <div className="flex h-full min-h-0 flex-col">
+      {/* Compact Frosted-Glass Top Header with Primary Navigation */}
+      <header className="studio-header flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2 lg:flex-nowrap">
+        {/* Brand */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <div
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border"
+            style={{
+              background: 'linear-gradient(145deg, rgba(20, 220, 254, 0.18), rgba(20, 101, 255, 0.16))',
+              borderColor: 'color-mix(in oklab, var(--accent) 36%, var(--border-color))',
+              boxShadow: 'inset 0 1px 0 var(--glass-highlight), 0 4px 14px color-mix(in oklab, var(--accent) 20%, transparent)',
+            }}
+          >
+            <img src="/favicon.png" alt="" width={20} height={20} aria-hidden="true" />
+          </div>
+          <div className="leading-tight">
+            <div className="whitespace-nowrap text-sm font-semibold tracking-tight">Shell Studio</div>
+            <div className="hidden whitespace-nowrap text-[10px] sm:block" style={{ color: 'var(--text-muted)' }}>
+              {config.activeProfile} · {config.developerMode ? 'Dev' : 'Simple'}
             </div>
           </div>
         </div>
 
-        <nav aria-label="Primary" className="flex flex-1 gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:overflow-visible">
+        {/* Navigation tabs inside header */}
+        <nav
+          aria-label="Primary"
+          className="order-3 flex w-full items-center gap-1 overflow-x-auto pb-0.5 lg:order-2 lg:w-auto lg:justify-center lg:overflow-visible lg:pb-0"
+        >
           {navItems.map((item) => {
             const active = activePage === item.id;
             return (
@@ -105,11 +127,7 @@ function StudioShell() {
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => setActivePage(item.id)}
-                className="flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-                style={{
-                  background: active ? 'var(--accent-soft)' : 'transparent',
-                  color: active ? 'var(--accent)' : 'var(--text-primary)',
-                }}
+                className="studio-top-nav-item"
               >
                 {item.icon}
                 <span>{item.label}</span>
@@ -118,48 +136,175 @@ function StudioShell() {
           })}
         </nav>
 
-        <div className="hidden border-t p-3 text-[11px] md:block" style={{ borderColor: 'var(--border-color)', color: 'var(--text-muted)' }}>
-          {config.developerMode ? 'Developer Mode' : 'Simple Mode'}
-        </div>
-      </aside>
-
-      {/* Main Content Area */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {/* Top Action Bar */}
-        <header
-          className="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-2.5"
-          style={{ background: 'var(--surface-panel)', borderColor: 'var(--border-color)' }}
-        >
-          <div className="flex items-center gap-2 text-xs">
-            {dirty ? (
-              <span style={{ color: 'var(--status-warn)' }}>● Unsaved changes</span>
-            ) : (
-              <span className="inline-flex items-center gap-1" style={{ color: 'var(--status-ok)' }}>
-                <CheckCircle2 size={13} aria-hidden="true" /> Saved
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button type="button" className="studio-btn p-1.5" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
-              <Undo2 size={15} />
-            </button>
-            <button type="button" className="studio-btn p-1.5" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
-              <Redo2 size={15} />
-            </button>
-            <button
-              type="button"
-              className="studio-btn studio-btn-primary text-xs"
-              disabled={applying}
-              onClick={() => void applyNow()}
+        {/* Save status + actions */}
+        <div className="order-2 flex shrink-0 items-center gap-1.5 lg:order-3">
+          {dirty ? (
+            <span
+              className="studio-pill hidden whitespace-nowrap sm:inline-flex"
+              style={{
+                color: 'var(--status-warn)',
+                borderColor: 'color-mix(in oklab, var(--status-warn) 35%, var(--border-color))',
+                background: 'color-mix(in oklab, var(--status-warn) 10%, transparent)',
+              }}
             >
-              <Save size={14} />
-              <span>{applying ? 'Saving…' : 'Save & Apply'}</span>
-            </button>
-          </div>
-        </header>
+              ● Unsaved
+            </span>
+          ) : (
+            <span
+              className="studio-pill hidden whitespace-nowrap sm:inline-flex"
+              style={{
+                color: 'var(--status-ok)',
+                borderColor: 'color-mix(in oklab, var(--status-ok) 35%, var(--border-color))',
+                background: 'color-mix(in oklab, var(--status-ok) 10%, transparent)',
+              }}
+            >
+              <CheckCircle2 size={12} aria-hidden="true" /> Saved
+            </span>
+          )}
+          <button type="button" className="studio-btn p-1.5" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
+            <Undo2 size={14} />
+          </button>
+          <button type="button" className="studio-btn p-1.5" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+            <Redo2 size={14} />
+          </button>
+          <button
+            type="button"
+            className="studio-btn studio-btn-primary whitespace-nowrap px-3 py-1.5 text-xs"
+            disabled={applying}
+            onClick={() => void applyNow()}
+            title="Compile and apply your changes (Ctrl+S)"
+          >
+            <Save size={14} />
+            <span>{applying ? 'Saving…' : 'Save & Apply'}</span>
+          </button>
+        </div>
+      </header>
 
-        <main className="scroller min-h-0 flex-1 overflow-y-auto p-5 md:p-6">
+      {/* Body: Fixed Left Real-Time Preview Rail + Scrollable Right Workspace */}
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <aside
+          aria-label="Always-visible context menu preview"
+          className="studio-preview-rail scroller flex shrink-0 flex-col gap-3 overflow-y-auto border-b p-4 md:w-[320px] md:border-r md:border-b-0 xl:w-[356px]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                Windows Menu Preview
+              </h2>
+              <InfoHint label="About Windows Menu Preview">
+                Pick any Windows right-click case (File, Folder, Folder Background, Drives, Recycle Bin, Taskbar, Start, Titlebar, or Text Edit Box). Built-in items stay visible until you change them in <strong>Clean Up</strong>, and custom menus filter to match each case.
+              </InfoHint>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <label className="block">
+              <span className="sr-only">Preview context menu case</span>
+              <select
+                aria-label="Preview context menu case"
+                value={previewContext}
+                onChange={(e) => setPreviewContext(e.target.value)}
+                className="studio-input w-full py-1.5 text-xs font-medium"
+              >
+                {PREVIEW_CONTEXT_GROUPS.map((grp) => (
+                  <optgroup key={grp.id} label={grp.label}>
+                    {PREVIEW_CONTEXTS.filter((c) => c.group === grp.id).map((ctx) => (
+                      <option key={ctx.value} value={ctx.value}>
+                        {ctx.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                aria-pressed={customOnlyPreview}
+                onClick={() => setCustomOnlyPreview((v) => !v)}
+                className="rounded-lg border px-2 py-0.5 text-[10px] font-medium transition-colors"
+                style={{
+                  borderColor: customOnlyPreview
+                    ? 'color-mix(in oklab, var(--accent) 45%, var(--border-color))'
+                    : 'var(--border-color)',
+                  background: customOnlyPreview ? 'var(--accent-soft)' : 'var(--surface-input)',
+                  color: customOnlyPreview ? 'var(--accent)' : 'var(--text-muted)',
+                }}
+              >
+                {customOnlyPreview ? 'Custom Only: On' : 'Custom Only'}
+              </button>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                <input
+                  type="checkbox"
+                  checked={holdShiftPreview}
+                  onChange={(e) => setHoldShiftPreview(e.target.checked)}
+                  className="accent-[var(--accent)]"
+                />
+                <span>Hold Shift</span>
+              </label>
+            </div>
+          </div>
+
+          <LiveMenuPreview
+            theme={config.theme}
+            tipSettings={config.settings.tip}
+            sampleNodes={config.menus}
+            cleanupRules={config.cleanupRules}
+            newItemsEnabled={config.settings.newItems.enabled}
+            newItemsImage={config.settings.newItems.image}
+            modifyEnabled={config.settings.modify.enabled}
+            modifyImage={config.settings.modify.image}
+            modifyTitle={config.settings.modify.title}
+            modifyVisibility={config.settings.modify.visibility}
+            modifyParent={config.settings.modify.parent}
+            priority={config.settings.priority}
+            languageOverrides={config.language.overrides}
+            contextType={previewContext}
+            mode={customOnlyPreview ? 'mine' : 'windows'}
+            holdShift={holdShiftPreview}
+            stacked
+            showTooltip
+            delayMs={config.settings.showDelay}
+            highlightLabel={
+              <>
+                Tip: <strong>{config.settings.tip.opacity}%</strong> · <strong>{config.settings.tip.time}s</strong>
+              </>
+            }
+          />
+
+          {/* Compact live configuration readout */}
+          <dl className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="studio-subcard px-2.5 py-2">
+              <dt style={{ color: 'var(--text-muted)' }}>Theme</dt>
+              <dd className="mt-0.5 truncate font-semibold capitalize">{config.theme.name}</dd>
+            </div>
+            <div className="studio-subcard px-2.5 py-2">
+              <dt style={{ color: 'var(--text-muted)' }}>Delay</dt>
+              <dd className="mt-0.5 font-semibold">{config.settings.showDelay} ms</dd>
+            </div>
+            <div className="studio-subcard px-2.5 py-2">
+              <dt style={{ color: 'var(--text-muted)' }}>Priority</dt>
+              <dd className="mt-0.5 font-semibold">{config.settings.priority === 1 ? 'High (1)' : 'Normal (0)'}</dd>
+            </div>
+            <div className="studio-subcard px-2.5 py-2">
+              <dt style={{ color: 'var(--text-muted)' }}>Language</dt>
+              <dd className="mt-0.5 truncate font-semibold">{selectedLang ? selectedLang.name : 'Auto'}</dd>
+            </div>
+            <div className="studio-subcard px-2.5 py-2">
+              <dt style={{ color: 'var(--text-muted)' }}>Cleanup Rules</dt>
+              <dd className="mt-0.5 font-semibold">{activeCleanupCount} active</dd>
+            </div>
+            <div className="studio-subcard px-2.5 py-2">
+              <dt style={{ color: 'var(--text-muted)' }}>Scope</dt>
+              <dd className="mt-0.5 truncate font-semibold">{config.settings.exclude.explorerOnly ? 'Explorer only' : 'All apps'}</dd>
+            </div>
+          </dl>
+
+          <p className="hidden text-[11px] leading-relaxed md:block" style={{ color: 'var(--text-muted)' }}>
+            Hover or click any row in the preview to inspect the active highlight state. Hold <kbd className="rounded border px-1 py-0.5 font-mono text-[10px]" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}>Ctrl</kbd> + Right-click in Explorer after saving.
+          </p>
+        </aside>
+
+        <main className="scroller min-h-0 min-w-0 flex-1 overflow-y-auto p-5 md:p-6">
           {renderPage()}
         </main>
       </div>
@@ -173,7 +318,7 @@ function StudioShell() {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="studio-card pointer-events-auto flex items-start justify-between gap-2 p-3 text-xs shadow-xl"
+            className="studio-card pointer-events-auto flex items-start justify-between gap-2 p-3 text-xs"
             style={{
               borderColor:
                 t.tone === 'error'
@@ -186,14 +331,12 @@ function StudioShell() {
             }}
           >
             <span>{t.message}</span>
-            <button type="button" aria-label="Dismiss notification" className="opacity-60 hover:opacity-100" onClick={() => dismissToast(t.id)}>
+            <button type="button" aria-label="Dismiss notification" className="opacity-65 hover:opacity-100" onClick={() => dismissToast(t.id)}>
               <X size={13} />
             </button>
           </div>
         ))}
       </div>
-
-      <OnboardingWizard />
     </div>
   );
 }
