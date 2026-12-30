@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/alaa-alghazouli/Shell/actions/workflows/gui-build.yml"><img src="https://github.com/alaa-alghazouli/Shell/actions/workflows/gui-build.yml/badge.svg" alt="Unified Installer Build" /></a>
-  <a href="https://github.com/alaa-alghazouli/Shell/actions/workflows/build.yml"><img src="https://github.com/alaa-alghazouli/Shell/actions/workflows/build.yml/badge.svg" alt="Upstream Shell Build" /></a>
+  <a href="https://github.com/alaa-alghazouli/nilesoft-shell-studio/actions/workflows/gui-build.yml"><img src="https://github.com/alaa-alghazouli/nilesoft-shell-studio/actions/workflows/gui-build.yml/badge.svg" alt="Unified Installer Build" /></a>
+  <a href="https://github.com/alaa-alghazouli/nilesoft-shell-studio/actions/workflows/build.yml"><img src="https://github.com/alaa-alghazouli/nilesoft-shell-studio/actions/workflows/build.yml/badge.svg" alt="Upstream Shell Build" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64%20%26%20ARM64)-0078D6.svg" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Built%20with-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%2019-24C8DB.svg" alt="Tauri v2, Rust, React 19" />
