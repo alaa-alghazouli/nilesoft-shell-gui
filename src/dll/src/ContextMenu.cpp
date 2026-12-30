@@ -2798,10 +2798,12 @@ namespace Nilesoft
 
 						if(_hTheme && ver->IsWindows11OrGreater())
 						{
-							Color nor, sel, dis, dis_sel;
-
-							// Special handling for Windows 11 Canary and Dev builds
-							bool isCanaryOrDev = ver->IsWindows11CanaryOrDev();
+							// Seed from Theme::Dark / Theme::Light so failed UxTheme calls never overwrite
+							// dark-mode menus with light-only GetSysColor() or empty colors on any Win11 build.
+							Color nor = _theme.text.color.nor;
+							Color sel = _theme.text.color.sel;
+							Color dis = _theme.text.color.nor_dis;
+							Color dis_sel = _theme.text.color.sel_dis;
 
 							auto get_bk_clr = [&](Color &clr, int iPartId, int iStateId, int x = -1, int y = -1, int size = 9)->bool
 							{
@@ -2821,7 +2823,7 @@ namespace Nilesoft
 							auto get_clr = [&](Color &clr, int iPartId, int iStateId, int iPropId)->bool
 							{
 								COLORREF ret = CLR_INVALID;
-								if(SUCCEEDED(::GetThemeColor(_hTheme, iPartId, iStateId, iPropId, &ret)))
+								if(SUCCEEDED(::GetThemeColor(_hTheme, iPartId, iStateId, iPropId, &ret)) && ret != CLR_INVALID)
 								{
 									clr.from(ret, 100);
 									return true;
@@ -2829,86 +2831,23 @@ namespace Nilesoft
 								return false;
 							};
 
-							// Use more reliable theme color detection for Canary builds
-							if (isCanaryOrDev)
-							{
-								// Get text colors with fallbacks to system colors
-								if (!get_clr(nor, MENU_POPUPITEM, MPI_NORMAL, TMT_TEXTCOLOR))
-								{
-									nor.from(::GetSysColor(COLOR_MENUTEXT), 100);
-								}
-								
-								if (!get_clr(sel, MENU_POPUPITEM, MPI_HOT, TMT_TEXTCOLOR))
-								{
-									sel.from(::GetSysColor(COLOR_HIGHLIGHTTEXT), 100);
-								}
-								
-								if (!get_clr(dis, MENU_POPUPITEM, MPI_DISABLED, TMT_TEXTCOLOR))
-								{
-									dis.from(::GetSysColor(COLOR_GRAYTEXT), 100);
-								}
-								
-								if (!get_clr(dis_sel, MENU_POPUPITEM, MPI_DISABLEDHOT, TMT_TEXTCOLOR))
-								{
-									dis_sel.from(::GetSysColor(COLOR_GRAYTEXT), 100);
-								}
-							}
-							else
-							{
-								// Standard theme color detection for non-Canary builds
-								get_clr(nor, MENU_POPUPITEM, MPI_NORMAL, TMT_TEXTCOLOR);
-								get_clr(sel, MENU_POPUPITEM, MPI_HOT, TMT_TEXTCOLOR);
-								get_clr(dis, MENU_POPUPITEM, MPI_DISABLED, TMT_TEXTCOLOR);
-								get_clr(dis_sel, MENU_POPUPITEM, MPI_DISABLEDHOT, TMT_TEXTCOLOR);
-							}
+							get_clr(nor, MENU_POPUPITEM, MPI_NORMAL, TMT_TEXTCOLOR);
+							get_clr(sel, MENU_POPUPITEM, MPI_HOT, TMT_TEXTCOLOR);
+							get_clr(dis, MENU_POPUPITEM, MPI_DISABLED, TMT_TEXTCOLOR);
+							get_clr(dis_sel, MENU_POPUPITEM, MPI_DISABLEDHOT, TMT_TEXTCOLOR);
 
 							_theme.text.color = { nor, sel, dis, dis_sel };
 							_theme.symbols.checked = { nor, sel, dis, dis_sel };
 							_theme.symbols.bullet = { nor, sel, dis, dis_sel };
 							_theme.symbols.chevron = { nor, sel, dis, dis_sel };
 
-							// More reliable background color detection for Canary builds
-							if (isCanaryOrDev)
-							{
-								if (!get_clr(_theme.background.color, MENU_POPUPBACKGROUND, MPI_NORMAL, TMT_FILLCOLOR))
-								{
-									if (!get_bk_clr(_theme.background.color, MENU_POPUPITEM, MPI_NORMAL))
-									{
-										_theme.background.color.from(::GetSysColor(COLOR_MENU), 100);
-									}
-								}
-								
-								if (!get_bk_clr(_theme.back.color.sel, MENU_POPUPITEM, MPI_HOT))
-								{
-									_theme.back.color.sel.from(::GetSysColor(COLOR_HIGHLIGHT), 100);
-								}
-								
-								if (!get_bk_clr(_theme.back.color.nor_dis, MENU_POPUPITEM, MPI_DISABLED))
-								{
-									_theme.back.color.nor_dis.from(::GetSysColor(COLOR_MENU), 100);
-								}
-								
-								if (!get_bk_clr(_theme.back.color.sel_dis, MENU_POPUPITEM, MPI_DISABLEDHOT))
-								{
-									_theme.back.color.sel_dis.from(::GetSysColor(COLOR_BTNFACE), 100);
-								}
-								
-								if (!get_bk_clr(_theme.separator.color, MENU_POPUPSEPARATOR, 0, -1, -1, 3))
-								{
-									_theme.separator.color.from(::GetSysColor(COLOR_GRAYTEXT), 100);
-								}
-							}
-							else
-							{
-								// Standard background color detection for non-Canary builds
-								if(!get_clr(_theme.background.color, MENU_POPUPBACKGROUND, MPI_NORMAL, TMT_FILLCOLOR))
-									get_bk_clr(_theme.background.color, MENU_POPUPITEM, MPI_NORMAL);
+							if(!get_clr(_theme.background.color, MENU_POPUPBACKGROUND, MPI_NORMAL, TMT_FILLCOLOR))
+								get_bk_clr(_theme.background.color, MENU_POPUPITEM, MPI_NORMAL);
 
-								get_bk_clr(_theme.back.color.sel, MENU_POPUPITEM, MPI_HOT);
-								get_bk_clr(_theme.back.color.nor_dis, MENU_POPUPITEM, MPI_DISABLED);
-								get_bk_clr(_theme.back.color.sel_dis, MENU_POPUPITEM, MPI_DISABLEDHOT);
-								get_bk_clr(_theme.separator.color, MENU_POPUPSEPARATOR, 0, -1, -1, 3);
-							}
+							get_bk_clr(_theme.back.color.sel, MENU_POPUPITEM, MPI_HOT);
+							get_bk_clr(_theme.back.color.nor_dis, MENU_POPUPITEM, MPI_DISABLED);
+							get_bk_clr(_theme.back.color.sel_dis, MENU_POPUPITEM, MPI_DISABLEDHOT);
+							get_bk_clr(_theme.separator.color, MENU_POPUPSEPARATOR, 0, -1, -1, 3);
 
 							_theme.border.color = _theme.separator.color;// getbkclr(MENU_POPUPBORDERS, 0, 0, 4, 9);
 							if(enableTransparency)
@@ -2921,7 +2860,10 @@ namespace Nilesoft
 							{
 								_theme.back.color.nor = _theme.background.color;
 							}
-							::GetThemeInt(_hTheme, MENU_POPUPSEPARATOR, 0, TMT_BORDERSIZE, (int *)&_theme.separator.size);
+
+							int sepSize = 0;
+							if(SUCCEEDED(::GetThemeInt(_hTheme, MENU_POPUPSEPARATOR, 0, TMT_BORDERSIZE, &sepSize)) && sepSize > 0 && sepSize <= 255)
+								_theme.separator.size = static_cast<uint8_t>(sepSize);
 						}
 					}
 					break;
