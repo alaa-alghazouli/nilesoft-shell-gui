@@ -1,0 +1,648 @@
+import { useState } from 'react';
+import { Code2, Globe, Info, Plus, Trash2 } from 'lucide-react';
+import { useStudio } from '../state/store';
+import { languagesCatalog } from '../lib/catalogs';
+import { BoxEditor } from '../components/BoxEditor';
+import { ColorField } from '../components/ColorField';
+import type { TipColors } from '../types/schema';
+
+const DELAY_PRESETS = [0, 100, 200, 400, 800, 1500];
+const TIP_STYLES: Array<{ key: keyof TipColors; label: string; defaultPair: [string, string] }> = [
+  { key: 'default', label: 'Default', defaultPair: ['#27272a', '#f4f4f5'] },
+  { key: 'primary', label: 'Primary', defaultPair: ['#1d4ed8', '#ffffff'] },
+  { key: 'info', label: 'Info', defaultPair: ['#0369a1', '#e0f2fe'] },
+  { key: 'success', label: 'Success', defaultPair: ['#15803d', '#dcfce7'] },
+  { key: 'warning', label: 'Warning', defaultPair: ['#a16207', '#fef9c3'] },
+  { key: 'danger', label: 'Danger', defaultPair: ['#b91c1c', '#fee2e2'] },
+];
+
+export function SettingsPage() {
+  const { config, updateConfig, uiTheme, setUiTheme, notify } = useStudio();
+  const [winInput, setWinInput] = useState('');
+  const [procInput, setProcInput] = useState('');
+  const [overrideKey, setOverrideKey] = useState('');
+  const [overrideVal, setOverrideVal] = useState('');
+
+  const s = config.settings;
+  const setSettings = (fn: (prev: typeof s) => typeof s) =>
+    updateConfig((prev) => ({ ...prev, settings: fn(prev.settings) }));
+
+  const selectedLang = languagesCatalog.find((l) => l.code === config.language.mode);
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+        <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
+          Choose how Nilesoft Shell behaves, pick your language, and customize hover tooltips.
+        </p>
+      </div>
+
+      {/* Studio Preferences & Developer Mode */}
+      <section className="studio-card space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <Code2 size={20} style={{ color: 'var(--accent)' }} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <h2 className="text-sm font-semibold">Developer Mode</h2>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                Optional advanced tab for power users who want custom scripts, expressions, logs, and diagnostics. Leave off for the simple view.
+              </p>
+            </div>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              aria-label="Enable Developer Mode"
+              checked={config.developerMode}
+              onChange={(e) => {
+                updateConfig((p) => ({ ...p, developerMode: e.target.checked }));
+                notify(e.target.checked ? 'Developer Mode enabled — see Developer tab in sidebar.' : 'Developer Mode hidden.', 'info');
+              }}
+              className="h-4 w-4 accent-[var(--accent)]"
+            />
+            <span>{config.developerMode ? 'Enabled' : 'Disabled'}</span>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-color)' }}>
+          <fieldset className="space-y-1.5">
+            <legend className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              Studio Appearance
+            </legend>
+            <div className="flex gap-2">
+              {(['system', 'light', 'dark'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={uiTheme === t}
+                  onClick={() => setUiTheme(t)}
+                  className="studio-btn flex-1 py-1.5 text-xs capitalize"
+                  style={{
+                    borderColor: uiTheme === t ? 'var(--accent)' : undefined,
+                    background: uiTheme === t ? 'var(--accent-soft)' : undefined,
+                    color: uiTheme === t ? 'var(--accent)' : undefined,
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <label className="space-y-1">
+            <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              Custom Shell Install Directory (optional)
+            </span>
+            <input
+              type="text"
+              value={config.shellInstallDir ?? ''}
+              onChange={(e) => updateConfig((p) => ({ ...p, shellInstallDir: e.target.value || null }))}
+              placeholder="Auto-detect (C:\Program Files\Nilesoft Shell)"
+              className="studio-input py-1.5 font-mono text-xs"
+            />
+          </label>
+        </div>
+      </section>
+
+      {/* General & Exclusions */}
+      <section className="studio-card space-y-5 p-5">
+        <h2 className="text-sm font-semibold">General & Exclusions</h2>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <fieldset className="space-y-2">
+            <legend className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              Menu Priority
+            </legend>
+            <div className="flex gap-2">
+              {[
+                { val: 0, label: 'Normal (0)' },
+                { val: 1, label: 'High (1)' },
+              ].map((opt) => (
+                <button
+                  key={opt.val}
+                  type="button"
+                  aria-pressed={s.priority === opt.val}
+                  onClick={() => setSettings((p) => ({ ...p, priority: opt.val }))}
+                  className="studio-btn flex-1 py-1.5 text-xs"
+                  style={{
+                    borderColor: s.priority === opt.val ? 'var(--accent)' : undefined,
+                    background: s.priority === opt.val ? 'var(--accent-soft)' : undefined,
+                    color: s.priority === opt.val ? 'var(--accent)' : undefined,
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="space-y-2">
+            <label htmlFor="showdelay-range" className="flex items-center justify-between text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              <span>Submenu Open Delay</span>
+              <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{s.showDelay} ms</span>
+            </label>
+            <input
+              id="showdelay-range"
+              type="range"
+              min={0}
+              max={4000}
+              step={50}
+              value={s.showDelay}
+              onChange={(e) => setSettings((p) => ({ ...p, showDelay: Number(e.target.value) }))}
+              className="w-full accent-[var(--accent)]"
+            />
+            <div className="flex flex-wrap gap-1.5">
+              {DELAY_PRESETS.map((ms) => (
+                <button
+                  key={ms}
+                  type="button"
+                  onClick={() => setSettings((p) => ({ ...p, showDelay: ms }))}
+                  className="rounded border px-2 py-0.5 text-[11px]"
+                  style={{
+                    borderColor: s.showDelay === ms ? 'var(--accent)' : 'var(--border-color)',
+                    background: s.showDelay === ms ? 'var(--accent-soft)' : 'var(--surface-elevated)',
+                  }}
+                >
+                  {ms}ms
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-3 border-t pt-4" style={{ borderColor: 'var(--border-color)' }}>
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={s.exclude.explorerOnly}
+              onChange={(e) => setSettings((p) => ({ ...p, exclude: { ...p.exclude, explorerOnly: e.target.checked } }))}
+              className="accent-[var(--accent)]"
+            />
+            <span>Only change right-click menus inside Windows File Explorer</span>
+          </label>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <label className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                Skip in these windows
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={winInput}
+                  onChange={(e) => setWinInput(e.target.value)}
+                  placeholder="e.g. Notepad, CabinetWClass"
+                  className="studio-input py-1 text-xs"
+                />
+                <button
+                  type="button"
+                  className="studio-btn py-1 text-xs"
+                  onClick={() => {
+                    if (!winInput.trim()) return;
+                    setSettings((p) => ({ ...p, exclude: { ...p.exclude, windows: [...p.exclude.windows, winInput.trim()] } }));
+                    setWinInput('');
+                  }}
+                >
+                  Add
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {s.exclude.windows.map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => setSettings((p) => ({ ...p, exclude: { ...p.exclude, windows: p.exclude.windows.filter((x) => x !== w) } }))}
+                    className="rounded-full border px-2.5 py-0.5 text-xs"
+                    style={{ borderColor: 'var(--border-color)', background: 'var(--surface-elevated)' }}
+                  >
+                    {w} ×
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                Skip in these apps
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={procInput}
+                  onChange={(e) => setProcInput(e.target.value)}
+                  placeholder="e.g. code.exe, chrome.exe"
+                  className="studio-input py-1 text-xs"
+                />
+                <button
+                  type="button"
+                  className="studio-btn py-1 text-xs"
+                  onClick={() => {
+                    if (!procInput.trim()) return;
+                    setSettings((p) => ({ ...p, exclude: { ...p.exclude, processes: [...p.exclude.processes, procInput.trim()] } }));
+                    setProcInput('');
+                  }}
+                >
+                  Add
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {s.exclude.processes.map((proc) => (
+                  <button
+                    key={proc}
+                    type="button"
+                    onClick={() => setSettings((p) => ({ ...p, exclude: { ...p.exclude, processes: p.exclude.processes.filter((x) => x !== proc) } }))}
+                    className="rounded-full border px-2.5 py-0.5 text-xs"
+                    style={{ borderColor: 'var(--border-color)', background: 'var(--surface-elevated)' }}
+                  >
+                    {proc} ×
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {config.developerMode && (
+            <label className="block space-y-1">
+              <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                Custom <code>exclude.where</code> expression (Developer Mode)
+              </span>
+              <input
+                type="text"
+                value={s.exclude.customWhere ?? ''}
+                onChange={(e) => setSettings((p) => ({ ...p, exclude: { ...p.exclude, customWhere: e.target.value || null } }))}
+                placeholder='process.name == "myapp.exe"'
+                className="studio-input py-1 font-mono text-xs"
+              />
+            </label>
+          )}
+        </div>
+      </section>
+
+      {/* Modify & New Items Rules */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section className="studio-card space-y-3 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Modify Existing Items</h2>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={s.modify.enabled}
+                onChange={(e) => setSettings((p) => ({ ...p, modify: { ...p.modify, enabled: e.target.checked } }))}
+                className="accent-[var(--accent)]"
+              />
+              <span>Enabled</span>
+            </label>
+          </div>
+          <fieldset className="space-y-1.5">
+            <legend className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              Icons for built-in Windows items
+            </legend>
+            <div className="flex gap-1.5 text-xs">
+              {[
+                { val: 0, label: 'Disable' },
+                { val: 1, label: 'Enable' },
+                { val: 2, label: 'Auto re-image' },
+              ].map((opt) => (
+                <button
+                  key={opt.val}
+                  type="button"
+                  aria-pressed={s.modify.image === opt.val}
+                  onClick={() => setSettings((p) => ({ ...p, modify: { ...p.modify, image: opt.val } }))}
+                  className="studio-btn flex-1 px-2 py-1 text-xs"
+                  style={{
+                    borderColor: s.modify.image === opt.val ? 'var(--accent)' : undefined,
+                    background: s.modify.image === opt.val ? 'var(--accent-soft)' : undefined,
+                    color: s.modify.image === opt.val ? 'var(--accent)' : undefined,
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            {[
+              { key: 'title', label: 'Allow rename' },
+              { key: 'visibility', label: 'Allow hide/remove' },
+              { key: 'parent', label: 'Allow move submenu' },
+              { key: 'position', label: 'Allow reorder' },
+              { key: 'separator', label: 'Allow separators' },
+              { key: 'auto', label: 'Auto image & group' },
+            ].map((item) => (
+              <label key={item.key} className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={Boolean(s.modify[item.key as keyof typeof s.modify])}
+                  onChange={(e) => setSettings((p) => ({ ...p, modify: { ...p.modify, [item.key]: e.target.checked } }))}
+                  className="accent-[var(--accent)]"
+                />
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </div>
+          <div className="space-y-1.5 border-t pt-3 text-xs" style={{ borderColor: 'var(--border-color)' }}>
+            <div className="font-medium" style={{ color: 'var(--text-muted)' }}>Auto Remove</div>
+            <div className="flex flex-wrap gap-4">
+              {(['duplicate', 'disabled', 'separator'] as const).map((k) => (
+                <label key={k} className="inline-flex cursor-pointer items-center gap-1.5 capitalize">
+                  <input
+                    type="checkbox"
+                    checked={s.modify.remove[k]}
+                    onChange={(e) => setSettings((p) => ({ ...p, modify: { ...p.modify, remove: { ...p.modify.remove, [k]: e.target.checked } } }))}
+                    className="accent-[var(--accent)]"
+                  />
+                  <span>{k}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="studio-card space-y-4 p-5">
+          <h2 className="text-sm font-semibold">New Items & Screenshots</h2>
+          <div className="space-y-2 text-xs">
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={s.newItems.enabled}
+                onChange={(e) => setSettings((p) => ({ ...p, newItems: { ...p.newItems, enabled: e.target.checked } }))}
+                className="accent-[var(--accent)]"
+              />
+              <span>Enable your custom menu items</span>
+            </label>
+            <label className="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={s.newItems.image}
+                onChange={(e) => setSettings((p) => ({ ...p, newItems: { ...p.newItems, image: e.target.checked } }))}
+                className="accent-[var(--accent)]"
+              />
+              <span>Show icons next to custom items</span>
+            </label>
+          </div>
+
+          {config.developerMode && (
+            <div className="space-y-2.5 border-t pt-3" style={{ borderColor: 'var(--border-color)' }}>
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold">Screenshot Debugger (Dev)</span>
+                <label className="inline-flex cursor-pointer items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={s.screenshot.enabled}
+                    onChange={(e) => setSettings((p) => ({ ...p, screenshot: { ...p.screenshot, enabled: e.target.checked } }))}
+                    className="accent-[var(--accent)]"
+                  />
+                  <span>Enabled</span>
+                </label>
+              </div>
+              <input
+                type="text"
+                value={s.screenshot.directory}
+                onChange={(e) => setSettings((p) => ({ ...p, screenshot: { ...p.screenshot, directory: e.target.value } }))}
+                placeholder="C:\Users\You\Pictures\ShellScreenshots"
+                className="studio-input py-1 font-mono text-xs"
+              />
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Tooltips */}
+      <section className="studio-card space-y-4 p-5">
+        <div className="flex items-center justify-between">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <Info size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            Tooltips
+          </h2>
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={s.tip.enabled}
+              onChange={(e) => setSettings((p) => ({ ...p, tip: { ...p.tip, enabled: e.target.checked } }))}
+              className="accent-[var(--accent)]"
+            />
+            <span>Enabled</span>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="space-y-1 text-xs">
+            <span style={{ color: 'var(--text-muted)' }}>Width: <strong>{s.tip.width}px</strong></span>
+            <input
+              type="range"
+              min={200}
+              max={2000}
+              step={20}
+              value={s.tip.width}
+              onChange={(e) => setSettings((p) => ({ ...p, tip: { ...p.tip, width: Number(e.target.value) } }))}
+              className="w-full accent-[var(--accent)]"
+            />
+          </label>
+          <label className="space-y-1 text-xs">
+            <span style={{ color: 'var(--text-muted)' }}>Opacity: <strong>{s.tip.opacity}%</strong></span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={s.tip.opacity}
+              onChange={(e) => setSettings((p) => ({ ...p, tip: { ...p.tip, opacity: Number(e.target.value) } }))}
+              className="w-full accent-[var(--accent)]"
+            />
+          </label>
+          <label className="space-y-1 text-xs">
+            <span style={{ color: 'var(--text-muted)' }}>Radius: <strong>{s.tip.radius}</strong></span>
+            <input
+              type="range"
+              min={0}
+              max={3}
+              value={s.tip.radius}
+              onChange={(e) => setSettings((p) => ({ ...p, tip: { ...p.tip, radius: Number(e.target.value) } }))}
+              className="w-full accent-[var(--accent)]"
+            />
+          </label>
+          <label className="space-y-1 text-xs">
+            <span style={{ color: 'var(--text-muted)' }}>Duration (sec)</span>
+            <input
+              type="number"
+              min={0.5}
+              max={30}
+              step={0.5}
+              value={s.tip.time}
+              onChange={(e) => setSettings((p) => ({ ...p, tip: { ...p.tip, time: Number(e.target.value) || 1.5 } }))}
+              className="studio-input py-1 text-xs"
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <BoxEditor
+            label="Tooltip Padding [left, top, right, bottom]"
+            value={s.tip.padding}
+            onChange={(next) => setSettings((p) => ({ ...p, tip: { ...p.tip, padding: next } }))}
+          />
+          <ColorField
+            label="Tooltip Border Color"
+            value={s.tip.border}
+            onChange={(val) => setSettings((p) => ({ ...p, tip: { ...p.tip, border: val } }))}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TIP_STYLES.map(({ key, label, defaultPair }) => {
+            const pair = s.tip.colors[key];
+            return (
+              <div key={key} className="studio-subcard space-y-2 p-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold">{label}</span>
+                  <button
+                    type="button"
+                    className="text-[11px] underline"
+                    style={{ color: 'var(--accent)' }}
+                    onClick={() =>
+                      setSettings((p) => ({
+                        ...p,
+                        tip: { ...p.tip, colors: { ...p.tip.colors, [key]: pair ? null : defaultPair } },
+                      }))
+                    }
+                  >
+                    {pair ? 'Reset' : 'Customize'}
+                  </button>
+                </div>
+                {pair && (
+                  <div className="space-y-2">
+                    <ColorField
+                      label="Background"
+                      allowAuto={false}
+                      value={pair[0]}
+                      onChange={(v) =>
+                        setSettings((p) => ({
+                          ...p,
+                          tip: { ...p.tip, colors: { ...p.tip.colors, [key]: [v || defaultPair[0], pair[1]] } },
+                        }))
+                      }
+                    />
+                    <ColorField
+                      label="Text"
+                      allowAuto={false}
+                      value={pair[1]}
+                      onChange={(v) =>
+                        setSettings((p) => ({
+                          ...p,
+                          tip: { ...p.tip, colors: { ...p.tip.colors, [key]: [pair[0], v || defaultPair[1]] } },
+                        }))
+                      }
+                    />
+                    <div
+                      className="rounded px-2.5 py-1 text-[11px]"
+                      style={{ background: pair[0], color: pair[1], borderRadius: s.tip.radius * 4 }}
+                    >
+                      {label} tooltip preview
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Localization */}
+      <section className="studio-card space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <Globe size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            Localization ({languagesCatalog.length} bundled packs)
+          </h2>
+          {selectedLang?.rtl && (
+            <span className="rounded-full px-2.5 py-0.5 text-[11px] font-medium" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+              RTL language — enable RTL in Theme Studio
+            </span>
+          )}
+        </div>
+
+        <label className="block max-w-sm space-y-1">
+          <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            Active Language Pack
+          </span>
+          <select
+            value={config.language.mode}
+            onChange={(e) => updateConfig((p) => ({ ...p, language: { ...p.language, mode: e.target.value } }))}
+            className="studio-input"
+          >
+            <option value="auto">Auto-detect (sys.lang with English fallback)</option>
+            {languagesCatalog.map((lang) => (
+              <option key={lang.code} value={lang.code}>
+                {lang.name} — {lang.nativeName} ({lang.fileName})
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="space-y-2 border-t pt-4" style={{ borderColor: 'var(--border-color)' }}>
+          <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+            Rename specific labels (optional)
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[180px_minmax(0,1fr)_auto]">
+            <input
+              type="text"
+              value={overrideKey}
+              onChange={(e) => setOverrideKey(e.target.value)}
+              placeholder="Key (e.g. file_manage)"
+              className="studio-input py-1 font-mono text-xs"
+            />
+            <input
+              type="text"
+              value={overrideVal}
+              onChange={(e) => setOverrideVal(e.target.value)}
+              placeholder="Custom display text"
+              className="studio-input py-1 text-xs"
+            />
+            <button
+              type="button"
+              className="studio-btn py-1 text-xs"
+              onClick={() => {
+                if (!overrideKey.trim()) return;
+                updateConfig((p) => ({
+                  ...p,
+                  language: {
+                    ...p.language,
+                    overrides: { ...p.language.overrides, [overrideKey.trim()]: overrideVal },
+                  },
+                }));
+                setOverrideKey('');
+                setOverrideVal('');
+              }}
+            >
+              <Plus size={13} /> Set
+            </button>
+          </div>
+          {Object.entries(config.language.overrides).length > 0 && (
+            <div className="space-y-1.5">
+              {Object.entries(config.language.overrides).map(([k, v]) => (
+                <div key={k} className="studio-subcard flex items-center justify-between gap-2 px-3 py-1.5 text-xs">
+                  <span>
+                    <code className="font-semibold">{k}</code> = &quot;{v}&quot;
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Remove override ${k}`}
+                    className="studio-btn p-1"
+                    onClick={() =>
+                      updateConfig((p) => {
+                        const next = { ...p.language.overrides };
+                        delete next[k];
+                        return { ...p, language: { ...p.language, overrides: next } };
+                      })
+                    }
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
