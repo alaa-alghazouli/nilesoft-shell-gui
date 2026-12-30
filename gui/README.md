@@ -19,8 +19,8 @@ gui/
 │   └── stage_shell.py         # Stages compiled ../src/bin/shell.{dll,exe} & imports/
 ├── src/
 │   ├── catalog/               # Generated JSON catalogs (29 FSO, 100 SVGs, 666 glyphs, 16 langs, 22 NS)
-│   ├── components/            # LiveMenuPreview, InfoHint, IconPickerDialog, ConditionPicker, ExpressionBuilder, NssCodeEditor
-│   ├── lib/                   # Dual-mode backend adapter, windowsMenus (29 FSO cases), TS compiler/validator mirrors, defaults
+│   ├── components/            # ActionBuilder, LiveMenuPreview, InfoHint, IconPickerDialog, ConditionPicker, ExpressionBuilder, NssCodeEditor
+│   ├── lib/                   # Dual-mode backend adapter, actionHelpers, windowsMenus (29 FSO cases), TS compiler/validator mirrors, defaults
 │   ├── pages/                 # Dashboard (Home), Menus, Cleanup, Theme, Icons, Settings, Developer
 │   └── state/                 # StudioContext store (undo/redo, profiles, backups, toasts)
 ├── src-tauri/
@@ -34,7 +34,7 @@ gui/
 │   ├── windows/hooks.nsh      # NSIS pre/post-install and pre-uninstall hooks
 │   ├── tauri.conf.json        # Core Tauri v2 config (perMachine NSIS + hooks)
 │   └── tauri.bundle.conf.json # Overlay bundling staged resources/shell/ into $INSTDIR
-└── tests/                     # Vitest tests for catalogs, compiler, validator, and 29-case Windows menu preview
+└── tests/                     # Vitest tests for catalogs, compiler, validator, actionHelpers, and 29-case Windows menu preview
 ```
 
 ## Scripts
