@@ -1,0 +1,344 @@
+import { invoke } from '@tauri-apps/api/core';
+import type {
+  ActiveWindowInfo,
+  ApplyResult,
+  BackupEntry,
+  CliResult,
+  CompiledOutput,
+  ExtractedIcon,
+  LogEntry,
+  ProfileEntry,
+  RegistryDiagItem,
+  ScreenshotEntry,
+  StudioConfig,
+  SystemStatus,
+  ValidationResult,
+} from '../types/schema';
+import { createDefaultConfig } from './defaults';
+import { compileConfigTs } from './nssCompiler';
+import { validateNssTs } from './nssValidator';
+
+const LS_CONFIG_KEY = 'nilesoft-studio.config.v1';
+const LS_PROFILES_KEY = 'nilesoft-studio.profiles.v1';
+const LS_BACKUPS_KEY = 'nilesoft-studio.backups.v1';
+const LS_APPLIED_FILES_KEY = 'nilesoft-studio.applied-files.v1';
+const LS_PREVIEW_COM_KEY = 'nilesoft-studio.preview-com.v1';
+
+export function isTauriRuntime(): boolean {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+interface StoredBackup {
+  meta: BackupEntry;
+  files: Record<string, string>;
+}
+
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export const backend = {
+  async getSystemStatus(shellDir?: string | null): Promise<SystemStatus> {
+    if (isTauriRuntime()) {
+      return invoke<SystemStatus>('get_system_status', { shellDir: shellDir ?? null });
+    }
+    const com = readJson(LS_PREVIEW_COM_KEY, {
+      contextMenu: true,
+      iconOverlay: true,
+      folderExtensions: false,
+      win11ClassicOverride: true,
+      nssAssociation: true,
+    });
+    return {
+      platform: 'windows',
+      isWindows: true,
+      isElevated: false,
+      shellDir: shellDir || 'C:\\Program Files\\Nilesoft Shell',
+      shellDllPath: 'C:\\Program Files\\Nilesoft Shell\\shell.dll',
+      shellExePath: 'C:\\Program Files\\Nilesoft Shell\\shell.exe',
+      shellDllExists: true,
+      shellVersion: '1.9.18',
+      arch: 'x64',
+      com,
+    };
+  },
+
+  async loadConfig(shellDir?: string | null): Promise<StudioConfig> {
+    if (isTauriRuntime()) {
+      return invoke<StudioConfig>('load_config', { shellDir: shellDir ?? null });
+    }
+    const saved = readJson<StudioConfig | null>(LS_CONFIG_KEY, null);
+    if (saved && saved.schemaVersion) return saved;
+    const def = createDefaultConfig();
+    def.onboardingCompleted = false;
+    return def;
+  },
+
+  async saveConfig(config: StudioConfig, shellDir?: string | null): Promise<void> {
+    if (isTauriRuntime()) {
+      await invoke('save_config', { shellDir: shellDir ?? null, config });
+      return;
+    }
+    writeJson(LS_CONFIG_KEY, config);
+    const profiles = readJson<Record<string, { config: StudioConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
+    profiles[config.activeProfile] = { config, updatedAt: new Date().toISOString() };
+    writeJson(LS_PROFILES_KEY, profiles);
+  },
+
+  async compilePreview(config: StudioConfig): Promise<CompiledOutput> {
+    if (isTauriRuntime()) {
+      return invoke<CompiledOutput>('compile_preview', { config });
+    }
+    return compileConfigTs(config);
+  },
+
+  async readExistingFiles(relPaths: string[], shellDir?: string | null): Promise<Record<string, string>> {
+    if (isTauriRuntime()) {
+      return invoke<Record<string, string>>('read_existing_files', { shellDir: shellDir ?? null, relPaths });
+    }
+    const applied = readJson<Record<string, string>>(LS_APPLIED_FILES_KEY, {});
+    const out: Record<string, string> = {};
+    for (const p of relPaths) {
+      if (p in applied) out[p] = applied[p];
+    }
+    return out;
+  },
+
+  async applyConfig(config: StudioConfig, shellDir?: string | null): Promise<ApplyResult> {
+    if (isTauriRuntime()) {
+      return invoke<ApplyResult>('apply_config', { shellDir: shellDir ?? null, config });
+    }
+    const existing = readJson<Record<string, string>>(LS_APPLIED_FILES_KEY, {});
+    const backups = readJson<StoredBackup[]>(LS_BACKUPS_KEY, []);
+    const label = backups.length === 0 ? 'original' : 'pre-apply';
+    const ts = new Date().toISOString();
+    const id = `${ts.replace(/[:.]/g, '-')}-${label}`;
+    backups.unshift({
+      meta: {
+        id,
+        timestamp: ts,
+        label,
+        fileCount: Object.keys(existing).length || 5,
+        path: `.backups/${id}`,
+      },
+      files: existing,
+    });
+    writeJson(LS_BACKUPS_KEY, backups.slice(0, 20));
+
+    const compiled = compileConfigTs(config);
+    const merged: Record<string, string> = { ...compiled.files };
+    for (const mod of config.externalModules) {
+      if (mod.content != null) merged[mod.path] = mod.content;
+    }
+    writeJson(LS_APPLIED_FILES_KEY, merged);
+    await this.saveConfig(config, shellDir);
+
+    return {
+      backupId: id,
+      writtenFiles: Object.keys(merged),
+      warnings: compiled.warnings,
+    };
+  },
+
+  async validateNss(source: string): Promise<ValidationResult> {
+    if (isTauriRuntime()) {
+      return invoke<ValidationResult>('validate_nss', { source });
+    }
+    return validateNssTs(source);
+  },
+
+  async listBackups(shellDir?: string | null): Promise<BackupEntry[]> {
+    if (isTauriRuntime()) {
+      return invoke<BackupEntry[]>('list_backups', { shellDir: shellDir ?? null });
+    }
+    const backups = readJson<StoredBackup[]>(LS_BACKUPS_KEY, []);
+    if (backups.length === 0) {
+      return [
+        {
+          id: 'initial-default-backup',
+          timestamp: new Date().toISOString(),
+          label: 'original',
+          fileCount: 7,
+          path: '.backups/initial-default-backup',
+        },
+      ];
+    }
+    return backups.map((b) => b.meta);
+  },
+
+  async createBackup(label: string, shellDir?: string | null): Promise<BackupEntry> {
+    if (isTauriRuntime()) {
+      return invoke<BackupEntry>('create_backup', { shellDir: shellDir ?? null, label });
+    }
+    const backups = readJson<StoredBackup[]>(LS_BACKUPS_KEY, []);
+    const existing = readJson<Record<string, string>>(LS_APPLIED_FILES_KEY, {});
+    const ts = new Date().toISOString();
+    const meta: BackupEntry = {
+      id: `${ts.replace(/[:.]/g, '-')}-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      timestamp: ts,
+      label,
+      fileCount: Object.keys(existing).length,
+      path: `.backups/${label}`,
+    };
+    backups.unshift({ meta, files: existing });
+    writeJson(LS_BACKUPS_KEY, backups.slice(0, 20));
+    return meta;
+  },
+
+  async restoreBackup(backupId: string, shellDir?: string | null): Promise<string[]> {
+    if (isTauriRuntime()) {
+      return invoke<string[]>('restore_backup', { shellDir: shellDir ?? null, backupId });
+    }
+    const backups = readJson<StoredBackup[]>(LS_BACKUPS_KEY, []);
+    const found = backups.find((b) => b.meta.id === backupId);
+    if (found) {
+      writeJson(LS_APPLIED_FILES_KEY, found.files);
+      return Object.keys(found.files);
+    }
+    return ['shell.nss', 'imports/'];
+  },
+
+  async listProfiles(active: string, shellDir?: string | null): Promise<ProfileEntry[]> {
+    if (isTauriRuntime()) {
+      return invoke<ProfileEntry[]>('list_profiles', { shellDir: shellDir ?? null, active });
+    }
+    const profiles = readJson<Record<string, { config: StudioConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
+    const keys = new Set(['default', active, ...Object.keys(profiles)]);
+    return Array.from(keys)
+      .sort()
+      .map((id) => ({
+        id,
+        name: id.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        active: id === active,
+        updatedAt: profiles[id]?.updatedAt ?? new Date().toISOString(),
+      }));
+  },
+
+  async loadProfile(profileId: string): Promise<StudioConfig | null> {
+    if (isTauriRuntime()) {
+      return null;
+    }
+    const profiles = readJson<Record<string, { config: StudioConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
+    return profiles[profileId]?.config ?? null;
+  },
+
+  async runShellCli(args: string[], elevate: boolean, shellDir?: string | null): Promise<CliResult> {
+    if (isTauriRuntime()) {
+      return invoke<CliResult>('run_shell_cli', { shellDir: shellDir ?? null, args, elevate });
+    }
+    // Simulate state changes cleanly in Browser Preview Mode
+    const com = readJson(LS_PREVIEW_COM_KEY, {
+      contextMenu: true,
+      iconOverlay: true,
+      folderExtensions: false,
+      win11ClassicOverride: true,
+      nssAssociation: true,
+    });
+    if (args.includes('-register') || args.includes('-enable')) {
+      com.contextMenu = true;
+      com.iconOverlay = true;
+      com.nssAssociation = true;
+    }
+    if (args.includes('-unregister') || args.includes('-disable')) {
+      com.contextMenu = false;
+      com.iconOverlay = false;
+      com.folderExtensions = false;
+    }
+    if (args.includes('-treat')) com.win11ClassicOverride = !com.win11ClassicOverride;
+    if (args.includes('-force')) com.folderExtensions = !com.folderExtensions;
+    writeJson(LS_PREVIEW_COM_KEY, com);
+
+    return {
+      commandLine: `shell.exe ${args.join(' ')}`,
+      exitCode: 0,
+      success: true,
+      stdout: `Done: shell.exe ${args.join(' ')}`,
+      stderr: '',
+    };
+  },
+
+  async openFolder(path: string): Promise<void> {
+    if (isTauriRuntime()) {
+      await invoke('open_folder', { path });
+    }
+  },
+
+  async getRegistryDiagnostics(): Promise<RegistryDiagItem[]> {
+    if (isTauriRuntime()) {
+      return invoke<RegistryDiagItem[]>('get_registry_diagnostics');
+    }
+    return [
+      { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF1}', label: 'Context Menu COM Handler', status: 'ok', detail: 'Registered' },
+      { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF2}', label: 'Icon Overlay COM Handler', status: 'ok', detail: 'Registered' },
+      { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF3}', label: 'Folder Extensions COM Handler', status: 'missing', detail: 'Optional (-force)' },
+      { hive: 'HKLM', keyPath: 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved', valueName: '{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF1}', label: 'Approved Shell Extension Entry', status: 'ok', detail: 'Registered' },
+      { hive: 'HKCR', keyPath: 'CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\TreatAs', label: 'Win11 Classic Context Menu Override', status: 'ok', detail: 'Classic menu enabled' },
+      { hive: 'HKCR', keyPath: '.nss', label: '.nss File Association', status: 'ok', detail: 'text/plain' },
+    ];
+  },
+
+  async listSystemFonts(): Promise<string[]> {
+    if (isTauriRuntime()) {
+      return invoke<string[]>('list_system_fonts');
+    }
+    return ['Segoe UI', 'Segoe UI Variable Text', 'Inter', 'Consolas', 'Cascadia Code', 'SF Pro Text', 'Arial', 'Tahoma', 'Calibri', 'Verdana'];
+  },
+
+  async getActiveWindowInfo(): Promise<ActiveWindowInfo | null> {
+    if (isTauriRuntime()) {
+      return invoke<ActiveWindowInfo | null>('get_active_window_info');
+    }
+    return {
+      title: 'Documents - File Explorer',
+      className: 'CabinetWClass',
+      processName: 'explorer.exe',
+      pid: 4820,
+    };
+  },
+
+  async extractIcons(path: string): Promise<ExtractedIcon[]> {
+    if (isTauriRuntime()) {
+      return invoke<ExtractedIcon[]>('extract_icons', { path });
+    }
+    return [];
+  },
+
+  async readShellLog(shellDir?: string | null): Promise<LogEntry[]> {
+    if (isTauriRuntime()) {
+      return invoke<LogEntry[]>('read_shell_log', { shellDir: shellDir ?? null, maxLines: 500 });
+    }
+    return [
+      { lineNumber: 1, level: 'info', raw: '[INFO] 2026-12-30 14:40:01 Nilesoft Shell 1.9.18 initialized' },
+      { lineNumber: 2, level: 'info', raw: '[INFO] 2026-12-30 14:40:01 Loaded shell.nss successfully' },
+      { lineNumber: 3, level: 'debug', raw: '[DEBUG] 2026-12-30 14:40:02 Evaluated theme=modern dark=auto effect=auto' },
+      { lineNumber: 4, level: 'warning', raw: '[WARN] 2026-12-30 14:41:10 Optional icon alias missing in custom script' },
+      { lineNumber: 5, level: 'info', raw: '[INFO] 2026-12-30 14:42:00 Context menu displayed in 18ms' },
+    ];
+  },
+
+  async clearShellLog(shellDir?: string | null): Promise<void> {
+    if (isTauriRuntime()) {
+      await invoke('clear_shell_log', { shellDir: shellDir ?? null });
+    }
+  },
+
+  async listScreenshots(directory: string): Promise<ScreenshotEntry[]> {
+    if (isTauriRuntime()) {
+      return invoke<ScreenshotEntry[]>('list_screenshots', { directory });
+    }
+    return [];
+  },
+};

@@ -1,0 +1,344 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "NilesoftShellGlyphs";
+  src: url("/fonts/Shell.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --surface-bg-light: #f4f6fa;
+  --surface-bg-dark: #0f1117;
+  --surface-panel-light: #ffffff;
+  --surface-panel-dark: #171a23;
+  --surface-elevated-light: #f9fafc;
+  --surface-elevated-dark: #1e222e;
+  --surface-subtle-light: #eef2f7;
+  --surface-subtle-dark: #252a38;
+
+  --border-light: #d6dce5;
+  --border-dark: #2c3345;
+  --border-strong-light: #8895a7;
+  --border-strong-dark: #5c6882;
+
+  --text-light: #111827;
+  --text-dark: #f3f4f6;
+  --text-muted-light: #4b5563;
+  --text-muted-dark: #9ca3af;
+
+  --accent-light: #0067c0;
+  --accent-dark: #4ea8ff;
+  --accent-hover-light: #0057a3;
+  --accent-hover-dark: #6bb7ff;
+  --accent-soft-light: #e6f2fc;
+  --accent-soft-dark: rgba(78, 168, 255, 0.16);
+  --accent-text-light: #ffffff;
+  --accent-text-dark: #071626;
+
+  --ok-light: #15803d;
+  --ok-dark: #4ade80;
+  --warn-light: #a16207;
+  --warn-dark: #facc15;
+  --err-light: #b91c1c;
+  --err-dark: #f87171;
+
+  --surface-bg: var(--surface-bg-light);
+  --surface-panel: var(--surface-panel-light);
+  --surface-elevated: var(--surface-elevated-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --border-color: var(--border-light);
+  --border-strong: var(--border-strong-light);
+  --text-primary: var(--text-light);
+  --text-muted: var(--text-muted-light);
+  --accent: var(--accent-light);
+  --accent-hover: var(--accent-hover-light);
+  --accent-soft: var(--accent-soft-light);
+  --accent-text: var(--accent-text-light);
+  --status-ok: var(--ok-light);
+  --status-warn: var(--warn-light);
+  --status-err: var(--err-light);
+  --scrollbar-thumb: #8c96a6;
+  --scrollbar-track: #edf0f5;
+
+  @media (prefers-color-scheme: dark) {
+    --surface-bg: var(--surface-bg-dark);
+    --surface-panel: var(--surface-panel-dark);
+    --surface-elevated: var(--surface-elevated-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --border-color: var(--border-dark);
+    --border-strong: var(--border-strong-dark);
+    --text-primary: var(--text-dark);
+    --text-muted: var(--text-muted-dark);
+    --accent: var(--accent-dark);
+    --accent-hover: var(--accent-hover-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --accent-text: var(--accent-text-dark);
+    --status-ok: var(--ok-dark);
+    --status-warn: var(--warn-dark);
+    --status-err: var(--err-dark);
+    --scrollbar-thumb: #59657d;
+    --scrollbar-track: #171a23;
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface-bg: light-dark(var(--surface-bg-light), var(--surface-bg-dark));
+    --surface-panel: light-dark(var(--surface-panel-light), var(--surface-panel-dark));
+    --surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
+    --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --border-color: light-dark(var(--border-light), var(--border-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --text-primary: light-dark(var(--text-light), var(--text-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+    --status-ok: light-dark(var(--ok-light), var(--ok-dark));
+    --status-warn: light-dark(var(--warn-light), var(--warn-dark));
+    --status-err: light-dark(var(--err-light), var(--err-dark));
+    --scrollbar-thumb: light-dark(#6b7280, #64748b);
+    --scrollbar-track: light-dark(#edf0f5, #171a23);
+  }
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    background: var(--surface-bg);
+    color: var(--text-primary);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: var(--text-primary);
+  }
+}
+
+.font-shell-glyph {
+  font-family: "NilesoftShellGlyphs", "Segoe Fluent Icons", "Segoe MDL2 Assets", sans-serif;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@layer components {
+  .studio-card {
+    background: var(--surface-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+  }
+
+  .studio-subcard {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+  }
+
+  .studio-input {
+    background: var(--surface-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 0.42rem 0.65rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 140ms ease;
+  }
+
+  .studio-input:hover {
+    border-color: var(--accent);
+  }
+
+  .studio-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 8px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: 1px solid var(--border-color);
+    background: var(--surface-panel);
+    color: var(--text-primary);
+    transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+  }
+
+  .studio-btn:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .studio-btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .studio-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .studio-btn-primary {
+    background: var(--accent);
+    border-color: transparent;
+    color: var(--accent-text);
+  }
+
+  .studio-btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: transparent;
+  }
+
+  .studio-btn-danger {
+    color: var(--status-err);
+    border-color: color-mix(in oklab, var(--status-err) 35%, var(--border-color));
+  }
+
+  .studio-btn-danger:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--status-err) 12%, transparent);
+  }
+}
+
+/* Native <dialog> modal styling & scroll containment */
+dialog.studio-dialog {
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 0;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  max-width: min(92vw, 780px);
+  width: 100%;
+  max-height: 88vh;
+  margin: auto;
+  overflow: hidden;
+}
+
+dialog.studio-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.studio-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.studio-dialog::backdrop {
+  background: rgba(10, 12, 18, 0.55);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Accessible Tabs styling */
+[role="tab"] {
+  position: relative;
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--accent);
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2.5px solid var(--accent);
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.drag-handle {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Fallback scrollbar styling for older WebKit/Blink engines */
+@supports not (scrollbar-color: auto) {
+  .scroller {
+    scrollbar-width: auto;
+  }
+  .scroller::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scroller::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .scroller::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+@media (forced-colors: active) {
+  .studio-card,
+  .studio-subcard,
+  .studio-btn,
+  .studio-input {
+    border-color: ButtonText;
+  }
+  [role="tab"][aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
