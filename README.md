@@ -168,6 +168,21 @@ Automated Windows `x64` and `arm64` builds are configured in [.github/workflows/
 
 ---
 
+## Studio Screenshots
+
+<table>
+  <tr>
+    <td align="center"><strong>Home &amp; Quick Controls</strong><br><img src="./screenshots/studio/home.png" alt="Nilesoft Shell Studio Home dashboard" width="460" /></td>
+    <td align="center"><strong>Appearance &amp; Live Preview (Acrylic Glass)</strong><br><img src="./screenshots/studio/appearance.png" alt="Nilesoft Shell Studio Appearance editor with Acrylic Glass live preview" width="460" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Drag-and-Drop Menu Builder</strong><br><img src="./screenshots/studio/menus.png" alt="Nilesoft Shell Studio Menus builder" width="460" /></td>
+    <td align="center"><strong>Clean Up Windows Menu</strong><br><img src="./screenshots/studio/cleanup.png" alt="Nilesoft Shell Studio Clean Up Windows Menu page" width="460" /></td>
+  </tr>
+</table>
+
+---
+
 ## Original Nilesoft Shell Screenshots
 
 <p align="center">
@@ -188,7 +203,8 @@ Automated Windows `x64` and `arm64` builds are configured in [.github/workflows/
 
 - **Official Nilesoft Shell Documentation:** https://nilesoft.org/docs
 - **Upstream Repository:** https://github.com/moudey/Shell
-- **Studio Guide & Architecture Plan:** [gui/README.md](./gui/README.md) · [GUI_PLAN.md](./GUI_PLAN.md)
+- **Studio Guide:** [gui/README.md](./gui/README.md)
+- **Contributing & Security:** [CONTRIBUTING.md](./CONTRIBUTING.md) · [SECURITY.md](./SECURITY.md)
 - **License:** **MIT License** — see [LICENSE](./LICENSE) and [NOTICE.md](./NOTICE.md). The original `Copyright (c) Nilesoft` license is preserved intact.
 
 ### Support the Original Creator of Nilesoft Shell
