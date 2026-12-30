@@ -31,7 +31,7 @@ On Windows with Visual Studio Build Tools (MSBuild), Rust, Node.js, and Python:
 1. Restore & compile `src/Shell.sln` in `Release|x64` (or `ARM64`).
 2. Run `cd gui && npm run build:installer`.
 
-Or push to a branch / run the **Unified Windows Installer** GitHub Actions workflow manually.
+Or push to `main` / run the **Nilesoft Shell GUI** GitHub Actions workflow manually.
 
 ## Commit Style
 

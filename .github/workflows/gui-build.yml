@@ -1,4 +1,4 @@
-name: Unified Windows Installer (Shell + Studio)
+name: Nilesoft Shell GUI
 
 on:
   push:
@@ -20,13 +20,14 @@ permissions:
 
 jobs:
   frontend-check:
+    name: Check GUI (Typecheck, Tests & Build)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: gui
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -37,6 +38,7 @@ jobs:
       - run: npm run build
 
   windows-unified-installer:
+    name: Build Nilesoft Shell GUI (${{ matrix.shell_platform }})
     needs: frontend-check
     runs-on: windows-latest
     strategy:
@@ -48,9 +50,9 @@ jobs:
           - target: aarch64-pc-windows-msvc
             shell_platform: arm64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@v3
 
       - name: Restore NuGet packages for Shell
         run: nuget restore src/Shell.sln
@@ -58,14 +60,14 @@ jobs:
       - name: Build Nilesoft Shell (shell.dll + shell.exe)
         run: msbuild /m /p:Configuration=release /p:Platform=${{ matrix.shell_platform }} src/Shell.sln
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Stage Shell binaries & imports for bundling
         run: python gui/scripts/stage_shell.py
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -84,7 +86,7 @@ jobs:
         working-directory: gui/src-tauri
         run: cargo test --lib
 
-      - name: Build unified NSIS installer (Shell + Studio)
+      - name: Build NSIS installer (Nilesoft Shell + GUI)
         working-directory: gui
         run: npx tauri build --config src-tauri/tauri.bundle.conf.json --target ${{ matrix.target }}
 
@@ -101,27 +103,38 @@ jobs:
           Get-ChildItem dist-release
 
       - name: Upload Windows installer artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: nilesoft-shell-studio-installer-${{ matrix.shell_platform }}
+          name: nilesoft-shell-gui-installer-${{ matrix.shell_platform }}
           path: dist-release/*
           if-no-files-found: warn
 
   publish-release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    name: Publish Release
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: windows-unified-installer
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
 
-      - name: Build SHA256 checksum section for release notes
+      - name: Build release notes and SHA256 checksums
+        env:
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
+            if [ "$IS_TAG" != "true" ]; then
+              echo "Rolling prerelease built from \`main\` (build #${RUN_NUMBER}, commit \`${COMMIT_SHA:0:7}\`)."
+              echo "Workflow run: ${RUN_URL}"
+              echo ""
+            fi
             echo "### SHA256 Checksums"
             echo ""
             echo "| File | SHA256 |"
@@ -135,9 +148,28 @@ jobs:
           cat release-notes.md
           ls -lh release-assets
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Publish tagged GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ github.ref_name }}
+          name: Nilesoft Shell GUI ${{ github.ref_name }}
+          prerelease: false
+          make_latest: "true"
           generate_release_notes: true
+          overwrite_files: true
+          body_path: release-notes.md
+          files: release-assets/*.exe
+
+      - name: Update rolling latest prerelease
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: latest
+          target_commitish: ${{ github.sha }}
+          name: Nilesoft Shell GUI (Latest Build #${{ github.run_number }})
+          prerelease: true
+          make_latest: "false"
+          overwrite_files: true
           body_path: release-notes.md
           files: release-assets/*.exe

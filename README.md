@@ -10,8 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/alaa-alghazouli/nilesoft-shell-gui/actions/workflows/gui-build.yml"><img src="https://github.com/alaa-alghazouli/nilesoft-shell-gui/actions/workflows/gui-build.yml/badge.svg" alt="Unified Installer Build" /></a>
-  <a href="https://github.com/alaa-alghazouli/nilesoft-shell-gui/actions/workflows/build.yml"><img src="https://github.com/alaa-alghazouli/nilesoft-shell-gui/actions/workflows/build.yml/badge.svg" alt="Upstream Shell Build" /></a>
+  <a href="https://github.com/alaa-alghazouli/nilesoft-shell-gui/actions/workflows/gui-build.yml"><img src="https://github.com/alaa-alghazouli/nilesoft-shell-gui/actions/workflows/gui-build.yml/badge.svg" alt="Nilesoft Shell GUI Build" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64%20%26%20ARM64)-0078D6.svg" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Built%20with-Tauri%20v2%20%C2%B7%20Rust%20%C2%B7%20React%2019-24C8DB.svg" alt="Tauri v2, Rust, React 19" />
@@ -88,7 +87,7 @@ Because `.nss` is a full scripting language, round-tripping arbitrary scripts ba
 ### Option 1 — Unified Windows Installer *(Recommended)*
 The unified installer bundles **both** Nilesoft Shell and Nilesoft Shell Studio into `C:\Program Files\Nilesoft Shell Studio`:
 
-1. Download the latest `nilesoft-shell-studio-installer-x64` (or `arm64`) `-setup.exe` from the **[GitHub Releases](../../releases)** page (or [GitHub Actions artifacts](../../actions/workflows/gui-build.yml)).
+1. Download the latest `nilesoft-shell-gui-installer-x64` (or `arm64`) `.exe` installer from the **[GitHub Releases](../../releases)** page (updated on every `main` build as the `latest` prerelease, and on tagged `v*` releases).
 2. Run the installer (requests Admin once):
    - Installs `shell.dll`, `shell.exe`, `imports/`, `LICENSE`, and `Nilesoft Shell Studio.exe` together.
    - Preserves any existing `shell.nss` across upgrades.
