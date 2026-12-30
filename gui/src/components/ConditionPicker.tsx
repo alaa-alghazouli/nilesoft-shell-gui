@@ -9,11 +9,11 @@ interface ConditionPickerProps {
 }
 
 const MODES = [
-  { id: 'none', label: 'Any selection' },
+  { id: 'none', label: 'No selection (empty space)' },
   { id: 'single', label: 'Single item' },
-  { id: 'multi_unique', label: 'Same type multi' },
-  { id: 'multi_single', label: 'Single or multi' },
-  { id: 'multiple', label: 'Multiple items' },
+  { id: 'multi_unique', label: 'Multiple (same type)' },
+  { id: 'multi_single', label: 'Multiple (same extension)' },
+  { id: 'multiple', label: 'Any selection (1+)' },
 ];
 
 const GROUPS = ['object', 'background', 'drive', 'namespace', 'window'] as const;
@@ -254,20 +254,18 @@ export function ConditionPicker({ value, onChange, developerMode = false }: Cond
         </label>
       </div>
 
-      {developerMode && (
-        <label className="block space-y-1">
-          <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            Custom <code>where</code> expression (Developer Mode)
-          </span>
-          <input
-            type="text"
-            value={value.customWhere ?? ''}
-            onChange={(e) => onChange({ ...value, customWhere: e.target.value || null })}
-            placeholder="sel.count > 0 && !wnd.is_desktop"
-            className="studio-input py-1 font-mono text-xs"
-          />
-        </label>
-      )}
+      <details open={developerMode || Boolean(value.customWhere?.trim())} className="rounded-lg border p-3 text-xs" style={{ borderColor: 'var(--border-color)', background: 'var(--surface-panel)' }}>
+        <summary className="cursor-pointer select-none font-medium" style={{ color: 'var(--text-muted)' }}>
+          Custom <code>where</code> expression (Advanced)
+        </summary>
+        <input
+          type="text"
+          value={value.customWhere ?? ''}
+          onChange={(e) => onChange({ ...value, customWhere: e.target.value || null })}
+          placeholder="sel.count > 0 && !wnd.is_desktop"
+          className="studio-input mt-2 py-1 font-mono text-xs"
+        />
+      </details>
     </div>
   );
 }

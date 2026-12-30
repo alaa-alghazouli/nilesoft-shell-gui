@@ -33,6 +33,7 @@ import { commandsCatalog } from '../lib/catalogs';
 import { IconGlyph } from '../components/IconGlyph';
 import { IconPickerDialog } from '../components/IconPickerDialog';
 import { ConditionPicker } from '../components/ConditionPicker';
+import { ActionBuilder } from '../components/ActionBuilder';
 import { InfoHint } from '../components/InfoHint';
 import type {
   IconRef,
@@ -41,17 +42,6 @@ import type {
   MenuNodeData,
   MenuTreeNode,
 } from '../types/schema';
-
-const ACTION_TEMPLATES = [
-  { label: 'Open App / Executable', cmdType: 'cmd', cmd: 'notepad.exe', args: '"@sel.path"' },
-  { label: 'Open Folder / Special Folder', cmdType: 'expr', cmd: 'user.downloads', args: '' },
-  { label: 'Open Website / URI', cmdType: 'cmd', cmd: 'https://nilesoft.org/docs', args: '' },
-  { label: 'Command Prompt Here', cmdType: 'cmd-prompt', cmd: '/K PUSHD "@sel.dir"', args: '' },
-  { label: 'PowerShell Here', cmdType: 'cmd-ps', cmd: "-noexit -command Set-Location -Path '@sel.dir'", args: '' },
-  { label: 'Copy Full Path', cmdType: 'expr', cmd: 'command.copy(sel.path)', args: '' },
-  { label: 'Restart Explorer', cmdType: 'expr', cmd: 'command.restart_explorer', args: '' },
-  { label: 'Toggle File Extensions', cmdType: 'expr', cmd: 'command.toggleext', args: '' },
-];
 
 function findNodeById(nodes: MenuTreeNode[], id: string): MenuTreeNode | null {
   for (const n of nodes) {
@@ -460,11 +450,14 @@ export function MenusPage() {
           <button type="button" className="studio-btn text-xs" onClick={() => addNode('separator')}>
             <Minus size={14} /> Separator
           </button>
-          {config.developerMode && (
-            <button type="button" className="studio-btn text-xs" onClick={() => addNode('loop')}>
-              <Repeat size={14} /> Loop (Dev)
-            </button>
-          )}
+          <button
+            type="button"
+            className="studio-btn text-xs"
+            onClick={() => addNode('loop')}
+            title="Add a for or foreach loop block to generate dynamic menu items"
+          >
+            <Repeat size={14} /> Loop
+          </button>
         </div>
       </div>
 
@@ -690,6 +683,21 @@ export function MenusPage() {
                         className="studio-input py-1 text-xs"
                       />
                     </label>
+                    <label className="col-span-2 space-y-1 sm:col-span-4">
+                      <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+                        Move Into Submenu (<code>parent</code>)
+                        <InfoHint label="About Parent Submenu">
+                          Optional — place this entry inside another existing or custom submenu by its title (for example, <code>More options</code> or <code>File manage</code>).
+                        </InfoHint>
+                      </span>
+                      <input
+                        type="text"
+                        value={selectedNode.parent ?? ''}
+                        onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, parent: e.target.value || null } : n))}
+                        placeholder="Optional target submenu title"
+                        className="studio-input py-1 text-xs"
+                      />
+                    </label>
                   </div>
 
                   {/* Layout toggles */}
@@ -799,145 +807,69 @@ export function MenusPage() {
                     </label>
                   </div>
 
-                  {/* Item Action */}
-                  {selectedNode.kind === 'item' && (
-                    <div className="studio-subcard space-y-3 p-4 text-xs">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold">Action</h3>
-                        <div className="flex flex-wrap gap-1">
-                          {ACTION_TEMPLATES.slice(0, 4).map((tpl) => (
-                            <button
-                              key={tpl.label}
-                              type="button"
-                              className="rounded border px-2 py-0.5 text-[10px] hover:border-[var(--accent)]"
-                              style={{ borderColor: 'var(--border-color)', background: 'var(--surface-panel)' }}
-                              onClick={() =>
-                                patchSelected((n) =>
-                                  n.kind === 'item' ? { ...n, cmdType: tpl.cmdType, cmd: tpl.cmd, args: tpl.args || null } : n,
-                                )
-                              }
-                            >
-                              {tpl.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[150px_minmax(0,1fr)]">
-                        <label className="space-y-1">
-                          <span style={{ color: 'var(--text-muted)' }}>Command Mode</span>
-                          <select
-                            value={selectedNode.cmdType}
-                            onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, cmdType: e.target.value } : n))}
-                            className="studio-input py-1.5 text-xs"
-                          >
-                            <option value="cmd">cmd (app / URI / file)</option>
-                            <option value="cmd-prompt">cmd-prompt (CMD)</option>
-                            <option value="cmd-line">cmd-line (CMD)</option>
-                            <option value="cmd-powershell">cmd-powershell</option>
-                            <option value="cmd-ps">cmd-ps (PowerShell)</option>
-                            <option value="cmd-pwsh">cmd-pwsh (PS 7+)</option>
-                            <option value="cmd-explorer">cmd-explorer</option>
-                            <option value="cmd-shell">cmd-shell</option>
-                            <option value="expr">Expression / command.*</option>
-                            {config.developerMode && <option value="multi">Multi-step (Dev)</option>}
-                          </select>
-                        </label>
-                        <label className="space-y-1">
-                          <span style={{ color: 'var(--text-muted)' }}>Command / Target</span>
-                          <input
-                            list="shell-commands-list"
-                            type="text"
-                            value={selectedNode.cmd}
-                            onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, cmd: e.target.value } : n))}
-                            placeholder="notepad.exe or command.copy(sel.path)"
-                            className="studio-input py-1.5 font-mono text-xs"
-                          />
-                        </label>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <label className="space-y-1">
-                          <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
-                            Arguments (<code>args</code>)
-                            {['cmd-line', 'cmd-prompt', 'cmd-powershell', 'cmd-ps', 'cmd-pwsh', 'cmd-explorer', 'cmd-shell'].includes(selectedNode.cmdType) && (
-                              <InfoHint label="About Arguments with command shorthands">
-                                Put arguments directly in <strong>Command / Target</strong> when using <code>{selectedNode.cmdType}</code> — Nilesoft Shell forbids combining <code>args=</code> with <code>cmd-*</code> shorthands.
-                              </InfoHint>
-                            )}
-                          </span>
-                          <input
-                            type="text"
-                            disabled={['cmd-line', 'cmd-prompt', 'cmd-powershell', 'cmd-ps', 'cmd-pwsh', 'cmd-explorer', 'cmd-shell'].includes(selectedNode.cmdType)}
-                            value={selectedNode.args ?? ''}
-                            onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, args: e.target.value || null } : n))}
-                            placeholder={
-                              ['cmd-line', 'cmd-prompt', 'cmd-powershell', 'cmd-ps', 'cmd-pwsh', 'cmd-explorer', 'cmd-shell'].includes(selectedNode.cmdType)
-                                ? 'Included in Command / Target above'
-                                : '"@sel.path"'
-                            }
-                            className="studio-input py-1 font-mono text-xs disabled:opacity-50"
-                          />
-                        </label>
-                        <label className="space-y-1">
-                          <span style={{ color: 'var(--text-muted)' }}>Working Directory (<code>dir</code>)</span>
-                          <input
-                            type="text"
-                            value={selectedNode.dir ?? ''}
-                            onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, dir: e.target.value || null } : n))}
-                            placeholder="@sel.dir"
-                            className="studio-input py-1 font-mono text-xs"
-                          />
-                        </label>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-4 pt-1">
-                        <label className="inline-flex items-center gap-1.5">
-                          <input
-                            type="checkbox"
-                            checked={selectedNode.admin}
-                            onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, admin: e.target.checked } : n))}
-                            className="accent-[var(--accent)]"
-                          />
-                          <span>Run as Admin</span>
-                          <InfoHint label="About Run as Admin">
-                            Launches this command elevated with Windows Administrator permission (UAC prompt).
-                          </InfoHint>
-                        </label>
-                        <label className="inline-flex items-center gap-1.5">
-                          <input
-                            type="checkbox"
-                            checked={selectedNode.wait}
-                            onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, wait: e.target.checked } : n))}
-                            className="accent-[var(--accent)]"
-                          />
-                          <span>Wait</span>
-                          <InfoHint label="About Wait">
-                            Waits for the command to finish before closing or running any follow-up step.
-                          </InfoHint>
-                        </label>
-                        <select
-                          aria-label="Window style"
-                          value={selectedNode.window ?? 'show'}
-                          onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, window: e.target.value } : n))}
-                          className="studio-input w-auto py-1 text-xs"
-                        >
-                          {['show', 'hidden', 'visible', 'minimized', 'maximized'].map((w) => (
-                            <option key={w} value={w}>window={w}</option>
-                          ))}
-                        </select>
-                        <select
-                          aria-label="Shell verb"
-                          value={selectedNode.verb ?? 'null'}
-                          onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, verb: e.target.value } : n))}
-                          className="studio-input w-auto py-1 text-xs"
-                        >
-                          {['null', 'open', 'openas', 'runas', 'edit', 'explore', 'properties', 'print', 'find'].map((v) => (
-                            <option key={v} value={v}>verb={v}</option>
-                          ))}
-                        </select>
-                      </div>
+                  {/* Check/image incompatibility guard (Properties.cpp:419) */}
+                  {(selectedNode.checked ?? 0) > 0 && selectedNode.image && selectedNode.image.kind !== 'none' && (
+                    <div
+                      className="rounded-lg border px-3 py-2 text-[11px]"
+                      style={{
+                        borderColor: 'color-mix(in oklab, var(--status-warn) 45%, var(--border-color))',
+                        background: 'color-mix(in oklab, var(--status-warn) 10%, transparent)',
+                        color: 'var(--status-warn)',
+                      }}
+                    >
+                      Nilesoft Shell cannot combine <code>image</code> and <code>checked</code> on the same item — choose either an icon or a check style.
                     </div>
+                  )}
+
+                  {/* Dynamic Expressions (all schema expression fields) */}
+                  <details className="rounded-lg border p-3 text-xs" style={{ borderColor: 'var(--border-color)', background: 'var(--surface-panel)' }}>
+                    <summary className="cursor-pointer select-none font-medium" style={{ color: 'var(--text-muted)' }}>
+                      Dynamic Expressions (Advanced — <code>title</code>, <code>checked</code>, <code>admin</code>)
+                    </summary>
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <label className="space-y-1">
+                        <span style={{ color: 'var(--text-muted)' }}>Dynamic Title Expression</span>
+                        <input
+                          type="text"
+                          value={selectedNode.titleExpr ?? ''}
+                          onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, titleExpr: e.target.value || null } : n))}
+                          placeholder="'Files: ' + sel.count"
+                          className="studio-input py-1 font-mono text-xs"
+                        />
+                      </label>
+                      {selectedNode.kind === 'item' && (
+                        <>
+                          <label className="space-y-1">
+                            <span style={{ color: 'var(--text-muted)' }}>Dynamic Checked Expression</span>
+                            <input
+                              type="text"
+                              value={selectedNode.checkedExpr ?? ''}
+                              onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, checkedExpr: e.target.value || null } : n))}
+                              placeholder="io.attribute.hidden(sel.path)"
+                              className="studio-input py-1 font-mono text-xs"
+                            />
+                          </label>
+                          <label className="space-y-1 sm:col-span-2">
+                            <span style={{ color: 'var(--text-muted)' }}>Dynamic Admin Expression (e.g. hold Shift for Admin)</span>
+                            <input
+                              type="text"
+                              value={selectedNode.adminExpr ?? ''}
+                              onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, adminExpr: e.target.value || null } : n))}
+                              placeholder="key.shift()"
+                              className="studio-input py-1 font-mono text-xs"
+                            />
+                          </label>
+                        </>
+                      )}
+                    </div>
+                  </details>
+
+                  {/* No-Code Action Builder */}
+                  {selectedNode.kind === 'item' && (
+                    <ActionBuilder
+                      item={selectedNode}
+                      onPatch={(patch) => patchSelected((n) => (n.kind === 'item' ? { ...n, ...patch } : n))}
+                    />
                   )}
                 </div>
               )}

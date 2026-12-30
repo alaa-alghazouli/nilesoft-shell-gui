@@ -1,12 +1,20 @@
 import { useState } from 'react';
-import { Filter, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Filter, Plus, Trash2 } from 'lucide-react';
 import { useStudio } from '../state/store';
-import { idsCatalog } from '../lib/catalogs';
+import { fsoCatalog, idsCatalog } from '../lib/catalogs';
 import { uid } from '../lib/defaults';
 import { IconGlyph } from '../components/IconGlyph';
 import { IconPickerDialog } from '../components/IconPickerDialog';
 import { InfoHint } from '../components/InfoHint';
 import type { CleanupRule, FindMatchMode, IconRef } from '../types/schema';
+
+const RULE_MODES = [
+  { id: 'none', label: 'Any selection' },
+  { id: 'single', label: 'Single item' },
+  { id: 'multi_unique', label: 'Multiple (same type)' },
+  { id: 'multi_single', label: 'Multiple (same ext)' },
+  { id: 'multiple', label: 'Any selection (1+)' },
+];
 
 const MATCH_MODES: Array<{ id: FindMatchMode; label: string; preview: string }> = [
   { id: 'contains', label: 'Contains', preview: 'text' },
@@ -22,6 +30,7 @@ const MATCH_MODES: Array<{ id: FindMatchMode; label: string; preview: string }> 
 export function CleanupPage() {
   const { config, updateConfig } = useStudio();
   const [iconTargetRuleId, setIconTargetRuleId] = useState<string | null>(null);
+  const [expandedRuleId, setExpandedRuleId] = useState<string | null>(null);
   const [newLabel, setNewLabel] = useState('');
   const [newFind, setNewFind] = useState('');
   const [newMode, setNewMode] = useState<FindMatchMode>('contains');
@@ -37,6 +46,151 @@ export function CleanupPage() {
       cleanupRules: p.cleanupRules.map((r) => (r.id === id ? { ...r, ...patch } : r)),
     }));
   };
+
+  const toggleRuleType = (rule: CleanupRule, fsoValue: string) => {
+    const has = rule.types.includes(fsoValue);
+    patchRule(rule.id, {
+      types: has ? rule.types.filter((t) => t !== fsoValue) : [...rule.types, fsoValue],
+    });
+  };
+
+  const renderAdvancedFields = (rule: CleanupRule) => (
+    <div className="space-y-3 border-t pt-3 text-xs" style={{ borderColor: 'var(--border-color)' }}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <label className="space-y-1">
+          <span style={{ color: 'var(--text-muted)' }}>Shortcut (<code>keys</code>)</span>
+          <input
+            type="text"
+            value={rule.keys ?? ''}
+            onChange={(e) => patchRule(rule.id, { keys: e.target.value || null })}
+            placeholder="e.g. Ctrl+Shift+C"
+            className="studio-input py-1 text-xs"
+          />
+        </label>
+        <label className="space-y-1">
+          <span style={{ color: 'var(--text-muted)' }}>Tooltip (<code>tip</code>)</span>
+          <input
+            type="text"
+            value={rule.tip ?? ''}
+            onChange={(e) => patchRule(rule.id, { tip: e.target.value || null })}
+            placeholder="Hover hint text"
+            className="studio-input py-1 text-xs"
+          />
+        </label>
+        <label className="space-y-1">
+          <span style={{ color: 'var(--text-muted)' }}>Column (<code>col</code>)</span>
+          <input
+            type="number"
+            min={1}
+            max={8}
+            value={rule.col ?? ''}
+            onChange={(e) => patchRule(rule.id, { col: e.target.value ? Number(e.target.value) : null })}
+            placeholder="default"
+            className="studio-input py-1 text-xs"
+          />
+        </label>
+        <label className="space-y-1">
+          <span style={{ color: 'var(--text-muted)' }}>Check Style (<code>checked</code>)</span>
+          <select
+            value={rule.checked == null ? '' : String(rule.checked)}
+            onChange={(e) => patchRule(rule.id, { checked: e.target.value === '' ? null : Number(e.target.value) })}
+            className="studio-input py-1 text-xs"
+          >
+            <option value="">Unchanged</option>
+            <option value="0">Unchecked (0)</option>
+            <option value="1">Checkmark (1)</option>
+            <option value="2">Radio Bullet (2)</option>
+          </select>
+        </label>
+        <label className="space-y-1">
+          <span style={{ color: 'var(--text-muted)' }}>Selection Mode (<code>mode</code>)</span>
+          <select
+            value={rule.mode ?? 'none'}
+            onChange={(e) => patchRule(rule.id, { mode: e.target.value === 'none' ? null : e.target.value })}
+            className="studio-input py-1 text-xs"
+          >
+            {RULE_MODES.map((m) => (
+              <option key={m.id} value={m.id}>{m.label}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4">
+        <label className="inline-flex cursor-pointer items-center gap-1.5">
+          <input
+            type="checkbox"
+            checked={Boolean(rule.expanded)}
+            onChange={(e) => patchRule(rule.id, { expanded: e.target.checked })}
+            className="accent-[var(--accent)]"
+          />
+          <span>Flatten submenu into parent (<code>expanded</code>)</span>
+        </label>
+        {(rule.checked ?? 0) > 0 && rule.image && rule.image.kind !== 'none' && (
+          <span className="text-[11px]" style={{ color: 'var(--status-warn)' }}>
+            Note: <code>checked</code> and <code>image</code> cannot combine on the same rule.
+          </span>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span style={{ color: 'var(--text-muted)' }}>
+            Limit to specific menu contexts (<code>type</code> — empty means all)
+          </span>
+          {rule.types.length > 0 && (
+            <button type="button" className="underline" style={{ color: 'var(--accent)' }} onClick={() => patchRule(rule.id, { types: [] })}>
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-1">
+          {fsoCatalog.map((f) => {
+            const active = rule.types.includes(f.value);
+            return (
+              <button
+                key={f.enumName}
+                type="button"
+                aria-pressed={active}
+                onClick={() => toggleRuleType(rule, f.value)}
+                className="rounded border px-1.5 py-0.5 text-[10px] font-medium"
+                style={{
+                  borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                  background: active ? 'var(--accent-soft)' : 'var(--surface-panel)',
+                  color: active ? 'var(--accent)' : 'var(--text-muted)',
+                }}
+              >
+                {f.value}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="space-y-1">
+          <span style={{ color: 'var(--text-muted)' }}>CLSID matcher (COM shell extension GUID)</span>
+          <input
+            type="text"
+            value={rule.clsid ?? ''}
+            onChange={(e) => patchRule(rule.id, { clsid: e.target.value || null })}
+            placeholder="{...}"
+            className="studio-input py-1 font-mono text-xs"
+          />
+        </label>
+        <label className="space-y-1">
+          <span style={{ color: 'var(--text-muted)' }}>Custom <code>where</code> expression</span>
+          <input
+            type="text"
+            value={rule.customWhere ?? ''}
+            onChange={(e) => patchRule(rule.id, { customWhere: e.target.value || null })}
+            placeholder="window.is_desktop"
+            className="studio-input py-1 font-mono text-xs"
+          />
+        </label>
+      </div>
+    </div>
+  );
 
   const removeRule = (id: string) => {
     updateConfig((p) => ({
@@ -93,66 +247,122 @@ export function CleanupPage() {
         </div>
 
         <div className="space-y-2">
-          {curated.map((rule) => (
-            <div key={rule.id} className="studio-subcard grid grid-cols-1 items-center gap-3 p-3 xl:grid-cols-[minmax(0,1.4fr)_130px_160px_160px_auto]">
-              <label className="flex cursor-pointer items-start gap-2.5">
-                <input
-                  type="checkbox"
-                  checked={rule.enabled}
-                  onChange={(e) => patchRule(rule.id, { enabled: e.target.checked })}
-                  className="mt-0.5 accent-[var(--accent)]"
-                />
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium">{rule.label}</span>
-                  <span className="block truncate font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                    {rule.targetIds.length ? rule.targetIds.join(', ') : `find="${rule.findText}" (${rule.findMode})`}
-                  </span>
-                </span>
-              </label>
+          {curated.map((rule) => {
+            const open = expandedRuleId === rule.id;
+            return (
+              <div key={rule.id} className="studio-subcard space-y-3 p-3">
+                <div className="grid grid-cols-1 items-center gap-3 xl:grid-cols-[minmax(0,1.4fr)_130px_150px_150px_auto]">
+                  <label className="flex cursor-pointer items-start gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={rule.enabled}
+                      onChange={(e) => patchRule(rule.id, { enabled: e.target.checked })}
+                      className="mt-0.5 accent-[var(--accent)]"
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{rule.label}</span>
+                      <span className="block truncate font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                        {rule.targetIds.length ? rule.targetIds.join(', ') : `find="${rule.findText}" (${rule.findMode})`}
+                      </span>
+                    </span>
+                  </label>
 
-              <select
-                aria-label={`Action for ${rule.label}`}
-                value={rule.visibility}
-                onChange={(e) => patchRule(rule.id, { visibility: e.target.value as CleanupRule['visibility'] })}
-                className="studio-input py-1 text-xs"
-              >
-                <option value="keep">Keep / Modify</option>
-                <option value="remove">Remove</option>
-                <option value="hidden">Hide</option>
-                <option value="disable">Disable</option>
-                <option value="static">Static</option>
-                <option value="label">Label only</option>
-              </select>
+                  <select
+                    aria-label={`Action for ${rule.label}`}
+                    value={rule.visibility}
+                    onChange={(e) => patchRule(rule.id, { visibility: e.target.value as CleanupRule['visibility'] })}
+                    className="studio-input py-1 text-xs"
+                  >
+                    <option value="keep">Keep / Modify</option>
+                    <option value="remove">Remove</option>
+                    <option value="hidden">Hide</option>
+                    <option value="disable">Disable</option>
+                    <option value="static">Static</option>
+                    <option value="label">Label only</option>
+                  </select>
 
-              <input
-                type="text"
-                aria-label={`Move ${rule.label} to submenu`}
-                value={rule.moveTo ?? ''}
-                onChange={(e) => patchRule(rule.id, { moveTo: e.target.value || null })}
-                placeholder="Move to submenu…"
-                className="studio-input py-1 text-xs"
-              />
+                  <input
+                    type="text"
+                    aria-label={`Move ${rule.label} to submenu`}
+                    value={rule.moveTo ?? ''}
+                    onChange={(e) => patchRule(rule.id, { moveTo: e.target.value || null })}
+                    placeholder="Move to submenu…"
+                    className="studio-input py-1 text-xs"
+                  />
 
-              <input
-                type="text"
-                aria-label={`Rename ${rule.label}`}
-                value={rule.rename ?? ''}
-                onChange={(e) => patchRule(rule.id, { rename: e.target.value || null })}
-                placeholder="Rename title…"
-                className="studio-input py-1 text-xs"
-              />
+                  <input
+                    type="text"
+                    aria-label={`Rename ${rule.label}`}
+                    value={rule.rename ?? ''}
+                    onChange={(e) => patchRule(rule.id, { rename: e.target.value || null })}
+                    placeholder="Rename title…"
+                    className="studio-input py-1 text-xs"
+                  />
 
-              <button
-                type="button"
-                className="studio-btn px-2 py-1 text-xs"
-                onClick={() => setIconTargetRuleId(rule.id)}
-                title="Change icon"
-              >
-                <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={config.theme.dark !== false} />
-                <span>Icon</span>
-              </button>
-            </div>
-          ))}
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      className="studio-btn px-2 py-1 text-xs"
+                      onClick={() => setIconTargetRuleId(rule.id)}
+                      title="Change icon"
+                    >
+                      <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={config.theme.dark !== false} />
+                      <span>Icon</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      className="studio-btn px-2 py-1 text-xs"
+                      onClick={() => setExpandedRuleId(open ? null : rule.id)}
+                      title="More options (position, separator, shortcut, tooltip, context types, CLSID)"
+                    >
+                      <ChevronDown size={13} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
+                    </button>
+                  </div>
+                </div>
+                {open && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+                      <label className="space-y-1">
+                        <span style={{ color: 'var(--text-muted)' }}>Target Submenu (<code>in</code>)</span>
+                        <input
+                          type="text"
+                          value={rule.inMenu ?? ''}
+                          onChange={(e) => patchRule(rule.id, { inMenu: e.target.value || null })}
+                          placeholder="e.g. New, Sort By"
+                          className="studio-input py-1 text-xs"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span style={{ color: 'var(--text-muted)' }}>Position (<code>pos</code>)</span>
+                        <input
+                          type="text"
+                          value={rule.position ?? ''}
+                          onChange={(e) => patchRule(rule.id, { position: e.target.value || null })}
+                          placeholder="top / bottom / 1"
+                          className="studio-input py-1 text-xs"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span style={{ color: 'var(--text-muted)' }}>Separator (<code>sep</code>)</span>
+                        <select
+                          value={rule.separator ?? 'none'}
+                          onChange={(e) => patchRule(rule.id, { separator: e.target.value })}
+                          className="studio-input py-1 text-xs"
+                        >
+                          <option value="none">None</option>
+                          <option value="top">Top</option>
+                          <option value="bottom">Bottom</option>
+                          <option value="both">Both</option>
+                        </select>
+                      </label>
+                    </div>
+                    {renderAdvancedFields(rule)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -223,9 +433,20 @@ export function CleanupPage() {
                       className="studio-input w-56 py-1 text-xs font-semibold"
                     />
                   </label>
-                  <button type="button" className="studio-btn studio-btn-danger px-2.5 py-1 text-xs" onClick={() => removeRule(rule.id)}>
-                    <Trash2 size={13} /> Delete
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      className="studio-btn px-2.5 py-1 text-xs"
+                      onClick={() => setIconTargetRuleId(rule.id)}
+                      title="Change icon"
+                    >
+                      <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={config.theme.dark !== false} />
+                      <span>Icon</span>
+                    </button>
+                    <button type="button" className="studio-btn studio-btn-danger px-2.5 py-1 text-xs" onClick={() => removeRule(rule.id)}>
+                      <Trash2 size={13} /> Delete
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
@@ -294,18 +515,7 @@ export function CleanupPage() {
                   </label>
                 </div>
 
-                {config.developerMode && (
-                  <div className="grid grid-cols-1 gap-3 border-t pt-3 sm:grid-cols-2 text-xs" style={{ borderColor: 'var(--border-color)' }}>
-                    <label className="space-y-1">
-                      <span style={{ color: 'var(--text-muted)' }}>CLSID (Developer Mode)</span>
-                      <input type="text" value={rule.clsid ?? ''} onChange={(e) => patchRule(rule.id, { clsid: e.target.value || null })} placeholder="{...}" className="studio-input py-1 font-mono text-xs" />
-                    </label>
-                    <label className="space-y-1">
-                      <span style={{ color: 'var(--text-muted)' }}>Custom <code>where</code></span>
-                      <input type="text" value={rule.customWhere ?? ''} onChange={(e) => patchRule(rule.id, { customWhere: e.target.value || null })} className="studio-input py-1 font-mono text-xs" />
-                    </label>
-                  </div>
-                )}
+                {renderAdvancedFields(rule)}
               </div>
             ))}
           </div>

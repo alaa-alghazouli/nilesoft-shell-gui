@@ -50,7 +50,7 @@ export function SettingsPage() {
               <h2 className="flex items-center gap-1.5 text-sm font-semibold">
                 Developer Mode
                 <InfoHint label="About Developer Mode">
-                  Unlocks the Developer tab in the sidebar with raw <code>.nss</code> scripts, diff viewer, 22 function namespaces, variables, loops, logs, and Windows diagnostics.
+                  Unlocks the Developer tab in the top header with raw <code>.nss</code> scripts, diff viewer, 22 function namespaces, variables, loops, logs, and Windows diagnostics.
                 </InfoHint>
               </h2>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -65,7 +65,7 @@ export function SettingsPage() {
               checked={config.developerMode}
               onChange={(e) => {
                 updateConfig((p) => ({ ...p, developerMode: e.target.checked }));
-                notify(e.target.checked ? 'Developer Mode enabled — see Developer tab in sidebar.' : 'Developer Mode hidden.', 'info');
+                notify(e.target.checked ? 'Developer Mode enabled — see Developer tab in top header.' : 'Developer Mode hidden.', 'info');
               }}
               className="h-4 w-4 accent-[var(--accent)]"
             />
