@@ -103,10 +103,14 @@ export function formatFindPattern(text: string, mode: FindMatchMode = 'contains'
 }
 
 export function quoteFind(pattern: string): string {
-  if (pattern.includes('"')) {
-    return `'${pattern.replaceAll("'", "\\'")}'`;
+  // Per Lexer.cpp: single-quoted strings do NOT process backslash escapes.
+  if (!pattern.includes('"')) {
+    return `"${pattern}"`;
   }
-  return `"${pattern}"`;
+  if (!pattern.includes("'") && !pattern.includes('\n') && !pattern.includes('\r')) {
+    return `'${pattern}'`;
+  }
+  return quoteDouble(pattern);
 }
 
 function header(name: string): string {
@@ -174,7 +178,7 @@ function emitTipBlock(tip: TipSettings, indent: string): string {
   out += `${indent}\twidth = ${Math.min(2000, Math.max(200, tip.width))}\n`;
   out += `${indent}\topacity = ${Math.min(100, Math.max(0, tip.opacity))}\n`;
   out += `${indent}\tradius = ${Math.min(3, Math.max(0, tip.radius))}\n`;
-  out += `${indent}\ttime = ${tip.time}\n`;
+  out += `${indent}\ttime = ${Math.min(10, Math.max(0, tip.time))}\n`;
   out += `${indent}\tpadding = ${formatBox(tip.padding)}\n`;
   if (tip.border?.trim()) out += `${indent}\tborder = ${formatColor(tip.border)}\n`;
   const keys = ['default', 'primary', 'info', 'success', 'warning', 'danger'] as const;
@@ -259,7 +263,7 @@ function compileTheme(config: StudioConfig): string {
   out += '\n\tbackground\n\t{\n';
   out += `\t\tcolor = ${formatColor(t.background.color)}\n`;
   out += `\t\topacity = ${t.background.opacity === 'auto' ? 'auto' : Math.min(100, Math.max(0, t.background.opacity))}\n`;
-  out += `\t\teffect = ${t.background.effect === 'auto' ? 'auto' : Math.min(3, Math.max(0, t.background.effect))}\n`;
+  out += `\t\teffect = ${t.background.effect === 'auto' ? 'auto' : Math.min(5, Math.max(0, t.background.effect))}\n`;
   if (t.background.tintColor?.trim()) out += `\t\ttintcolor = ${formatColor(t.background.tintColor)}\n`;
   if (t.background.image?.trim()) out += `\t\timage = ${quoteBacktick(t.background.image)}\n`;
   if (t.background.gradient?.enabled) {
@@ -411,25 +415,28 @@ function compileModify(rules: CleanupRule[], warnings: string[]): string {
   let out = header('Cleanup & Modify Rules');
   for (const rule of rules) {
     if (!rule.enabled) continue;
-    const hasAction =
-      rule.visibility !== 'keep' ||
-      Boolean(rule.rename?.trim()) ||
-      Boolean(rule.moveTo?.trim()) ||
-      Boolean(rule.position?.trim()) ||
-      Boolean(rule.separator && rule.separator !== 'none') ||
-      Boolean(rule.image && rule.image.kind !== 'none') ||
-      Boolean(rule.keys?.trim()) ||
-      Boolean(rule.tip?.trim()) ||
-      rule.expanded != null ||
-      rule.col != null ||
-      rule.checked != null ||
-      rule.isDefault != null;
-    if (!hasAction) continue;
+    const actionProps: string[] = [];
+    if (rule.visibility !== 'keep') actionProps.push(`vis=vis.${rule.visibility}`);
+    if (rule.rename?.trim()) actionProps.push(`title=${quoteSmart(rule.rename)}`);
+    if (rule.moveTo?.trim()) actionProps.push(`menu=${quoteSmart(rule.moveTo)}`);
+    if (rule.position?.trim()) {
+      const pos = rule.position.trim();
+      actionProps.push(/^-?\d+$/.test(pos) ? `pos=${pos}` : `pos="${pos}"`);
+    }
+    if (rule.separator && rule.separator !== 'none') actionProps.push(`sep=sep.${rule.separator}`);
+    if (rule.image) {
+      const expr = formatIconRef(rule.image);
+      if (expr) actionProps.push(`image=${expr}`);
+    }
+    if (rule.keys?.trim()) actionProps.push(`keys=${quoteSmart(rule.keys)}`);
+    if (rule.tip?.trim()) actionProps.push(`tip=${quoteSmart(rule.tip)}`);
+    if (rule.checked != null) actionProps.push(`checked=${rule.checked}`);
+    if (actionProps.length === 0) continue;
 
     const props: string[] = [];
     const fso = formatFsoPipe(rule.types, []);
     if (fso) props.push(`type="${fso}"`);
-    if (rule.mode) props.push(`mode=mode.${rule.mode}`);
+    if (rule.mode && rule.mode !== 'none') props.push(`mode=mode.${rule.mode}`);
     if (rule.clsid?.trim()) props.push(`clsid=${quoteDouble(rule.clsid)}`);
     if (rule.inMenu?.trim()) props.push(`in=${quoteSmart(rule.inMenu)}`);
     if (rule.findText?.trim()) {
@@ -443,30 +450,13 @@ function compileModify(rules: CleanupRule[], warnings: string[]): string {
     if (rule.customWhere?.trim()) whereParts.push(rule.customWhere.trim());
     if (whereParts.length > 0) props.push(`where=${whereParts.join(' and ')}`);
 
-    if (rule.visibility !== 'keep') props.push(`vis=vis.${rule.visibility}`);
-    if (rule.rename?.trim()) props.push(`title=${quoteSmart(rule.rename)}`);
-    if (rule.moveTo?.trim()) props.push(`menu=${quoteSmart(rule.moveTo)}`);
-    if (rule.position?.trim()) {
-      props.push(/^-?\d+$/.test(rule.position.trim()) ? `pos=${rule.position.trim()}` : `pos="${rule.position.trim()}"`);
-    }
-    if (rule.separator && rule.separator !== 'none') props.push(`sep=sep.${rule.separator}`);
-    if (rule.image) {
-      const expr = formatIconRef(rule.image);
-      if (expr) props.push(`image=${expr}`);
-    }
-    if (rule.keys?.trim()) props.push(`keys=${quoteSmart(rule.keys)}`);
-    if (rule.tip?.trim()) props.push(`tip=${quoteSmart(rule.tip)}`);
-    if (rule.checked != null) props.push(`checked=${rule.checked}`);
-
-    const hasMatcher =
-      rule.targetIds.length > 0 ||
-      Boolean(rule.findText?.trim()) ||
-      Boolean(rule.customWhere?.trim()) ||
-      Boolean(rule.clsid?.trim());
-    if (!hasMatcher) {
+    const hasClsid = Boolean(rule.clsid?.trim());
+    const hasFindOrWhere = Boolean(rule.findText?.trim()) || whereParts.length > 0;
+    if (!hasClsid && !hasFindOrWhere) {
       warnings.push(`Cleanup rule '${rule.label}' skipped: missing find, where, id, or clsid matcher.`);
       continue;
     }
+    props.push(...actionProps);
     if (rule.label.trim()) out += `// ${rule.label.trim()}\n`;
     out += `modify(${props.join(' ')})\n`;
   }
@@ -504,7 +494,7 @@ function compileConditions(cond: ConditionConfig, props: string[]) {
 function formatTip(tip: TipValue): string {
   const style = tip.style || 'default';
   if (style === 'default' && tip.time == null) return quoteSmart(tip.text);
-  if (tip.time != null) return `[${quoteSmart(tip.text)}, tip.${style}, ${tip.time}]`;
+  if (tip.time != null) return `[${quoteSmart(tip.text)}, tip.${style}, ${Math.min(10, Math.max(0, tip.time))}]`;
   return `[${quoteSmart(tip.text)}, tip.${style}]`;
 }
 
@@ -570,17 +560,27 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
   if (node.window && node.window !== 'show') props.push(`window=${node.window}`);
   if (node.verb && node.verb !== 'null') props.push(`verb=${quoteSingle(node.verb)}`);
 
+  const CMD_SHORTHANDS = new Set(['cmd-line', 'cmd-prompt', 'cmd-explorer', 'cmd-shell', 'cmd-powershell', 'cmd-ps', 'cmd-pwsh']);
   if (node.cmdType !== 'multi') {
+    const isShorthand = CMD_SHORTHANDS.has(node.cmdType);
     if (node.cmdType === 'expr') {
       if (node.cmd.trim()) props.push(`cmd=${node.cmd.trim()}`);
-    } else if (
-      ['cmd-line', 'cmd-prompt', 'cmd-explorer', 'cmd-shell', 'cmd-open', 'cmd-ps', 'cmd-pwsh', 'run'].includes(node.cmdType)
-    ) {
+    } else if (isShorthand) {
       props.push(`${node.cmdType}=${quoteBacktick(node.cmd)}`);
+    } else if (node.cmdType === 'cmd-open' || node.cmdType === 'run') {
+      warnings.push(`Item '${node.id}' used unsupported cmd type '${node.cmdType}'; compiled as cmd= instead.`);
+      if (node.cmd.trim()) props.push(`cmd=${quoteBacktick(node.cmd)}`);
     } else if (node.cmd.trim()) {
       props.push(`cmd=${quoteBacktick(node.cmd)}`);
     }
-    if (node.args?.trim()) props.push(`args=${quoteBacktick(node.args)}`);
+    if (node.args?.trim()) {
+      // Per Properties.cpp: cmd-* shorthands populate cmd->arguments and cannot combine with args=
+      if (isShorthand) {
+        warnings.push(`Item '${node.id}' omitted args= because '${node.cmdType}' already carries command arguments (Properties.cpp).`);
+      } else {
+        props.push(`args=${quoteBacktick(node.args)}`);
+      }
+    }
     if (node.dir?.trim()) props.push(`dir=${quoteBacktick(node.dir)}`);
     return `${ind}item(${props.join(' ')})\n`;
   }
@@ -588,10 +588,11 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
   let out = `${ind}item(${props.join(' ')})\n${ind}{\n`;
   node.multiCommands.forEach((step, idx) => {
     const sp: string[] = [];
+    const isStepShorthand = CMD_SHORTHANDS.has(step.cmdType);
     if (step.cmdType === 'expr') sp.push(`cmd=${step.cmd.trim()}`);
-    else if (step.cmdType === 'cmd') sp.push(`cmd=${quoteBacktick(step.cmd)}`);
-    else sp.push(`${step.cmdType}=${quoteBacktick(step.cmd)}`);
-    if (step.args?.trim()) sp.push(`args=${quoteBacktick(step.args)}`);
+    else if (isStepShorthand) sp.push(`${step.cmdType}=${quoteBacktick(step.cmd)}`);
+    else sp.push(`cmd=${quoteBacktick(step.cmd)}`);
+    if (step.args?.trim() && !isStepShorthand) sp.push(`args=${quoteBacktick(step.args)}`);
     if (step.dir?.trim()) sp.push(`dir=${quoteBacktick(step.dir)}`);
     if (step.admin) sp.push('admin');
     if (step.wait) sp.push('wait');

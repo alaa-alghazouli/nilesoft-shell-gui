@@ -204,7 +204,7 @@ fn emit_tip_block(tip: &TipSettings, indent: &str) -> String {
     out.push_str(&format!("{indent}\twidth = {}\n", tip.width.clamp(200, 2000)));
     out.push_str(&format!("{indent}\topacity = {}\n", tip.opacity.min(100)));
     out.push_str(&format!("{indent}\tradius = {}\n", tip.radius.min(3)));
-    out.push_str(&format!("{indent}\ttime = {}\n", tip.time));
+    out.push_str(&format!("{indent}\ttime = {}\n", tip.time.clamp(0.0, 10.0)));
     out.push_str(&format!("{indent}\tpadding = {}\n", format_box(tip.padding)));
     if let Some(border) = tip.border.as_deref().filter(|s| !s.trim().is_empty()) {
         out.push_str(&format!("{indent}\tborder = {}\n", format_color(border)));
@@ -252,7 +252,7 @@ fn compile_theme(config: &StudioConfig) -> String {
     }
     match &t.background.effect {
         AutoOrU32::Auto(_) => out.push_str("\t\teffect = auto\n"),
-        AutoOrU32::Num(n) => out.push_str(&format!("\t\teffect = {}\n", (*n).min(3))),
+        AutoOrU32::Num(n) => out.push_str(&format!("\t\teffect = {}\n", (*n).min(5))),
     }
     if let Some(tint) = t.background.tint_color.as_deref().filter(|s| !s.trim().is_empty()) {
         out.push_str(&format!("\t\ttintcolor = {}\n", format_color(tint)));
@@ -578,14 +578,52 @@ fn format_icon_ref(icon: &IconRef) -> Option<String> {
 fn compile_modify(rules: &[CleanupRule], warnings: &mut Vec<String>) -> String {
     let mut out = header("Cleanup & Modify Rules");
     for rule in rules {
-        if !rule.enabled || rule.visibility == "keep" && rule.rename.is_none() && rule.move_to.is_none() && rule.position.is_none() && rule.separator.is_none() && rule.image.is_none() {
+        if !rule.enabled {
             continue;
         }
+        let mut action_props: Vec<String> = Vec::new();
+        if rule.visibility != "keep" {
+            action_props.push(format!("vis=vis.{}", rule.visibility));
+        }
+        if let Some(r) = rule.rename.as_deref().filter(|s| !s.trim().is_empty()) {
+            action_props.push(format!("title={}", quote_smart(r)));
+        }
+        if let Some(mv) = rule.move_to.as_deref().filter(|s| !s.trim().is_empty()) {
+            action_props.push(format!("menu={}", quote_smart(mv)));
+        }
+        if let Some(pos) = rule.position.as_deref().filter(|s| !s.trim().is_empty()) {
+            if pos.trim().parse::<i32>().is_ok() {
+                action_props.push(format!("pos={}", pos.trim()));
+            } else {
+                action_props.push(format!("pos=\"{}\"", pos.trim()));
+            }
+        }
+        if let Some(sep) = rule.separator.as_deref().filter(|s| !s.is_empty() && *s != "none") {
+            action_props.push(format!("sep=sep.{sep}"));
+        }
+        if let Some(img) = &rule.image {
+            if let Some(expr) = format_icon_ref(img) {
+                action_props.push(format!("image={expr}"));
+            }
+        }
+        if let Some(keys) = rule.keys.as_deref().filter(|s| !s.trim().is_empty()) {
+            action_props.push(format!("keys={}", quote_smart(keys)));
+        }
+        if let Some(tip) = rule.tip.as_deref().filter(|s| !s.trim().is_empty()) {
+            action_props.push(format!("tip={}", quote_smart(tip)));
+        }
+        if let Some(checked) = rule.checked {
+            action_props.push(format!("checked={checked}"));
+        }
+        if action_props.is_empty() {
+            continue;
+        }
+
         let mut props: Vec<String> = Vec::new();
         if let Some(fso) = format_fso_pipe(&rule.types, &[]) {
             props.push(format!("type=\"{fso}\""));
         }
-        if let Some(mode) = rule.mode.as_deref().filter(|s| !s.is_empty()) {
+        if let Some(mode) = rule.mode.as_deref().filter(|s| !s.is_empty() && *s != "none") {
             props.push(format!("mode=mode.{mode}"));
         }
         if let Some(clsid) = rule.clsid.as_deref().filter(|s| !s.trim().is_empty()) {
@@ -615,49 +653,15 @@ fn compile_modify(rules: &[CleanupRule], warnings: &mut Vec<String>) -> String {
             props.push(format!("where={}", where_parts.join(" and ")));
         }
 
-        if rule.visibility != "keep" {
-            props.push(format!("vis=vis.{}", rule.visibility));
-        }
-        if let Some(r) = rule.rename.as_deref().filter(|s| !s.trim().is_empty()) {
-            props.push(format!("title={}", quote_smart(r)));
-        }
-        if let Some(mv) = rule.move_to.as_deref().filter(|s| !s.trim().is_empty()) {
-            props.push(format!("menu={}", quote_smart(mv)));
-        }
-        if let Some(pos) = rule.position.as_deref().filter(|s| !s.trim().is_empty()) {
-            if pos.parse::<i32>().is_ok() {
-                props.push(format!("pos={pos}"));
-            } else {
-                props.push(format!("pos=\"{pos}\""));
-            }
-        }
-        if let Some(sep) = rule.separator.as_deref().filter(|s| !s.is_empty() && *s != "none") {
-            props.push(format!("sep=sep.{sep}"));
-        }
-        if let Some(img) = &rule.image {
-            if let Some(expr) = format_icon_ref(img) {
-                props.push(format!("image={expr}"));
-            }
-        }
-        if let Some(keys) = rule.keys.as_deref().filter(|s| !s.trim().is_empty()) {
-            props.push(format!("keys={}", quote_smart(keys)));
-        }
-        if let Some(tip) = rule.tip.as_deref().filter(|s| !s.trim().is_empty()) {
-            props.push(format!("tip={}", quote_smart(tip)));
-        }
-        if let Some(checked) = rule.checked {
-            props.push(format!("checked={checked}"));
-        }
+        let has_clsid = rule.clsid.as_deref().is_some_and(|s| !s.trim().is_empty());
+        let has_find_or_where = rule.find_text.as_deref().is_some_and(|s| !s.trim().is_empty())
+            || !where_parts.is_empty();
 
-        let has_matcher = !rule.target_ids.is_empty()
-            || rule.find_text.as_deref().is_some_and(|s| !s.trim().is_empty())
-            || rule.custom_where.as_deref().is_some_and(|s| !s.trim().is_empty())
-            || rule.clsid.as_deref().is_some_and(|s| !s.trim().is_empty());
-
-        if !has_matcher {
+        if !has_clsid && !has_find_or_where {
             warnings.push(format!("Cleanup rule '{}' skipped: missing find, where, id, or clsid matcher.", rule.label));
             continue;
         }
+        props.extend(action_props);
         if !rule.label.trim().is_empty() {
             out.push_str(&format!("// {}\n", rule.label));
         }
@@ -888,16 +892,29 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                 props.push(format!("verb={}", quote_single(verb)));
             }
 
+            if it.title.trim().is_empty() && it.title_expr.as_deref().is_none_or(|s| s.trim().is_empty()) && it.image.as_ref().is_none_or(|i| i.kind == "none") {
+                warnings.push(format!("Item '{}' has neither title nor icon.", it.id));
+            }
             if it.cmd_type != "multi" {
+                let is_cmd_shorthand = matches!(
+                    it.cmd_type.as_str(),
+                    "cmd-line" | "cmd-prompt" | "cmd-explorer" | "cmd-shell" | "cmd-powershell" | "cmd-ps" | "cmd-pwsh"
+                );
                 match it.cmd_type.as_str() {
                     "expr" => {
                         if !it.cmd.trim().is_empty() {
                             props.push(format!("cmd={}", it.cmd.trim()));
                         }
                     }
-                    "cmd-line" | "cmd-prompt" | "cmd-explorer" | "cmd-shell" | "cmd-open"
-                    | "cmd-ps" | "cmd-pwsh" | "run" => {
+                    "cmd-line" | "cmd-prompt" | "cmd-explorer" | "cmd-shell" | "cmd-powershell"
+                    | "cmd-ps" | "cmd-pwsh" => {
                         props.push(format!("{}={}", it.cmd_type, quote_backtick(&it.cmd)));
+                    }
+                    "cmd-open" | "run" => {
+                        warnings.push(format!("Item '{}' used unsupported cmd type '{}'; compiled as cmd= instead.", it.id, it.cmd_type));
+                        if !it.cmd.trim().is_empty() {
+                            props.push(format!("cmd={}", quote_backtick(&it.cmd)));
+                        }
                     }
                     _ => {
                         if !it.cmd.trim().is_empty() {
@@ -906,7 +923,12 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                     }
                 }
                 if let Some(args) = it.args.as_deref().filter(|s| !s.trim().is_empty()) {
-                    props.push(format!("args={}", quote_backtick(args)));
+                    // Per Properties.cpp: cmd-* shorthands populate cmd->arguments and cannot combine with args=
+                    if is_cmd_shorthand {
+                        warnings.push(format!("Item '{}' omitted args= because '{}' already carries command arguments (Properties.cpp).", it.id, it.cmd_type));
+                    } else {
+                        props.push(format!("args={}", quote_backtick(args)));
+                    }
                 }
                 if let Some(dir) = it.dir.as_deref().filter(|s| !s.trim().is_empty()) {
                     props.push(format!("dir={}", quote_backtick(dir)));
@@ -916,15 +938,21 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                 out.push_str(&format!("{ind}item({})\n{ind}{{\n", props.join(" ")));
                 for (i, step) in it.multi_commands.iter().enumerate() {
                     let mut sp = Vec::new();
+                    let is_step_shorthand = matches!(
+                        step.cmd_type.as_str(),
+                        "cmd-line" | "cmd-prompt" | "cmd-explorer" | "cmd-shell" | "cmd-powershell" | "cmd-ps" | "cmd-pwsh"
+                    );
                     if step.cmd_type == "expr" {
                         sp.push(format!("cmd={}", step.cmd.trim()));
-                    } else if step.cmd_type == "cmd" {
-                        sp.push(format!("cmd={}", quote_backtick(&step.cmd)));
-                    } else {
+                    } else if is_step_shorthand {
                         sp.push(format!("{}={}", step.cmd_type, quote_backtick(&step.cmd)));
+                    } else {
+                        sp.push(format!("cmd={}", quote_backtick(&step.cmd)));
                     }
                     if let Some(a) = step.args.as_deref().filter(|s| !s.trim().is_empty()) {
-                        sp.push(format!("args={}", quote_backtick(a)));
+                        if !is_step_shorthand {
+                            sp.push(format!("args={}", quote_backtick(a)));
+                        }
                     }
                     if let Some(d) = step.dir.as_deref().filter(|s| !s.trim().is_empty()) {
                         sp.push(format!("dir={}", quote_backtick(d)));
@@ -966,7 +994,7 @@ fn format_tip(tip: &TipValue) -> String {
     if style == "default" && tip.time.is_none() {
         quote_smart(&tip.text)
     } else if let Some(time) = tip.time {
-        format!("[{}, tip.{style}, {time}]", quote_smart(&tip.text))
+        format!("[{}, tip.{style}, {}]", quote_smart(&tip.text), time.clamp(0.0, 10.0))
     } else {
         format!("[{}, tip.{style}]", quote_smart(&tip.text))
     }
@@ -1074,5 +1102,57 @@ mod tests {
         assert!(out.files["imports/gui/menus.nss"].contains("type=\"dir|back.dir\""));
         assert!(out.files["imports/gui/menus.nss"].contains("where=(key.shift())"));
         assert!(out.files["imports/gui/menus.nss"].contains("admin"));
+    }
+
+    #[test]
+    fn test_quote_find_and_properties_cpp_guards() {
+        assert_eq!(quote_find("copy"), "\"copy\"");
+        assert_eq!(quote_find("\"pin\""), "'\"pin\"'");
+        assert_eq!(quote_find("it's \"quoted\""), "\"it's \\\"quoted\\\"\"");
+
+        let mut cfg = StudioConfig::default();
+        cfg.settings.tip.time = 30.0;
+        cfg.theme.background.effect = AutoOrU32::Num(5);
+        cfg.menus.push(MenuTreeNode::Item(ItemNodeData {
+            id: "ps1".into(),
+            enabled: true,
+            title: "PS".into(),
+            title_expr: None,
+            image: None,
+            keys: None,
+            tip: Some(TipValue { text: "Tip".into(), style: Some("warning".into()), time: Some(25.0) }),
+            vis: None,
+            sep: None,
+            pos: None,
+            parent: None,
+            col: None,
+            checked: None,
+            checked_expr: None,
+            is_default: false,
+            conditions: ConditionConfig::default(),
+            cmd_type: "cmd-ps".into(),
+            cmd: "-noexit".into(),
+            args: Some("CONFLICT".into()),
+            dir: None,
+            invoke: None,
+            window: None,
+            admin: false,
+            admin_expr: None,
+            verb: None,
+            wait: false,
+            multi_commands: vec![],
+        }));
+
+        let out = compile_config(&cfg);
+        assert!(out.files["imports/gui/settings.nss"].contains("time = 10"));
+        assert!(out.files["imports/gui/theme.nss"].contains("effect = 5"));
+        assert!(out.files["imports/gui/menus.nss"].contains("cmd-ps=`-noexit`"));
+        assert!(!out.files["imports/gui/menus.nss"].contains("CONFLICT"));
+        assert!(out.files["imports/gui/menus.nss"].contains("['Tip', tip.warning, 10]"));
+        assert!(out.warnings.iter().any(|w| w.contains("args=")));
+        for (name, content) in &out.files {
+            let v = crate::parser::validate_nss(content);
+            assert!(v.valid, "Expected {name} valid, got: {:?}", v.diagnostics);
+        }
     }
 }

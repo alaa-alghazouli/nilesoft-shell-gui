@@ -111,11 +111,14 @@ pub fn format_find_pattern(text: &str, mode: &FindMatchMode) -> String {
     }
 }
 
-/// Format `find="..."` specifically escaping quotes cleanly for double/single wrapped output.
+/// Format `find="..."` safely matching Lexer.cpp: `'...'` does NOT process backslash escapes,
+/// so if a pattern contains both `"` and `'`, fall back to double-quoted escaping.
 pub fn quote_find(pattern: &str) -> String {
-    if pattern.contains('"') {
-        format!("'{}'", pattern.replace('\'', "\\'"))
-    } else {
+    if !pattern.contains('"') {
         format!("\"{pattern}\"")
+    } else if !pattern.contains('\'') && !pattern.contains('\n') && !pattern.contains('\r') {
+        format!("'{pattern}'")
+    } else {
+        quote_double(pattern)
     }
 }
