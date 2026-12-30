@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   compileConfigTs,
@@ -477,7 +478,8 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
 
 describe('NSS validator against real upstream Nilesoft Shell files', () => {
   it('validates src/bin/shell.nss and src/bin/imports/*.nss with zero syntax errors', () => {
-    const binDir = resolve(__dirname, '../../src/bin');
+    const testDir = dirname(fileURLToPath(import.meta.url));
+    const binDir = resolve(testDir, '../../src/bin');
     const filesToCheck = [resolve(binDir, 'shell.nss')];
     const importsDir = resolve(binDir, 'imports');
     for (const entry of readdirSync(importsDir)) {
