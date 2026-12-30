@@ -1,0 +1,35 @@
+pub mod commands;
+pub mod compiler;
+pub mod parser;
+pub mod state;
+pub mod watcher;
+pub mod win;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            commands::get_system_status,
+            commands::load_config,
+            commands::save_config,
+            commands::compile_preview,
+            commands::apply_config,
+            commands::read_existing_files,
+            commands::validate_nss,
+            commands::list_backups,
+            commands::create_backup,
+            commands::restore_backup,
+            commands::list_profiles,
+            commands::run_shell_cli,
+            commands::open_folder,
+            commands::get_registry_diagnostics,
+            commands::list_system_fonts,
+            commands::get_active_window_info,
+            commands::extract_icons,
+            commands::read_shell_log,
+            commands::clear_shell_log,
+            commands::list_screenshots,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running Nilesoft Shell Studio");
+}
