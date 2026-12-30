@@ -75,6 +75,8 @@ build_script:
       Pop-Location
 
       Push-Location gui
+      # AppVeyor sets CI=True (capital T), which Tauri CLI's clap parser rejects.
+      $env:CI = "true"
       npx tauri build --config src-tauri/tauri.bundle.conf.json --target $env:RUST_TARGET
       if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       Pop-Location
