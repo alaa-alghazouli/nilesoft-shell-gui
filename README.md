@@ -38,11 +38,11 @@
 ## Features at a Glance
 
 ### For Everyone (Simple Mode)
-- **Home & Quick Controls:** Live status cards for Right-Click Menu, File Badge Icons, Drive Menu Support, and Windows 11 Full Menu bypass (`-treat`). One-click Turn On / Off, Restart Explorer, Saved Setups (profiles), Backup & Rollback, and Setup Import/Export (`.nss-profile.json`).
-- **4-Step Quick Setup Wizard:** Picks a starter look and starter menu packs (`Terminal`, `File Manage`, `Go To`, `Taskbar`, `Develop`) and creates an automatic safety backup.
-- **Drag-and-Drop Menu Builder:** Reorder nested menus, items, and separators with mouse or keyboard (`Up`/`Down` buttons and accessible drag handles). Includes action templates, multi-column (`col`) & `expanded` layout, tooltips, shortcut hints, and all **29 Windows object types** (`FSO`) with extension filters and Shift/Ctrl/Alt modifiers.
+- **Home & Quick Controls:** Live status cards for Right-Click Menu, File Badge Icons, Drive Menu Support, and Windows 11 Full Menu bypass (`-treat`) with inline `?` hints explaining every control. One-click Turn On / Off, Restart Explorer, Saved Setups (profiles), Backup & Rollback, and Setup Import/Export (`.nss-profile.json`).
+- **Always-Visible Windows Menu Preview (All 29 Cases):** Fixed left-side frosted-glass preview visible across every tab. Switch between all **29 real Windows context menu cases** (`File Menu`, `Folder Menu`, `Folder Background`, `USB Drive`, `Network Drive`, `Recycle Bin`, `Taskbar`, `Start Button (Win+X)`, `Titlebar`, `Text Edit Box`, and more) with live Cleanup rule simulation, grouped submenu flyouts, **Custom Only** toggle, **Hold Shift** preview, and interactive tooltip style swatches.
+- **Drag-and-Drop Menu Builder:** Reorder nested menus, items, and separators with mouse or keyboard (`Up`/`Down` buttons and accessible drag handles). Includes starter packs (`Terminal`, `File Manage`, `Go To`, `Taskbar`, `Develop`), action templates, multi-column (`col`) & `expanded` layout, tooltips, shortcut hints, and all **29 Windows object types** (`FSO`) with extension filters and Shift/Ctrl/Alt modifiers.
 - **Clean Up Windows Menu:** 17 curated one-click clutter toggles (Cast to Device, Restore Previous Versions, Send To, Share, Rotate, Print, Pin/Unpin, etc.) plus a custom rule builder with all 8 visual match modes (*Contains*, *Whole word*, *Starts with*, *Ends with*, and negated variants).
-- **Appearance Studio with Live Preview:** **12 presets** (Modern Auto/Dark/Light, Acrylic Glass, Classic, High Contrast, Minimal White, Obsidian Black, plus all 4 upstream `templates/themes/*.shl` themes), background effects (solid/transparent/blur/acrylic), multi-stop linear & radial gradients, per-state item matrices, border/shadow/font/separator/symbol editors, RTL layout support, tooltip styling, and `.nss-theme.json` import/export.
+- **Appearance Studio with Live Preview:** **12 presets** (Modern Auto/Dark/Light, Acrylic Glass, Classic, High Contrast, Minimal White, Obsidian Black, plus all 4 upstream `templates/themes/*.shl` themes), background effects (`solid`, `transparent`, `blur`, `acrylic`, `mica`, `tabbed`), multi-stop linear & radial gradients, per-state item matrices, border/shadow/font/separator/symbol editors, RTL layout support, tooltip styling, and `.nss-theme.json` import/export.
 - **Icons & Symbols:** **100 built-in SVGs** dynamically recolored to your theme palette, **666 bundled `Shell.ttf` glyphs**, custom `.ico`/`.png`/`.bmp`/`.svg` assets, and native Windows `.exe`/`.dll` icon extraction (`ExtractIconExW` + 32-bit BGRA BMP encoding).
 - **Localization:** Selector for all **16 bundled language packs** (including `ar` RTL and extensionless `es-ES`) plus custom string overrides.
 
@@ -88,7 +88,7 @@ Because `.nss` is a full scripting language, round-tripping arbitrary scripts ba
 ### Option 1 — Unified Windows Installer *(Recommended)*
 The unified installer bundles **both** Nilesoft Shell and Nilesoft Shell Studio into `C:\Program Files\Nilesoft Shell Studio`:
 
-1. Download the latest `nilesoft-shell-studio-installer-x64` (or `arm64`) `.exe` / `.msi` from the **[GitHub Actions workflow artifacts](../../actions/workflows/gui-build.yml)** (or Releases when published).
+1. Download the latest `nilesoft-shell-studio-installer-x64` (or `arm64`) `-setup.exe` from the **[GitHub Releases](../../releases)** page (or [GitHub Actions artifacts](../../actions/workflows/gui-build.yml)).
 2. Run the installer (requests Admin once):
    - Installs `shell.dll`, `shell.exe`, `imports/`, `LICENSE`, and `Nilesoft Shell Studio.exe` together.
    - Preserves any existing `shell.nss` across upgrades.
@@ -164,7 +164,7 @@ cd ..
 npm run build:installer
 ```
 
-Automated Windows `x64` and `arm64` builds are configured in [.github/workflows/gui-build.yml](./.github/workflows/gui-build.yml).
+Automated Windows builds are configured in [.github/workflows/gui-build.yml](./.github/workflows/gui-build.yml) (`x64` & `arm64`) and [appveyor.yml](./appveyor.yml) (`x64`).
 
 ---
 

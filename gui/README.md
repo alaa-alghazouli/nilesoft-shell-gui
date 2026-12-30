@@ -19,8 +19,8 @@ gui/
 │   └── stage_shell.py         # Stages compiled ../src/bin/shell.{dll,exe} & imports/
 ├── src/
 │   ├── catalog/               # Generated JSON catalogs (29 FSO, 100 SVGs, 666 glyphs, 16 langs, 22 NS)
-│   ├── components/            # LiveMenuPreview, IconPickerDialog, ConditionPicker, ExpressionBuilder, NssCodeEditor
-│   ├── lib/                   # Dual-mode backend adapter, TS compiler/validator mirrors, defaults
+│   ├── components/            # LiveMenuPreview, InfoHint, IconPickerDialog, ConditionPicker, ExpressionBuilder, NssCodeEditor
+│   ├── lib/                   # Dual-mode backend adapter, windowsMenus (29 FSO cases), TS compiler/validator mirrors, defaults
 │   ├── pages/                 # Dashboard (Home), Menus, Cleanup, Theme, Icons, Settings, Developer
 │   └── state/                 # StudioContext store (undo/redo, profiles, backups, toasts)
 ├── src-tauri/
@@ -34,7 +34,7 @@ gui/
 │   ├── windows/hooks.nsh      # NSIS pre/post-install and pre-uninstall hooks
 │   ├── tauri.conf.json        # Core Tauri v2 config (perMachine NSIS + hooks)
 │   └── tauri.bundle.conf.json # Overlay bundling staged resources/shell/ into $INSTDIR
-└── tests/                     # Vitest tests for catalogs, compiler, and validator
+└── tests/                     # Vitest tests for catalogs, compiler, validator, and 29-case Windows menu preview
 ```
 
 ## Scripts
@@ -45,5 +45,5 @@ npm run typecheck        # TypeScript strict check
 npm test                 # Vitest unit tests (compiler, validator, catalogs)
 npm run build            # Production Vite build
 npm run stage:shell      # Stage compiled ../src/bin/shell.{dll,exe} & imports/ for bundling
-npm run build:installer  # Build unified NSIS + MSI installer (requires staged shell binaries)
+npm run build:installer  # Build unified NSIS installer (requires staged shell binaries)
 ```
