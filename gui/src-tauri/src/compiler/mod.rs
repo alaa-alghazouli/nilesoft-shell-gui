@@ -612,7 +612,20 @@ fn compile_modify(rules: &[CleanupRule], warnings: &mut Vec<String>) -> String {
         if let Some(tip) = rule.tip.as_deref().filter(|s| !s.trim().is_empty()) {
             action_props.push(format!("tip={}", quote_smart(tip)));
         }
+        if let Some(col) = rule.col {
+            action_props.push(format!("col={col}"));
+        }
+        if rule.expanded == Some(true) {
+            action_props.push("expanded=true".to_string());
+        }
         if let Some(checked) = rule.checked {
+            if checked > 0 && rule.image.as_ref().is_some_and(|i| i.kind != "none") {
+                warnings.push(format!(
+                    "Cleanup rule '{}' omitted image= because checked and image cannot combine (Properties.cpp).",
+                    rule.label
+                ));
+                action_props.retain(|p| !p.starts_with("image="));
+            }
             action_props.push(format!("checked={checked}"));
         }
         if action_props.is_empty() {
@@ -760,7 +773,13 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                 props.push(format!("title={}", quote_smart(&m.title)));
             }
             if let Some(img) = &m.image {
-                if let Some(e) = format_icon_ref(img) {
+                let has_checked = m.checked.unwrap_or(0) > 0;
+                if has_checked && img.kind != "none" {
+                    warnings.push(format!(
+                        "Menu '{}' omitted image= because checked and image cannot combine (Properties.cpp).",
+                        m.id
+                    ));
+                } else if let Some(e) = format_icon_ref(img) {
                     if e == "cmd" {
                         props.push("image".to_string());
                     } else {
@@ -827,7 +846,14 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                 props.push(format!("title={}", quote_smart(&it.title)));
             }
             if let Some(img) = &it.image {
-                if let Some(e) = format_icon_ref(img) {
+                let has_checked = it.checked.unwrap_or(0) > 0
+                    || it.checked_expr.as_deref().is_some_and(|s| !s.trim().is_empty());
+                if has_checked && img.kind != "none" {
+                    warnings.push(format!(
+                        "Item '{}' omitted image= because checked and image cannot combine (Properties.cpp).",
+                        it.id
+                    ));
+                } else if let Some(e) = format_icon_ref(img) {
                     if e == "cmd" {
                         props.push("image".to_string());
                     } else {
