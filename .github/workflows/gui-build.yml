@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   # Share one build group across main pushes and v* tags so pushing a commit + tag
@@ -111,13 +112,130 @@ jobs:
         working-directory: gui
         run: npm ci
 
-      - name: Build NSIS installer (Nilesoft Shell + GUI)
+      - name: Check SignPath signing configuration
+        id: signpath-check
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+        run: |
+          $enabled = -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN) -and
+                     -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID) -and
+                     -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_PROJECT_SLUG)
+          "enabled=$($enabled.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if ($enabled) {
+            Write-Host "SignPath signing ENABLED."
+          } else {
+            Write-Host "SignPath signing not configured — building unsigned installer."
+          }
+
+      - name: Build NSIS installer (Nilesoft Shell + GUI, unsigned)
+        if: steps.signpath-check.outputs.enabled != 'true'
         working-directory: gui
         env:
-          # Optional signing secrets: set in GitHub repo secrets when a signing cert/key is available.
+          # Optional updater signing secrets (separate from Windows Authenticode signing).
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npx tauri build --config src-tauri/tauri.bundle.conf.json --target ${{ matrix.target }}
+
+      - name: Build GUI binary (no bundle, before SignPath signing)
+        if: steps.signpath-check.outputs.enabled == 'true'
+        working-directory: gui
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx tauri build --no-bundle --config src-tauri/tauri.bundle.conf.json --target ${{ matrix.target }}
+
+      - name: Stage unsigned binaries for SignPath
+        if: steps.signpath-check.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force unsigned-binaries -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path unsigned-binaries | Out-Null
+          Copy-Item "gui/src-tauri/resources/shell/shell.dll" unsigned-binaries/ -Force
+          Copy-Item "gui/src-tauri/resources/shell/shell.exe" unsigned-binaries/ -Force
+          Copy-Item "gui/src-tauri/target/${{ matrix.target }}/release/nilesoft-shell-gui.exe" unsigned-binaries/ -Force
+          Get-ChildItem unsigned-binaries
+
+      - name: Upload unsigned binaries for SignPath
+        if: steps.signpath-check.outputs.enabled == 'true'
+        id: upload-unsigned-binaries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-binaries-${{ matrix.shell_platform }}
+          path: unsigned-binaries/*
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Sign binaries with SignPath Foundation
+        if: steps.signpath-check.outputs.enabled == 'true'
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ startsWith(github.ref, 'refs/tags/v') && (vars.SIGNPATH_RELEASE_POLICY_SLUG || 'release-signing') || (vars.SIGNPATH_TEST_POLICY_SLUG || 'test-signing') }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_BINARIES_CONFIG_SLUG || 'binaries' }}
+          github-artifact-id: ${{ steps.upload-unsigned-binaries.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-binaries
+
+      - name: Restore signed binaries and verify Authenticode signatures
+        if: steps.signpath-check.outputs.enabled == 'true'
+        shell: pwsh
+        env:
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          $isRelease = $env:IS_TAG -eq "true"
+          $signed = @(
+            @{ Name = "shell.dll"; Dest = "gui/src-tauri/resources/shell/shell.dll" },
+            @{ Name = "shell.exe"; Dest = "gui/src-tauri/resources/shell/shell.exe" },
+            @{ Name = "nilesoft-shell-gui.exe"; Dest = "gui/src-tauri/target/${{ matrix.target }}/release/nilesoft-shell-gui.exe" }
+          )
+          foreach ($item in $signed) {
+            $match = Get-ChildItem -Path signed-binaries -Recurse -Filter $item.Name -File | Select-Object -First 1
+            if (-not $match) {
+              throw "Missing signed binary: $($item.Name)"
+            }
+            $sig = Get-AuthenticodeSignature $match.FullName
+            Write-Host "$($item.Name): $($sig.Status) ($($sig.SignerCertificate.Subject))"
+            if ($isRelease -and $sig.Status -ne "Valid") {
+              throw "Invalid Authenticode signature on $($item.Name): $($sig.Status)"
+            }
+            if (-not $isRelease -and -not $sig.SignerCertificate) {
+              throw "Expected test signature on $($item.Name), but file is unsigned."
+            }
+            Copy-Item $match.FullName $item.Dest -Force
+          }
+
+      - name: Bundle NSIS installer with signed binaries
+        if: steps.signpath-check.outputs.enabled == 'true'
+        working-directory: gui
+        run: npx tauri bundle --bundles nsis --config src-tauri/tauri.bundle.conf.json --target ${{ matrix.target }}
+
+      - name: Upload unsigned NSIS installer for SignPath
+        if: steps.signpath-check.outputs.enabled == 'true'
+        id: upload-unsigned-installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-installer-${{ matrix.shell_platform }}
+          path: gui/src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*.exe
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Sign NSIS installer with SignPath Foundation
+        if: steps.signpath-check.outputs.enabled == 'true'
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ startsWith(github.ref, 'refs/tags/v') && (vars.SIGNPATH_RELEASE_POLICY_SLUG || 'release-signing') || (vars.SIGNPATH_TEST_POLICY_SLUG || 'test-signing') }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_INSTALLER_CONFIG_SLUG || 'installer' }}
+          github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-installer
 
       # Reuse compiled release crates from the installer build instead of compiling debug + release twice.
       - name: Run Rust unit tests (x64, release)
@@ -132,10 +250,29 @@ jobs:
 
       - name: Collect installer and log SHA256 checksum
         shell: pwsh
+        env:
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
         run: |
+          $isRelease = $env:IS_TAG -eq "true"
           New-Item -ItemType Directory -Force -Path dist-release | Out-Null
-          $nsis = "gui/src-tauri/target/${{ matrix.target }}/release/bundle/nsis"
-          if (Test-Path $nsis) { Copy-Item "$nsis/*.exe" dist-release/ -Force }
+          if ("${{ steps.signpath-check.outputs.enabled }}" -eq "true") {
+            $exes = Get-ChildItem -Path signed-installer -Recurse -Filter "*.exe" -File
+            if (-not $exes) { throw "No signed NSIS installer found in signed-installer/" }
+            foreach ($exe in $exes) {
+              $sig = Get-AuthenticodeSignature $exe.FullName
+              Write-Host "$($exe.Name): $($sig.Status) ($($sig.SignerCertificate.Subject))"
+              if ($isRelease -and $sig.Status -ne "Valid") {
+                throw "Invalid Authenticode signature on $($exe.Name): $($sig.Status)"
+              }
+              if (-not $isRelease -and -not $sig.SignerCertificate) {
+                throw "Expected test signature on $($exe.Name), but file is unsigned."
+              }
+              Copy-Item $exe.FullName dist-release/ -Force
+            }
+          } else {
+            $nsis = "gui/src-tauri/target/${{ matrix.target }}/release/bundle/nsis"
+            if (Test-Path $nsis) { Copy-Item "$nsis/*.exe" dist-release/ -Force }
+          }
           Get-ChildItem dist-release -File | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
             Write-Host "SHA256  $hash  $($_.Name)"
