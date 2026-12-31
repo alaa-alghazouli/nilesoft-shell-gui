@@ -85,9 +85,15 @@ jobs:
         working-directory: gui
         run: npm ci
 
-      - name: Run Rust unit tests
+      - name: Run Rust unit tests (x64)
+        if: matrix.target == 'x86_64-pc-windows-msvc'
         working-directory: gui/src-tauri
         run: cargo test --lib --target ${{ matrix.target }}
+
+      - name: Compile Rust unit tests (arm64 cross-compile)
+        if: matrix.target == 'aarch64-pc-windows-msvc'
+        working-directory: gui/src-tauri
+        run: cargo test --lib --no-run --target ${{ matrix.target }}
 
       - name: Build NSIS installer (Nilesoft Shell + GUI)
         working-directory: gui
