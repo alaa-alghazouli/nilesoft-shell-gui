@@ -101,6 +101,15 @@
   --status-ok: var(--ok-light);
   --status-warn: var(--warn-light);
   --status-err: var(--err-light);
+  --nss-tok-comment: #64748b;
+  --nss-tok-string: #0f766e;
+  --nss-tok-keyword: #1d4ed8;
+  --nss-tok-prop: #0369a1;
+  --nss-tok-var: #7e22ce;
+  --nss-tok-alias: #be123c;
+  --nss-tok-number: #b45309;
+  --nss-tok-atom: #0e7490;
+  --nss-tok-escape: #c2410c;
   --scrollbar-thumb: rgba(100, 116, 139, 0.48);
   --scrollbar-track: transparent;
 
@@ -128,6 +137,15 @@
     --status-ok: var(--ok-dark);
     --status-warn: var(--warn-dark);
     --status-err: var(--err-dark);
+    --nss-tok-comment: #7c8da6;
+    --nss-tok-string: #6ee7b7;
+    --nss-tok-keyword: #7dd3fc;
+    --nss-tok-prop: #c4b5fd;
+    --nss-tok-var: #fde68a;
+    --nss-tok-alias: #fda4af;
+    --nss-tok-number: #fdba74;
+    --nss-tok-atom: #67e8f9;
+    --nss-tok-escape: #f0abfc;
     --scrollbar-thumb: rgba(148, 163, 184, 0.34);
     --scrollbar-track: transparent;
   }
@@ -174,6 +192,27 @@
   --ambient-bg: var(--ambient-light);
   --glass-shadow: var(--shadow-light);
   --accent-grad: var(--accent-grad-light);
+  --nss-tok-comment: #64748b;
+  --nss-tok-string: #0f766e;
+  --nss-tok-keyword: #1d4ed8;
+  --nss-tok-prop: #0369a1;
+  --nss-tok-var: #7e22ce;
+  --nss-tok-alias: #be123c;
+  --nss-tok-number: #b45309;
+  --nss-tok-atom: #0e7490;
+  --nss-tok-escape: #c2410c;
+}
+
+:root[data-theme]:not([data-theme="light"]) {
+  --nss-tok-comment: #7c8da6;
+  --nss-tok-string: #6ee7b7;
+  --nss-tok-keyword: #7dd3fc;
+  --nss-tok-prop: #c4b5fd;
+  --nss-tok-var: #fde68a;
+  --nss-tok-alias: #fda4af;
+  --nss-tok-number: #fdba74;
+  --nss-tok-atom: #67e8f9;
+  --nss-tok-escape: #f0abfc;
 }
 
 :root[data-theme="dark"] {
@@ -512,8 +551,6 @@
     background: var(--surface-panel);
     border: 1px solid var(--border-color);
     border-radius: 16px;
-    backdrop-filter: blur(22px) saturate(1.4);
-    -webkit-backdrop-filter: blur(22px) saturate(1.4);
     box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
   }
 
@@ -778,6 +815,10 @@ dialog.studio-dialog {
   max-height: 88vh;
   margin: auto;
   overflow: hidden;
+}
+
+dialog.studio-dialog.studio-dialog-compact {
+  max-width: min(92vw, 32rem);
 }
 
 dialog.studio-dialog[open] {

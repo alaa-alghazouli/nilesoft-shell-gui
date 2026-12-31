@@ -1,4 +1,6 @@
+import React from 'react';
 import { findBuiltinImage, recolorSvg } from '../lib/catalogs';
+import { getRecoloredSvgDataUrl } from '../lib/svgUtils';
 import type { IconRef } from '../types/schema';
 import { FileImage, Sparkles, Terminal } from 'lucide-react';
 
@@ -10,7 +12,13 @@ interface IconGlyphProps {
   className?: string;
 }
 
-export function IconGlyph({ icon, size = 16, palette = [], isDark = true, className = '' }: IconGlyphProps) {
+export const IconGlyph = React.memo(function IconGlyph({
+  icon,
+  size = 16,
+  palette = [],
+  isDark = true,
+  className = '',
+}: IconGlyphProps) {
   if (!icon || icon.kind === 'none') {
     return <span className={`inline-block shrink-0 ${className}`} style={{ width: size, height: size }} aria-hidden="true" />;
   }
@@ -19,7 +27,7 @@ export function IconGlyph({ icon, size = 16, palette = [], isDark = true, classN
     const entry = findBuiltinImage(icon.value);
     if (entry) {
       const colored = recolorSvg(entry.svg, palette, isDark);
-      const dataUrl = `data:image/svg+xml;utf8,${encodeURIComponent(colored)}`;
+      const dataUrl = getRecoloredSvgDataUrl(colored, isDark ? 'dark' : 'light');
       return (
         <img
           src={dataUrl}
@@ -77,4 +85,4 @@ export function IconGlyph({ icon, size = 16, palette = [], isDark = true, classN
   }
 
   return <Sparkles aria-hidden="true" size={size - 2} className={`shrink-0 opacity-80 ${className}`} />;
-}
+});
