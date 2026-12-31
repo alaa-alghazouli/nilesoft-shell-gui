@@ -1,7 +1,13 @@
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
+
+const MAX_LOG_TAIL_BYTES: u64 = 512 * 1024;
+const MAX_SCREENSHOTS: usize = 24;
+const MAX_SCREENSHOT_INLINE_BYTES: u64 = 2 * 1024 * 1024;
+const MAX_SCREENSHOT_TOTAL_BYTES: u64 = 12 * 1024 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,10 +35,28 @@ pub fn read_shell_log(shell_dir: &Path, max_lines: usize) -> Result<Vec<LogEntry
     if !path.exists() {
         return Ok(vec![]);
     }
-    let content = fs::read_to_string(&path)
+    let mut file =
+        fs::File::open(&path).map_err(|e| format!("Failed to open '{}': {e}", path.display()))?;
+    let file_len = file
+        .metadata()
+        .map_err(|e| format!("Failed to stat '{}': {e}", path.display()))?
+        .len();
+    let offset = file_len.saturating_sub(MAX_LOG_TAIL_BYTES);
+    if offset > 0 {
+        file.seek(SeekFrom::Start(offset))
+            .map_err(|e| format!("Failed to seek '{}': {e}", path.display()))?;
+    }
+    let mut buf = Vec::new();
+    file.read_to_end(&mut buf)
         .map_err(|e| format!("Failed to read '{}': {e}", path.display()))?;
-    let all_lines: Vec<&str> = content.lines().collect();
-    let start = all_lines.len().saturating_sub(max_lines.max(50));
+    let content = String::from_utf8_lossy(&buf);
+    let mut all_lines: Vec<&str> = content.lines().collect();
+    // Drop a potentially partial first line when seeking mid-file.
+    if offset > 0 && !all_lines.is_empty() {
+        all_lines.remove(0);
+    }
+    let keep = max_lines.max(1);
+    let start = all_lines.len().saturating_sub(keep);
     let mut entries = Vec::new();
     for (idx, line) in all_lines[start..].iter().enumerate() {
         let lower = line.to_ascii_lowercase();
@@ -63,12 +87,19 @@ pub fn clear_shell_log(shell_dir: &Path) -> Result<(), String> {
 }
 
 pub fn list_screenshots(dir: &Path) -> Result<Vec<ScreenshotEntry>, String> {
-    if !dir.exists() {
+    if !dir.exists() || !dir.is_dir() {
         return Ok(vec![]);
     }
-    let mut out = Vec::new();
+    let mut candidates = Vec::new();
     for item in fs::read_dir(dir).map_err(|e| e.to_string())? {
         let item = item.map_err(|e| e.to_string())?;
+        let ft = match item.file_type() {
+            Ok(t) => t,
+            Err(_) => continue,
+        };
+        if !ft.is_file() {
+            continue;
+        }
         let p = item.path();
         let ext = p
             .extension()
@@ -79,14 +110,26 @@ pub fn list_screenshots(dir: &Path) -> Result<Vec<ScreenshotEntry>, String> {
             continue;
         }
         let size = item.metadata().map(|m| m.len()).unwrap_or(0);
+        let name = item.file_name().to_string_lossy().into_owned();
+        candidates.push((name, p, ext, size));
+    }
+    candidates.sort_by(|a, b| b.0.cmp(&a.0));
+    candidates.truncate(MAX_SCREENSHOTS);
+
+    let mut total_inlined: u64 = 0;
+    let mut out = Vec::new();
+    for (name, p, ext, size) in candidates {
         let mime = match ext.as_str() {
             "jpg" | "jpeg" => "image/jpeg",
             "bmp" => "image/bmp",
             "webp" => "image/webp",
             _ => "image/png",
         };
-        let data_url = if size <= 5 * 1024 * 1024 {
+        let can_inline = size <= MAX_SCREENSHOT_INLINE_BYTES
+            && total_inlined.saturating_add(size) <= MAX_SCREENSHOT_TOTAL_BYTES;
+        let data_url = if can_inline {
             fs::read(&p).ok().map(|bytes| {
+                total_inlined = total_inlined.saturating_add(bytes.len() as u64);
                 format!(
                     "data:{mime};base64,{}",
                     base64::engine::general_purpose::STANDARD.encode(&bytes)
@@ -96,12 +139,11 @@ pub fn list_screenshots(dir: &Path) -> Result<Vec<ScreenshotEntry>, String> {
             None
         };
         out.push(ScreenshotEntry {
-            name: item.file_name().to_string_lossy().into_owned(),
+            name,
             path: p.to_string_lossy().into_owned(),
             size_bytes: size,
             data_url,
         });
     }
-    out.sort_by(|a, b| b.name.cmp(&a.name));
     Ok(out)
 }

@@ -207,7 +207,75 @@ pub fn get_registry_diagnostics() -> Vec<RegistryDiagItem> {
     }
 }
 
+fn is_unc_path(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    trimmed.starts_with(r"\\") || trimmed.starts_with("//")
+}
+
+#[cfg(windows)]
+fn quote_windows_arg(arg: &str) -> String {
+    if !arg.is_empty() && !arg.chars().any(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '"')) {
+        return arg.to_string();
+    }
+    let mut out = String::from("\"");
+    let mut backslashes = 0usize;
+    for ch in arg.chars() {
+        match ch {
+            '\\' => backslashes += 1,
+            '"' => {
+                out.extend(std::iter::repeat('\\').take(backslashes * 2 + 1));
+                out.push('"');
+                backslashes = 0;
+            }
+            _ => {
+                out.extend(std::iter::repeat('\\').take(backslashes));
+                out.push(ch);
+                backslashes = 0;
+            }
+        }
+    }
+    out.extend(std::iter::repeat('\\').take(backslashes * 2));
+    out.push('"');
+    out
+}
+
+const ALLOWED_SHELL_CLI_FLAGS: &[&str] = &[
+    "-register",
+    "-unregister",
+    "-enable",
+    "-disable",
+    "-treat",
+    "-force",
+    "-silent",
+    "-restart",
+    "-help",
+    "-version",
+    "-?",
+    "-v",
+    "-r",
+    "-u",
+    "-s",
+    "-t",
+    "-f",
+    "-d",
+    "-e",
+];
+
+fn validate_shell_cli_args(args: &[String]) -> Result<(), String> {
+    if args.is_empty() {
+        return Err("No shell.exe arguments provided.".to_string());
+    }
+    for arg in args {
+        let lower = arg.trim().to_ascii_lowercase();
+        if !ALLOWED_SHELL_CLI_FLAGS.contains(&lower.as_str()) {
+            return Err(format!("Unsupported shell.exe flag: '{arg}'."));
+        }
+    }
+    Ok(())
+}
+
 pub fn run_shell_cli(shell_dir: &Path, args: &[String], elevate: bool) -> Result<CliResult, String> {
+    validate_shell_cli_args(args)?;
     let exe = shell_dir.join("shell.exe");
     let cmd_line = format!("{} {}", exe.display(), args.join(" "));
 
@@ -243,10 +311,18 @@ pub fn run_shell_cli(shell_dir: &Path, args: &[String], elevate: bool) -> Result
 }
 
 pub fn open_folder(path: &Path) -> Result<(), String> {
+    let raw = path.to_string_lossy();
+    if raw.trim().is_empty() || is_unc_path(&raw) {
+        return Err("Refusing to open empty or network UNC folder path.".to_string());
+    }
+    if !path.exists() || !path.is_dir() {
+        return Err(format!("Folder does not exist: '{}'.", path.display()));
+    }
+    let canon = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     #[cfg(windows)]
     {
         std::process::Command::new("explorer.exe")
-            .arg(path)
+            .arg(&canon)
             .spawn()
             .map_err(|e| format!("Failed to open Explorer: {e}"))?;
         Ok(())
@@ -254,7 +330,7 @@ pub fn open_folder(path: &Path) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
         std::process::Command::new("open")
-            .arg(path)
+            .arg(&canon)
             .spawn()
             .map_err(|e| format!("Failed to open Finder: {e}"))?;
         Ok(())
@@ -262,7 +338,7 @@ pub fn open_folder(path: &Path) -> Result<(), String> {
     #[cfg(all(not(windows), not(target_os = "macos")))]
     {
         std::process::Command::new("xdg-open")
-            .arg(path)
+            .arg(&canon)
             .spawn()
             .map_err(|e| format!("Failed to open folder: {e}"))?;
         Ok(())
@@ -304,6 +380,9 @@ pub fn get_active_window_info() -> Option<ActiveWindowInfo> {
 }
 
 pub fn extract_icons_from_binary(path: &str) -> Result<Vec<ExtractedIcon>, String> {
+    if path.trim().is_empty() || is_unc_path(path) {
+        return Err("Refusing to extract icons from empty or network UNC path.".into());
+    }
     #[cfg(windows)]
     {
         return extract_icons_win(path);
@@ -454,7 +533,8 @@ fn shell_execute_elevated_win(exe: &Path, args: &[String], cmd_line: &str) -> Re
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     let verb = to_wide("runas");
     let file = to_wide(&exe.to_string_lossy());
-    let params = to_wide(&args.join(" "));
+    let quoted_args: Vec<String> = args.iter().map(|a| quote_windows_arg(a)).collect();
+    let params = to_wide(&quoted_args.join(" "));
     let dir = exe.parent().map(|p| to_wide(&p.to_string_lossy()));
     let dir_ptr = dir.as_ref().map_or(std::ptr::null(), |v| v.as_ptr());
     let res = unsafe {
@@ -496,14 +576,19 @@ fn list_fonts_win() -> Vec<String> {
         _font_type: u32,
         lparam: isize,
     ) -> i32 {
-        let fonts = &mut *(lparam as *mut Vec<String>);
-        let name_slice = &(*lf).lfFaceName;
-        let len = name_slice.iter().position(|&c| c == 0).unwrap_or(name_slice.len());
-        let name = String::from_utf16_lossy(&name_slice[..len]);
-        if !name.is_empty() && !name.starts_with('@') {
-            fonts.push(name);
+        if lf.is_null() || lparam == 0 {
+            return 1;
         }
-        1
+        let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let fonts = &mut *(lparam as *mut Vec<String>);
+            let name_slice = &(*lf).lfFaceName;
+            let len = name_slice.iter().position(|&c| c == 0).unwrap_or(name_slice.len());
+            let name = String::from_utf16_lossy(&name_slice[..len]);
+            if !name.is_empty() && !name.starts_with('@') {
+                fonts.push(name);
+            }
+        }));
+        if res.is_ok() { 1 } else { 0 }
     }
     let mut fonts: Vec<String> = Vec::new();
     unsafe {
@@ -592,7 +677,12 @@ fn hicon_to_bmp_data_url(hicon: windows_sys::Win32::UI::WindowsAndMessaging::HIC
         }
 
         let width = bmp.bmWidth;
-        let height = bmp.bmHeight.abs();
+        // Monochrome icons (null hbmColor) store AND+XOR masks stacked vertically in hbmMask.
+        let height = if info.hbmColor.is_null() {
+            bmp.bmHeight.abs() / 2
+        } else {
+            bmp.bmHeight.abs()
+        };
         if width <= 0 || height <= 0 || width > 256 || height > 256 {
             if !info.hbmColor.is_null() {
                 DeleteObject(info.hbmColor);
@@ -685,7 +775,7 @@ fn extract_icons_win(path: &str) -> Result<Vec<ExtractedIcon>, String> {
 
     let wide = to_wide(path);
     let count = unsafe { ExtractIconExW(wide.as_ptr(), -1, std::ptr::null_mut(), std::ptr::null_mut(), 0) };
-    if count == 0 {
+    if count == 0 || count == u32::MAX {
         return Ok(vec![]);
     }
     let capped = count.min(64) as usize;

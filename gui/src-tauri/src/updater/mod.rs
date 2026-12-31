@@ -171,17 +171,45 @@ fn select_installer_asset<'a>(assets: &'a [GhAsset], arch: &str) -> Option<&'a G
 }
 
 pub fn extract_sha256_for_asset(release_body: &str, asset_name: &str) -> Option<String> {
-    let needle = asset_name.to_ascii_lowercase();
+    let needle = asset_name.trim().to_ascii_lowercase();
+    if needle.is_empty() {
+        return None;
+    }
     for line in release_body.lines() {
         let trimmed = line.trim();
-        if !trimmed.to_ascii_lowercase().contains(&needle) {
+        let lower = trimmed.to_ascii_lowercase();
+
+        // Format 1: Markdown table row: | `File_x64-setup.exe` | `<64-hex>` |
+        if trimmed.starts_with('|') && trimmed.ends_with('|') {
+            let cols: Vec<&str> = trimmed.split('|').map(|s| s.trim().trim_matches('`')).collect();
+            let file_matches = cols
+                .iter()
+                .any(|c| c.to_ascii_lowercase() == needle);
+            if file_matches {
+                if let Some(hash) = cols
+                    .iter()
+                    .find(|c| c.len() == 64 && c.chars().all(|ch| ch.is_ascii_hexdigit()))
+                {
+                    return Some(hash.to_ascii_lowercase());
+                }
+            }
             continue;
         }
-        // Match Markdown table rows like: | `File_x64-setup.exe` | `<64-hex>` |
-        // or plain checksum lines like: SHA256  <64-hex>  <file>
-        for token in trimmed.split(|c: char| !c.is_ascii_hexdigit()) {
-            if token.len() == 64 {
-                return Some(token.to_ascii_lowercase());
+
+        // Format 2: plain checksum line: SHA256  <64-hex>  <file>  OR  <64-hex>  <file>
+        let fields: Vec<&str> = trimmed.split_whitespace().collect();
+        if fields.len() >= 2 {
+            let matches_end = fields
+                .last()
+                .map(|f| f.trim_matches('`').to_ascii_lowercase() == needle)
+                .unwrap_or(false);
+            if matches_end || lower.ends_with(&format!(" {needle}")) {
+                for tok in &fields[..fields.len().saturating_sub(1)] {
+                    let clean = tok.trim_matches('`');
+                    if clean.len() == 64 && clean.chars().all(|c| c.is_ascii_hexdigit()) {
+                        return Some(clean.to_ascii_lowercase());
+                    }
+                }
             }
         }
     }
@@ -204,6 +232,17 @@ pub fn validate_download_url(raw: &str) -> Result<Url, String> {
     if !is_allowed_download_host(&url) {
         return Err("Refusing to download update from an untrusted host or non-HTTPS URL.".into());
     }
+    if url
+        .host_str()
+        .is_some_and(|h| h.eq_ignore_ascii_case("github.com"))
+    {
+        let required_prefix = format!("/{GITHUB_REPO}/releases/download/");
+        if !url.path().starts_with(&required_prefix) {
+            return Err(
+                "Refusing to download update outside the official GitHub release path.".into(),
+            );
+        }
+    }
     if !url.path().to_ascii_lowercase().ends_with(".exe") {
         return Err("Update asset URL must point to a Windows .exe installer.".into());
     }
@@ -213,14 +252,16 @@ pub fn validate_download_url(raw: &str) -> Result<Url, String> {
 pub fn validate_release_url(raw: &str) -> Result<String, String> {
     let url = Url::parse(raw).map_err(|e| format!("Invalid URL: {e}"))?;
     let expected_prefix = format!("/{GITHUB_REPO}");
+    let expected_dir = format!("{expected_prefix}/");
     let host_ok = url
         .host_str()
         .is_some_and(|h| h.eq_ignore_ascii_case("github.com"));
+    let path_ok = url.path() == expected_prefix || url.path().starts_with(&expected_dir);
     if url.scheme() != "https"
         || !host_ok
         || !url.username().is_empty()
         || url.password().is_some()
-        || !url.path().starts_with(&expected_prefix)
+        || !path_ok
     {
         return Err("Blocked URL outside the official GitHub repository.".into());
     }
@@ -302,7 +343,11 @@ fn extract_build_number(name: &str, body: &str) -> Option<u64> {
     None
 }
 
-fn release_to_result(release: GhRelease, channel: &str) -> UpdateCheckResult {
+fn release_to_result(
+    release: GhRelease,
+    channel: &str,
+    installed_build: Option<u64>,
+) -> UpdateCheckResult {
     let arch = current_arch_label();
     let asset = select_installer_asset(&release.assets, arch);
     let body = release.body.unwrap_or_default();
@@ -311,8 +356,13 @@ fn release_to_result(release: GhRelease, channel: &str) -> UpdateCheckResult {
         .name
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| release.tag_name.clone());
+    let remote_build = if release.tag_name.eq_ignore_ascii_case("latest") {
+        extract_build_number(&release_name, &body)
+    } else {
+        None
+    };
     let latest_version = if release.tag_name.eq_ignore_ascii_case("latest") {
-        match extract_build_number(&release_name, &body) {
+        match remote_build {
             Some(build) => format!("{CURRENT_VERSION}-build.{build}"),
             None => "latest".to_string(),
         }
@@ -320,8 +370,12 @@ fn release_to_result(release: GhRelease, channel: &str) -> UpdateCheckResult {
         release.tag_name.trim_start_matches(['v', 'V']).to_string()
     };
     let update_available = if release.tag_name.eq_ignore_ascii_case("latest") && channel == "beta" {
-        // Rolling prerelease tag from main: available whenever an installer exists for this arch.
-        asset.is_some()
+        match (asset, remote_build, installed_build) {
+            (None, _, _) => false,
+            (Some(_), Some(remote), Some(local)) => remote > local,
+            (Some(_), Some(_), None) => true,
+            (Some(_), None, _) => false,
+        }
     } else {
         is_newer_version(CURRENT_VERSION, &release.tag_name)
     };
@@ -345,11 +399,19 @@ fn release_to_result(release: GhRelease, channel: &str) -> UpdateCheckResult {
     }
 }
 
-pub async fn check_for_update(channel: Option<String>) -> Result<UpdateCheckResult, String> {
+fn parse_installed_build(raw: Option<&str>) -> Option<u64> {
+    raw.and_then(|s| s.trim().parse::<u64>().ok())
+}
+
+pub async fn check_for_update(
+    channel: Option<String>,
+    installed_build: Option<String>,
+) -> Result<UpdateCheckResult, String> {
     let norm_channel = match channel.as_deref() {
         Some("beta") => "beta",
         _ => "stable",
     };
+    let local_build = parse_installed_build(installed_build.as_deref());
     let client = build_api_client()?;
 
     if norm_channel == "stable" {
@@ -388,7 +450,7 @@ pub async fn check_for_update(channel: Option<String>) -> Result<UpdateCheckResu
             .json()
             .await
             .map_err(|e| format!("Invalid GitHub release payload: {e}"))?;
-        return Ok(release_to_result(release, norm_channel));
+        return Ok(release_to_result(release, norm_channel, local_build));
     }
 
     let url = format!("https://api.github.com/repos/{GITHUB_REPO}/releases?per_page=10");
@@ -412,7 +474,7 @@ pub async fn check_for_update(channel: Option<String>) -> Result<UpdateCheckResu
         .find(|r| select_installer_asset(&r.assets, current_arch_label()).is_some())
         .ok_or_else(|| "No compatible installer release found on GitHub.".to_string())?;
 
-    Ok(release_to_result(chosen, norm_channel))
+    Ok(release_to_result(chosen, norm_channel, local_build))
 }
 
 fn emit_progress(app: &tauri::AppHandle, event: UpdateProgressEvent) {
@@ -420,17 +482,23 @@ fn emit_progress(app: &tauri::AppHandle, event: UpdateProgressEvent) {
 }
 
 #[cfg(windows)]
-fn launch_installer_and_relaunch(installer_path: &Path) -> Result<(), String> {
+fn launch_installer_and_relaunch(
+    installer_path: &Path,
+    expected_sha256: &str,
+) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
     let studio_exe = std::env::current_exe()
         .map_err(|e| format!("Could not resolve current executable path: {e}"))?;
 
-    // Pass both paths through environment variables so no string interpolation occurs.
+    // Pass all values through environment variables so no string interpolation occurs.
+    // Re-hash immediately before execution and remove the temp installer after completion.
     std::process::Command::new("powershell.exe")
         .creation_flags(CREATE_NO_WINDOW)
         .env("NSS_UPDATER_EXE", installer_path.as_os_str())
+        .env("NSS_UPDATER_DIR", installer_path.parent().unwrap_or_else(|| Path::new("")).as_os_str())
+        .env("NSS_UPDATER_SHA256", expected_sha256)
         .env("NSS_STUDIO_EXE", studio_exe.as_os_str())
         .args([
             "-NoProfile",
@@ -438,7 +506,7 @@ fn launch_installer_and_relaunch(installer_path: &Path) -> Result<(), String> {
             "-WindowStyle",
             "Hidden",
             "-Command",
-            "Start-Sleep -Milliseconds 600; $p = Start-Process -FilePath $env:NSS_UPDATER_EXE -ArgumentList '/S /UPDATE' -Verb RunAs -Wait -PassThru; if ($p -and $p.ExitCode -eq 0) { Start-Process -FilePath $env:NSS_STUDIO_EXE }",
+            "Start-Sleep -Milliseconds 600; try { $h = (Get-FileHash -LiteralPath $env:NSS_UPDATER_EXE -Algorithm SHA256).Hash.ToLower(); if ($h -ne $env:NSS_UPDATER_SHA256) { exit 2 }; $p = Start-Process -FilePath $env:NSS_UPDATER_EXE -ArgumentList '/S' -Verb RunAs -Wait -PassThru; if ($p -and $p.ExitCode -eq 0) { Start-Process -FilePath $env:NSS_STUDIO_EXE } } finally { if ($env:NSS_UPDATER_DIR -and (Test-Path -LiteralPath $env:NSS_UPDATER_DIR)) { Remove-Item -LiteralPath $env:NSS_UPDATER_DIR -Recurse -Force -ErrorAction SilentlyContinue } }",
         ])
         .spawn()
         .map_err(|e| format!("Failed to launch update installer: {e}"))?;
@@ -446,16 +514,28 @@ fn launch_installer_and_relaunch(installer_path: &Path) -> Result<(), String> {
 }
 
 #[cfg(not(windows))]
-fn launch_installer_and_relaunch(_installer_path: &Path) -> Result<(), String> {
+fn launch_installer_and_relaunch(
+    _installer_path: &Path,
+    _expected_sha256: &str,
+) -> Result<(), String> {
     Err("One-click installer execution is only available on Windows.".into())
 }
 
 pub async fn download_and_install_update(
     app: tauri::AppHandle,
-    asset_url: String,
-    asset_name: String,
-    expected_sha256: Option<String>,
+    channel: Option<String>,
 ) -> Result<String, String> {
+    // Re-fetch authoritative release metadata in Rust so IPC callers cannot
+    // substitute arbitrary asset URLs or checksums.
+    let release = check_for_update(channel, None).await?;
+    let asset_url = release
+        .asset_url
+        .ok_or_else(|| "No compatible installer asset found for this platform.".to_string())?;
+    let asset_name = release
+        .asset_name
+        .ok_or_else(|| "No compatible installer filename found for this platform.".to_string())?;
+    let expected_sha256 = release.expected_sha256;
+
     let parsed_url = validate_download_url(&asset_url)?;
     let safe_name = sanitize_asset_filename(&asset_name)?;
     let expected_hash = expected_sha256
@@ -466,7 +546,15 @@ pub async fn download_and_install_update(
                 .to_string()
         })?;
 
-    let update_dir: PathBuf = std::env::temp_dir().join("nilesoft-shell-studio-update");
+    let unique_id = format!(
+        "nilesoft-shell-gui-update-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    );
+    let update_dir: PathBuf = std::env::temp_dir().join(unique_id);
     tokio::fs::create_dir_all(&update_dir)
         .await
         .map_err(|e| format!("Failed to prepare update folder: {e}"))?;
@@ -576,7 +664,7 @@ pub async fn download_and_install_update(
 
     let actual_hash = bytes_to_hex(&hasher.finalize());
     if actual_hash != expected_hash {
-        let _ = tokio::fs::remove_file(&installer_path).await;
+        let _ = tokio::fs::remove_dir_all(&update_dir).await;
         return Err("Checksum mismatch — the downloaded file was rejected for your safety.".into());
     }
 
@@ -592,7 +680,10 @@ pub async fn download_and_install_update(
         },
     );
 
-    launch_installer_and_relaunch(&installer_path)?;
+    if let Err(err) = launch_installer_and_relaunch(&installer_path, &expected_hash) {
+        let _ = tokio::fs::remove_dir_all(&update_dir).await;
+        return Err(err);
+    }
     app.exit(0);
     Ok(installer_path.to_string_lossy().into_owned())
 }
@@ -697,12 +788,24 @@ mod tests {
     fn test_url_and_filename_validation() {
         assert!(validate_download_url("https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/v0.2.0/app.exe").is_ok());
         assert!(validate_download_url("https://objects.githubusercontent.com/some/path/setup.exe").is_ok());
+        assert!(validate_download_url("https://github.com/other/repo/releases/download/v1.0.0/app.exe").is_err());
         assert!(validate_download_url("http://github.com/a/b/app.exe").is_err());
         assert!(validate_download_url("https://evil.example.com/app.exe").is_err());
-        assert!(validate_download_url("https://github.com/a/b/app.msi").is_err());
+        assert!(validate_download_url("https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/v0.2.0/app.msi").is_err());
         assert!(validate_release_url("https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/tag/v0.2.0").is_ok());
+        assert!(validate_release_url("https://github.com/alaa-alghazouli/nilesoft-shell-gui-evil/releases/tag/v0.2.0").is_err());
         assert!(validate_release_url("https://github.com/other/repo").is_err());
         assert!(sanitize_asset_filename("../evil.exe").is_err());
         assert!(sanitize_asset_filename("app.bat").is_err());
+    }
+
+    #[test]
+    fn test_extract_sha256_exact_filename() {
+        let body = "| `other-app.exe` | `0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef` |";
+        assert!(extract_sha256_for_asset(body, "app.exe").is_none());
+        assert_eq!(
+            extract_sha256_for_asset(body, "other-app.exe").as_deref(),
+            Some("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
+        );
     }
 }

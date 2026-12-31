@@ -15,21 +15,37 @@ fn resolve_dir(override_dir: Option<String>) -> Result<PathBuf, String> {
         .ok_or_else(|| "Could not locate Nilesoft Shell install directory. Please select it in Settings.".to_string())
 }
 
-#[tauri::command]
-pub fn get_system_status(shell_dir: Option<String>) -> SystemStatus {
-    win::get_system_status(shell_dir.as_deref())
+async fn run_blocking<T, F>(f: F) -> Result<T, String>
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(f)
+        .await
+        .map_err(|e| format!("Background task failed: {e}"))
 }
 
 #[tauri::command]
-pub fn load_config(shell_dir: Option<String>) -> Result<StudioConfig, String> {
-    let dir = resolve_dir(shell_dir)?;
-    store::load_config(&dir)
+pub async fn get_system_status(shell_dir: Option<String>) -> Result<SystemStatus, String> {
+    run_blocking(move || win::get_system_status(shell_dir.as_deref())).await
 }
 
 #[tauri::command]
-pub fn save_config(shell_dir: Option<String>, config: StudioConfig) -> Result<(), String> {
-    let dir = resolve_dir(shell_dir)?;
-    store::save_config(&dir, &config)
+pub async fn load_config(shell_dir: Option<String>) -> Result<StudioConfig, String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::load_config(&dir)
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn save_config(shell_dir: Option<String>, config: StudioConfig) -> Result<(), String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::save_config(&dir, &config)
+    })
+    .await?
 }
 
 #[tauri::command]
@@ -38,18 +54,27 @@ pub fn compile_preview(config: StudioConfig) -> CompiledOutput {
 }
 
 #[tauri::command]
-pub fn apply_config(shell_dir: Option<String>, config: StudioConfig) -> Result<ApplyResult, String> {
-    let dir = resolve_dir(shell_dir)?;
-    store::apply_config(&dir, &config)
+pub async fn apply_config(
+    shell_dir: Option<String>,
+    config: StudioConfig,
+) -> Result<ApplyResult, String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::apply_config(&dir, &config)
+    })
+    .await?
 }
 
 #[tauri::command]
-pub fn read_existing_files(
+pub async fn read_existing_files(
     shell_dir: Option<String>,
     rel_paths: Vec<String>,
 ) -> Result<BTreeMap<String, String>, String> {
-    let dir = resolve_dir(shell_dir)?;
-    Ok(store::read_existing_files(&dir, &rel_paths))
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        Ok(store::read_existing_files(&dir, &rel_paths))
+    })
+    .await?
 }
 
 #[tauri::command]
@@ -58,37 +83,95 @@ pub fn validate_nss(source: String) -> ValidationResult {
 }
 
 #[tauri::command]
-pub fn list_backups(shell_dir: Option<String>) -> Result<Vec<BackupEntry>, String> {
-    let dir = resolve_dir(shell_dir)?;
-    store::list_backups(&dir)
+pub async fn list_backups(shell_dir: Option<String>) -> Result<Vec<BackupEntry>, String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::list_backups(&dir)
+    })
+    .await?
 }
 
 #[tauri::command]
-pub fn create_backup(shell_dir: Option<String>, label: String) -> Result<BackupEntry, String> {
-    let dir = resolve_dir(shell_dir)?;
-    store::create_backup(&dir, &label)
+pub async fn create_backup(
+    shell_dir: Option<String>,
+    label: String,
+) -> Result<BackupEntry, String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::create_backup(&dir, &label)
+    })
+    .await?
 }
 
 #[tauri::command]
-pub fn restore_backup(shell_dir: Option<String>, backup_id: String) -> Result<Vec<String>, String> {
-    let dir = resolve_dir(shell_dir)?;
-    store::restore_backup(&dir, &backup_id)
+pub async fn restore_backup(
+    shell_dir: Option<String>,
+    backup_id: String,
+) -> Result<Vec<String>, String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::restore_backup(&dir, &backup_id)
+    })
+    .await?
 }
 
 #[tauri::command]
-pub fn list_profiles(shell_dir: Option<String>, active: String) -> Result<Vec<ProfileEntry>, String> {
-    let dir = resolve_dir(shell_dir)?;
-    store::list_profiles(&dir, &active)
+pub async fn list_profiles(
+    shell_dir: Option<String>,
+    active: String,
+) -> Result<Vec<ProfileEntry>, String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::list_profiles(&dir, &active)
+    })
+    .await?
 }
 
 #[tauri::command]
-pub fn run_shell_cli(
+pub async fn load_profile(
+    shell_dir: Option<String>,
+    profile_id: String,
+) -> Result<Option<StudioConfig>, String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::load_profile(&dir, &profile_id)
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn delete_profile(shell_dir: Option<String>, profile_id: String) -> Result<(), String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::delete_profile(&dir, &profile_id)
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn write_asset_file(
+    shell_dir: Option<String>,
+    filename: String,
+    data_base64: String,
+) -> Result<String, String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        store::write_asset_file(&dir, &filename, &data_base64)
+    })
+    .await?
+}
+
+#[tauri::command]
+pub async fn run_shell_cli(
     shell_dir: Option<String>,
     args: Vec<String>,
     elevate: bool,
 ) -> Result<CliResult, String> {
-    let dir = resolve_dir(shell_dir)?;
-    win::run_shell_cli(&dir, &args, elevate)
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        win::run_shell_cli(&dir, &args, elevate)
+    })
+    .await?
 }
 
 #[tauri::command]
@@ -97,13 +180,13 @@ pub fn open_folder(path: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn get_registry_diagnostics() -> Vec<RegistryDiagItem> {
-    win::get_registry_diagnostics()
+pub async fn get_registry_diagnostics() -> Result<Vec<RegistryDiagItem>, String> {
+    run_blocking(win::get_registry_diagnostics).await
 }
 
 #[tauri::command]
-pub fn list_system_fonts() -> Vec<String> {
-    win::list_system_fonts()
+pub async fn list_system_fonts() -> Result<Vec<String>, String> {
+    run_blocking(win::list_system_fonts).await
 }
 
 #[tauri::command]
@@ -112,40 +195,50 @@ pub fn get_active_window_info() -> Option<ActiveWindowInfo> {
 }
 
 #[tauri::command]
-pub fn extract_icons(path: String) -> Result<Vec<ExtractedIcon>, String> {
-    win::extract_icons_from_binary(&path)
+pub async fn extract_icons(path: String) -> Result<Vec<ExtractedIcon>, String> {
+    run_blocking(move || win::extract_icons_from_binary(&path)).await?
 }
 
 #[tauri::command]
-pub fn read_shell_log(shell_dir: Option<String>, max_lines: Option<usize>) -> Result<Vec<LogEntry>, String> {
-    let dir = resolve_dir(shell_dir)?;
-    watcher::read_shell_log(&dir, max_lines.unwrap_or(500))
+pub async fn read_shell_log(
+    shell_dir: Option<String>,
+    max_lines: Option<usize>,
+) -> Result<Vec<LogEntry>, String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        watcher::read_shell_log(&dir, max_lines.unwrap_or(500))
+    })
+    .await?
 }
 
 #[tauri::command]
-pub fn clear_shell_log(shell_dir: Option<String>) -> Result<(), String> {
-    let dir = resolve_dir(shell_dir)?;
-    watcher::clear_shell_log(&dir)
+pub async fn clear_shell_log(shell_dir: Option<String>) -> Result<(), String> {
+    run_blocking(move || {
+        let dir = resolve_dir(shell_dir)?;
+        watcher::clear_shell_log(&dir)
+    })
+    .await?
 }
 
 #[tauri::command]
-pub fn list_screenshots(directory: String) -> Result<Vec<ScreenshotEntry>, String> {
-    watcher::list_screenshots(&PathBuf::from(directory))
+pub async fn list_screenshots(directory: String) -> Result<Vec<ScreenshotEntry>, String> {
+    run_blocking(move || watcher::list_screenshots(&PathBuf::from(directory))).await?
 }
 
 #[tauri::command]
-pub async fn check_for_update(channel: Option<String>) -> Result<UpdateCheckResult, String> {
-    updater::check_for_update(channel).await
+pub async fn check_for_update(
+    channel: Option<String>,
+    installed_build: Option<String>,
+) -> Result<UpdateCheckResult, String> {
+    updater::check_for_update(channel, installed_build).await
 }
 
 #[tauri::command]
 pub async fn download_and_install_update(
     app: tauri::AppHandle,
-    asset_url: String,
-    asset_name: String,
-    expected_sha256: Option<String>,
+    channel: Option<String>,
 ) -> Result<String, String> {
-    updater::download_and_install_update(app, asset_url, asset_name, expected_sha256).await
+    updater::download_and_install_update(app, channel).await
 }
 
 #[tauri::command]

@@ -37,18 +37,30 @@ Var IsAppUpdate
     DetailPrint "Updating existing ${PRODUCTNAME} installation..."
   ${EndIf}
 
+  ; Always clear any stale temp backup before saving
+  Delete "$TEMP\nilesoft-shell-gui-shell.nss.bak"
+
   ; Preserve existing user shell.nss across upgrades
-  IfFileExists "$INSTDIR\shell.nss" 0 nss_pre_done
-    CopyFiles /SILENT "$INSTDIR\shell.nss" "$TEMP\nilesoft-shell-studio-shell.nss.bak"
-  nss_pre_done:
+  ${If} $IsAppUpdate == "1"
+    IfFileExists "$INSTDIR\shell.nss" 0 nss_pre_done
+      ClearErrors
+      CopyFiles /SILENT "$INSTDIR\shell.nss" "$TEMP\nilesoft-shell-gui-shell.nss.bak"
+    nss_pre_done:
+  ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  ; Restore preserved shell.nss on upgrade
-  IfFileExists "$TEMP\nilesoft-shell-studio-shell.nss.bak" 0 nss_restore_done
-    CopyFiles /SILENT "$TEMP\nilesoft-shell-studio-shell.nss.bak" "$INSTDIR\shell.nss"
-    Delete "$TEMP\nilesoft-shell-studio-shell.nss.bak"
-  nss_restore_done:
+  ; Restore preserved shell.nss on upgrade only
+  ${If} $IsAppUpdate == "1"
+    IfFileExists "$TEMP\nilesoft-shell-gui-shell.nss.bak" 0 nss_restore_done
+      ClearErrors
+      CopyFiles /SILENT "$TEMP\nilesoft-shell-gui-shell.nss.bak" "$INSTDIR\shell.nss"
+      IfErrors nss_restore_cleanup 0
+        DetailPrint "Restored existing shell.nss."
+      nss_restore_cleanup:
+      Delete "$TEMP\nilesoft-shell-gui-shell.nss.bak"
+    nss_restore_done:
+  ${EndIf}
 
   ; Ensure user-editable config directories exist
   CreateDirectory "$INSTDIR\imports\gui"
@@ -58,13 +70,17 @@ Var IsAppUpdate
 
   ; Grant BUILTIN\Users (*S-1-5-32-545) Modify access ONLY on config files/folders
   ; so Save & Apply works without UAC while shell.dll and shell.exe stay protected.
+  ; /L prevents icacls from following symlinks or junctions.
   IfFileExists "$INSTDIR\shell.nss" 0 nss_acl_nss_done
-    nsExec::ExecToLog 'icacls "$INSTDIR\shell.nss" /grant *S-1-5-32-545:M /C'
+    nsExec::ExecToLog 'icacls "$INSTDIR\shell.nss" /grant *S-1-5-32-545:M /C /L'
   nss_acl_nss_done:
-  nsExec::ExecToLog 'icacls "$INSTDIR\imports\gui" /grant *S-1-5-32-545:(OI)(CI)M /T /C'
-  nsExec::ExecToLog 'icacls "$INSTDIR\imports\custom" /grant *S-1-5-32-545:(OI)(CI)M /T /C'
-  nsExec::ExecToLog 'icacls "$INSTDIR\.studio" /grant *S-1-5-32-545:(OI)(CI)M /T /C'
-  nsExec::ExecToLog 'icacls "$INSTDIR\.backups" /grant *S-1-5-32-545:(OI)(CI)M /T /C'
+  IfFileExists "$INSTDIR\shell.log" 0 nss_acl_log_done
+    nsExec::ExecToLog 'icacls "$INSTDIR\shell.log" /grant *S-1-5-32-545:M /C /L'
+  nss_acl_log_done:
+  nsExec::ExecToLog 'icacls "$INSTDIR\imports\gui" /grant *S-1-5-32-545:(OI)(CI)M /T /C /L'
+  nsExec::ExecToLog 'icacls "$INSTDIR\imports\custom" /grant *S-1-5-32-545:(OI)(CI)M /T /C /L'
+  nsExec::ExecToLog 'icacls "$INSTDIR\.studio" /grant *S-1-5-32-545:(OI)(CI)M /T /C /L'
+  nsExec::ExecToLog 'icacls "$INSTDIR\.backups" /grant *S-1-5-32-545:(OI)(CI)M /T /C /L'
 
   ; Reflect completed update wording when upgrading an existing install
   ${If} $IsAppUpdate == "1"
