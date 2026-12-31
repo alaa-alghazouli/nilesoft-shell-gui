@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
+  Copy,
   Download,
   FolderOpen,
   HardDrive,
@@ -13,6 +15,7 @@ import {
   RefreshCw,
   RotateCcw,
   Shield,
+  Trash2,
   Upload,
   XCircle,
 } from 'lucide-react';
@@ -31,6 +34,7 @@ export function DashboardPage() {
     restoreBackupNow,
     switchProfile,
     createProfile,
+    deleteProfile,
     exportConfigJson,
     importConfigJson,
     notify,
@@ -109,56 +113,54 @@ export function DashboardPage() {
         </p>
       </div>
 
-      {/* Status Overview */}
-      <section aria-label="Status overview" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        {comCards.map((card) => (
-          <div key={card.label} className="studio-card flex flex-col justify-between gap-2 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                <InfoHint label={`About ${card.label}`}>{card.hint}</InfoHint>
-                <h2 className="text-sm font-semibold">{card.label}</h2>
-              </div>
-              {card.ok ? (
-                <span
-                  className="studio-pill shrink-0"
-                  style={{
-                    color: 'var(--status-ok)',
-                    borderColor: 'color-mix(in oklab, var(--status-ok) 35%, var(--border-color))',
-                    background: 'color-mix(in oklab, var(--status-ok) 12%, transparent)',
-                  }}
-                >
-                  <CheckCircle2 size={12} aria-hidden="true" /> On
-                </span>
-              ) : (
-                <span
-                  className="studio-pill shrink-0"
-                  style={{
-                    color: 'var(--status-warn)',
-                    borderColor: 'color-mix(in oklab, var(--status-warn) 35%, var(--border-color))',
-                    background: 'color-mix(in oklab, var(--status-warn) 12%, transparent)',
-                  }}
-                >
-                  <XCircle size={12} aria-hidden="true" /> Off
-                </span>
-              )}
-            </div>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-              {card.desc}
+      {systemStatus && !systemStatus.shellDllExists && (
+        <div
+          role="alert"
+          className="studio-card flex items-start gap-3 border p-4 text-xs"
+          style={{
+            borderColor: 'color-mix(in oklab, var(--status-warn) 45%, var(--border-color))',
+            background: 'color-mix(in oklab, var(--status-warn) 10%, var(--surface-panel))',
+          }}
+        >
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--status-warn)' }} aria-hidden="true" />
+          <div className="space-y-1">
+            <div className="font-semibold">Nilesoft Shell binaries not found</div>
+            <p style={{ color: 'var(--text-muted)' }}>
+              Could not find <code>shell.dll</code> in the selected directory. Point to your Nilesoft Shell folder under{' '}
+              <strong>Settings → Custom Shell Install Directory</strong>, or reinstall the app.
             </p>
-            {config.developerMode && (
-              <code className="break-all text-[10px] opacity-65">{card.clsid}</code>
-            )}
           </div>
-        ))}
-      </section>
+        </div>
+      )}
 
-      {/* Quick Controls */}
+      {/* Combined Status + Quick Controls (eliminating duplicate toggle rows) */}
       <section className="studio-card space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Shield size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-              Quick Controls
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <Shield size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+                Shell Status &amp; Controls
+              </h2>
+              {comCards.map((card) => (
+                <span
+                  key={card.label}
+                  className="studio-pill"
+                  title={card.desc}
+                  style={{
+                    color: card.ok ? 'var(--status-ok)' : 'var(--text-muted)',
+                    borderColor: card.ok
+                      ? 'color-mix(in oklab, var(--status-ok) 35%, var(--border-color))'
+                      : 'var(--border-color)',
+                    background: card.ok
+                      ? 'color-mix(in oklab, var(--status-ok) 10%, transparent)'
+                      : 'var(--surface-elevated)',
+                  }}
+                >
+                  {card.ok ? <CheckCircle2 size={11} aria-hidden="true" /> : <XCircle size={11} aria-hidden="true" />}
+                  {card.label}: {card.ok ? 'On' : 'Off'}
+                </span>
+              ))}
+            </div>
             <label className="inline-flex cursor-pointer items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
               <input
                 type="checkbox"
@@ -174,62 +176,46 @@ export function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="relative">
-              <button
-                type="button"
-                className="studio-action-tile studio-action-tile-primary h-full w-full pr-10"
-                disabled={busyAction !== null}
-                onClick={() => void runAction('Turn On Shell', ['-register', '-treat'])}
-              >
-                <Power size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-                <span className="text-sm font-semibold">Turn On Shell</span>
-                <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                  Enable your custom right-click menu
-                </span>
-              </button>
-              <div className="absolute top-3 right-3">
-                <InfoHint label="About Turn On Shell">
-                  Registers Nilesoft Shell with Windows Explorer and enables the Windows 11 full menu shortcut. May ask for Admin permission once.
-                </InfoHint>
-              </div>
-            </div>
+            <button
+              type="button"
+              className="studio-action-tile studio-action-tile-primary h-full w-full"
+              disabled={busyAction !== null}
+              onClick={() => void runAction('Turn On Shell', ['-register', '-treat'])}
+            >
+              <Power size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+              <span className="text-sm font-semibold">
+                {busyAction === 'Turn On Shell' ? 'Turning On…' : 'Turn On Shell'}
+              </span>
+              <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                Enable your custom right-click menu
+              </span>
+            </button>
 
-            <div className="relative">
-              <button
-                type="button"
-                className="studio-action-tile studio-action-tile-danger h-full w-full pr-10"
-                disabled={busyAction !== null}
-                onClick={() => void runAction('Turn Off Shell', ['-unregister'])}
-              >
-                <PowerOff size={16} style={{ color: 'var(--status-err)' }} aria-hidden="true" />
-                <span className="text-sm font-semibold" style={{ color: 'var(--status-err)' }}>Turn Off Shell</span>
-                <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                  Restore default Windows menu safely
-                </span>
-              </button>
-              <div className="absolute top-3 right-3">
-                <InfoHint label="About Turn Off Shell">
-                  Safely disables Nilesoft Shell and restores the default Windows right-click menu. Your saved menus, themes, and backups are kept intact.
-                </InfoHint>
-              </div>
-            </div>
+            <button
+              type="button"
+              className="studio-action-tile studio-action-tile-danger h-full w-full"
+              disabled={busyAction !== null}
+              onClick={() => void runAction('Turn Off Shell', ['-unregister'])}
+            >
+              <PowerOff size={16} style={{ color: 'var(--status-err)' }} aria-hidden="true" />
+              <span className="text-sm font-semibold" style={{ color: 'var(--status-err)' }}>
+                {busyAction === 'Turn Off Shell' ? 'Turning Off…' : 'Turn Off Shell'}
+              </span>
+              <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                Restore default Windows menu safely
+              </span>
+            </button>
 
-            <div className="relative">
-              <button
-                type="button"
-                className="studio-action-tile h-full w-full pr-16"
-                disabled={busyAction !== null}
-                onClick={() => void runAction('Toggle Win11 Full Menu', ['-treat'])}
-              >
+            <button
+              type="button"
+              className="studio-action-tile h-full w-full"
+              disabled={busyAction !== null}
+              onClick={() => void runAction('Toggle Win11 Full Menu', ['-treat'])}
+            >
+              <div className="flex w-full items-center justify-between gap-2">
                 <LayoutGrid size={16} style={{ color: win11FullMenuOn ? 'var(--status-ok)' : 'var(--accent)' }} aria-hidden="true" />
-                <span className="text-sm font-semibold">Win11 Full Menu</span>
-                <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                  Skip &ldquo;Show more options&rdquo; click
-                </span>
-              </button>
-              <div className="absolute top-3 right-3 flex items-center gap-1">
                 <span
-                  className="pointer-events-none rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                  className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
                   style={{
                     background: win11FullMenuOn
                       ? 'color-mix(in oklab, var(--status-ok) 15%, transparent)'
@@ -239,28 +225,25 @@ export function DashboardPage() {
                 >
                   {win11FullMenuOn ? 'On' : 'Off'}
                 </span>
-                <InfoHint label="About Win11 Full Menu">
-                  Windows 11 hides classic right-click items behind an extra <strong>&ldquo;Show more options&rdquo;</strong> click. Clicking this toggles skipping that extra step so your full custom menu opens right away. Restart Explorer if it doesn&apos;t change immediately.
-                </InfoHint>
               </div>
-            </div>
+              <span className="text-sm font-semibold">
+                {busyAction === 'Toggle Win11 Full Menu' ? 'Updating…' : 'Win11 Full Menu'}
+              </span>
+              <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                Skip &ldquo;Show more options&rdquo; click
+              </span>
+            </button>
 
-            <div className="relative">
-              <button
-                type="button"
-                className="studio-action-tile h-full w-full pr-16"
-                disabled={busyAction !== null}
-                onClick={() => void runAction('Drive Menu Support', ['-force'])}
-              >
+            <button
+              type="button"
+              className="studio-action-tile h-full w-full"
+              disabled={busyAction !== null}
+              onClick={() => void runAction('Drive Menu Support', ['-force'])}
+            >
+              <div className="flex w-full items-center justify-between gap-2">
                 <HardDrive size={16} style={{ color: driveSupportOn ? 'var(--status-ok)' : 'var(--text-muted)' }} aria-hidden="true" />
-                <span className="text-sm font-semibold">Drive Support</span>
-                <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                  Extra hooks for drives (optional)
-                </span>
-              </button>
-              <div className="absolute top-3 right-3 flex items-center gap-1">
                 <span
-                  className="pointer-events-none rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                  className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
                   style={{
                     background: driveSupportOn
                       ? 'color-mix(in oklab, var(--status-ok) 15%, transparent)'
@@ -270,53 +253,53 @@ export function DashboardPage() {
                 >
                   {driveSupportOn ? 'On' : 'Off'}
                 </span>
-                <InfoHint label="About Drive Support">
-                  Enables extra Windows Explorer hooks (<code>-force</code>) for drives and special system folders. Leave this Off unless right-clicking a drive is missing items.
-                </InfoHint>
               </div>
-            </div>
+              <span className="text-sm font-semibold">
+                {busyAction === 'Drive Menu Support' ? 'Updating…' : 'Drive Support'}
+              </span>
+              <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                Extra hooks for drives (optional)
+              </span>
+            </button>
 
-            <div className="relative">
-              <button
-                type="button"
-                className="studio-action-tile h-full w-full pr-10"
-                disabled={busyAction !== null}
-                onClick={() => void runAction('Restart Explorer', ['-restart'], false)}
-              >
-                <RefreshCw size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-                <span className="text-sm font-semibold">Restart Explorer</span>
-                <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                  Refresh taskbar &amp; menu changes
-                </span>
-              </button>
-              <div className="absolute top-3 right-3">
-                <InfoHint label="About Restart Explorer">
-                  Briefly refreshes your taskbar and open Explorer windows (takes 1–2 seconds). Useful after turning Shell On/Off or switching Win11 Full Menu.
-                </InfoHint>
-              </div>
-            </div>
+            <button
+              type="button"
+              className="studio-action-tile h-full w-full"
+              disabled={busyAction !== null}
+              onClick={() => void runAction('Restart Explorer', ['-restart'], false)}
+            >
+              <RefreshCw size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+              <span className="text-sm font-semibold">
+                {busyAction === 'Restart Explorer' ? 'Restarting…' : 'Restart Explorer'}
+              </span>
+              <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                Refresh taskbar &amp; menu changes
+              </span>
+            </button>
 
-            <div className="relative">
-              <button
-                type="button"
-                className="studio-action-tile h-full w-full pr-10"
-                onClick={() => {
-                  if (systemStatus?.shellDir) void backend.openFolder(systemStatus.shellDir);
+            <button
+              type="button"
+              className="studio-action-tile h-full w-full"
+              disabled={!systemStatus?.shellDir}
+              onClick={async () => {
+                if (!systemStatus?.shellDir) {
+                  notify('Install folder not detected yet.', 'warning');
+                  return;
+                }
+                try {
+                  await backend.openFolder(systemStatus.shellDir);
                   notify('Opened Shell folder.', 'info');
-                }}
-              >
-                <FolderOpen size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-                <span className="text-sm font-semibold">Open Folder</span>
-                <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                  Browse files &amp; backups
-                </span>
-              </button>
-              <div className="absolute top-3 right-3">
-                <InfoHint label="About Open Folder">
-                  Opens the installed Nilesoft Shell directory containing <code>shell.nss</code>, <code>imports/</code>, and your <code>.backups/</code> folder.
-                </InfoHint>
-              </div>
-            </div>
+                } catch (err) {
+                  notify(`Could not open folder: ${String(err)}`, 'error');
+                }
+              }}
+            >
+              <FolderOpen size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+              <span className="text-sm font-semibold">Open Folder</span>
+              <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                Browse files &amp; backups
+              </span>
+            </button>
           </div>
 
           <div
@@ -344,8 +327,24 @@ export function DashboardPage() {
             <dt style={{ color: 'var(--text-muted)' }}>Version</dt>
             <dd className="font-mono">{systemStatus?.shellVersion ?? '—'}</dd>
             <dt style={{ color: 'var(--text-muted)' }}>Folder</dt>
-            <dd className="truncate font-mono" title={systemStatus?.shellDir ?? ''}>
-              {systemStatus?.shellDir ?? 'Auto-detect'}
+            <dd className="flex items-center gap-1.5 min-w-0">
+              <span className="truncate font-mono" title={systemStatus?.shellDir ?? ''}>
+                {systemStatus?.shellDir ?? 'Auto-detect'}
+              </span>
+              {systemStatus?.shellDir && (
+                <button
+                  type="button"
+                  aria-label="Copy install folder path"
+                  title="Copy path"
+                  className="shrink-0 opacity-65 hover:opacity-100"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(systemStatus.shellDir!);
+                    notify('Copied install folder path.', 'success');
+                  }}
+                >
+                  <Copy size={12} />
+                </button>
+              )}
             </dd>
             {config.developerMode && (
               <>
@@ -381,20 +380,35 @@ export function DashboardPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             {profiles.map((prof) => (
-              <button
-                key={prof.id}
-                type="button"
-                aria-pressed={prof.active}
-                onClick={() => void switchProfile(prof.id)}
-                className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
-                style={{
-                  borderColor: prof.active ? 'var(--accent)' : 'var(--border-color)',
-                  background: prof.active ? 'var(--accent-soft)' : 'var(--surface-elevated)',
-                  color: prof.active ? 'var(--accent)' : 'var(--text-primary)',
-                }}
-              >
-                {prof.name}
-              </button>
+              <div key={prof.id} className="inline-flex items-center rounded-lg border" style={{
+                borderColor: prof.active ? 'var(--accent)' : 'var(--border-color)',
+                background: prof.active ? 'var(--accent-soft)' : 'var(--surface-elevated)',
+              }}>
+                <button
+                  type="button"
+                  aria-pressed={prof.active}
+                  onClick={() => void switchProfile(prof.id)}
+                  className="px-3 py-1.5 text-xs font-medium"
+                  style={{ color: prof.active ? 'var(--accent)' : 'var(--text-primary)' }}
+                >
+                  {prof.name}
+                </button>
+                {prof.id !== 'default' && (
+                  <button
+                    type="button"
+                    aria-label={`Delete setup ${prof.name}`}
+                    title={`Delete ${prof.name}`}
+                    className="pr-2 opacity-60 hover:opacity-100"
+                    onClick={() => {
+                      if (window.confirm(`Delete saved setup "${prof.name}"?`)) {
+                        void deleteProfile(prof.id);
+                      }
+                    }}
+                  >
+                    <Trash2 size={11} />
+                  </button>
+                )}
+              </div>
             ))}
           </div>
           <form

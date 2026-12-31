@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { EditorState } from '@codemirror/state';
 import { EditorView, basicSetup } from 'codemirror';
 import { autocompletion, type CompletionContext } from '@codemirror/autocomplete';
-import { StreamLanguage } from '@codemirror/language';
+import { StreamLanguage, HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { tags } from '@lezer/highlight';
 import { commandsCatalog, functionsCatalog, idsCatalog, imagesCatalog } from '../lib/catalogs';
 
 interface NssCodeEditorProps {
@@ -10,6 +11,7 @@ interface NssCodeEditorProps {
   onChange?: (value: string) => void;
   readOnly?: boolean;
   height?: string;
+  ariaLabel?: string;
 }
 
 const nssStreamMode = StreamLanguage.define({
@@ -43,21 +45,33 @@ const nssStreamMode = StreamLanguage.define({
   },
 });
 
+const nssHighlightStyle = HighlightStyle.define([
+  { tag: tags.comment, color: 'var(--nss-tok-comment)' },
+  { tag: tags.string, color: 'var(--nss-tok-string)' },
+  { tag: tags.keyword, color: 'var(--nss-tok-keyword)', fontWeight: '600' },
+  { tag: tags.propertyName, color: 'var(--nss-tok-prop)' },
+  { tag: tags.variableName, color: 'var(--nss-tok-var)' },
+  { tag: tags.special(tags.variableName), color: 'var(--nss-tok-alias)' },
+  { tag: tags.number, color: 'var(--nss-tok-number)' },
+  { tag: tags.atom, color: 'var(--nss-tok-atom)' },
+  { tag: tags.escape, color: 'var(--nss-tok-escape)' },
+]);
+
 const COMPLETIONS = [
   ...['settings', 'theme', 'modify', 'menu', 'item', 'separator', 'import', 'lang', 'for', 'foreach', 'if', 'else'].map((k) => ({
     label: k,
     type: 'keyword',
   })),
   ...functionsCatalog.flatMap((ns) =>
-    ns.entries.slice(0, 30).map((e) => ({
+    ns.entries.map((e) => ({
       label: e.name,
       type: 'function',
       detail: e.description.slice(0, 48),
     })),
   ),
-  ...idsCatalog.slice(0, 80).map((id) => ({ label: id, type: 'constant' })),
+  ...idsCatalog.map((id) => ({ label: id, type: 'constant' })),
   ...commandsCatalog.map((c) => ({ label: c.name, type: 'function', detail: c.description.slice(0, 48) })),
-  ...imagesCatalog.slice(0, 50).map((img) => ({ label: `icon.${img.name}`, type: 'variable' })),
+  ...imagesCatalog.map((img) => ({ label: `icon.${img.name}`, type: 'variable' })),
 ];
 
 function nssCompletions(context: CompletionContext) {
@@ -69,7 +83,13 @@ function nssCompletions(context: CompletionContext) {
   };
 }
 
-export function NssCodeEditor({ value, onChange, readOnly = false, height = '360px' }: NssCodeEditorProps) {
+export function NssCodeEditor({
+  value,
+  onChange,
+  readOnly = false,
+  height = '360px',
+  ariaLabel = 'Nilesoft Shell NSS code editor',
+}: NssCodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -82,9 +102,11 @@ export function NssCodeEditor({ value, onChange, readOnly = false, height = '360
       extensions: [
         basicSetup,
         nssStreamMode,
+        syntaxHighlighting(nssHighlightStyle, { fallback: true }),
         autocompletion({ override: [nssCompletions] }),
         EditorState.readOnly.of(readOnly),
         EditorView.editable.of(!readOnly),
+        EditorView.contentAttributes.of({ 'aria-label': ariaLabel }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged && onChangeRef.current) {
             onChangeRef.current(update.state.doc.toString());
@@ -94,7 +116,7 @@ export function NssCodeEditor({ value, onChange, readOnly = false, height = '360
           '&': {
             height,
             fontSize: '12.5px',
-            backgroundColor: 'var(--surface-panel)',
+            backgroundColor: 'var(--surface-input)',
             color: 'var(--text-primary)',
             borderRadius: '8px',
             border: '1px solid var(--border-color)',
@@ -107,6 +129,15 @@ export function NssCodeEditor({ value, onChange, readOnly = false, height = '360
             borderRight: '1px solid var(--border-color)',
             color: 'var(--text-muted)',
           },
+          '.cm-cursor': {
+            borderLeftColor: 'var(--accent)',
+          },
+          '.cm-activeLine': {
+            backgroundColor: 'color-mix(in oklab, var(--accent) 8%, transparent)',
+          },
+          '.cm-activeLineGutter': {
+            backgroundColor: 'color-mix(in oklab, var(--accent) 12%, transparent)',
+          },
         }),
       ],
     });
@@ -116,17 +147,26 @@ export function NssCodeEditor({ value, onChange, readOnly = false, height = '360
       view.destroy();
       viewRef.current = null;
     };
-    // Only recreate editor on readOnly/height change
+    // Recreate editor only when structural options change
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [readOnly, height]);
+  }, [readOnly, height, ariaLabel]);
 
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     const current = view.state.doc.toString();
-    if (current !== value) {
-      view.dispatch({ changes: { from: 0, to: current.length, insert: value } });
+    if (current === value) return;
+    // Apply minimal prefix/suffix range diff to preserve cursor & scroll position
+    let from = 0;
+    const minLen = Math.min(current.length, value.length);
+    while (from < minLen && current.charCodeAt(from) === value.charCodeAt(from)) from++;
+    let curEnd = current.length;
+    let nextEnd = value.length;
+    while (curEnd > from && nextEnd > from && current.charCodeAt(curEnd - 1) === value.charCodeAt(nextEnd - 1)) {
+      curEnd--;
+      nextEnd--;
     }
+    view.dispatch({ changes: { from, to: curEnd, insert: value.slice(from, nextEnd) } });
   }, [value]);
 
   return <div ref={hostRef} className="w-full overflow-hidden rounded-lg" />;

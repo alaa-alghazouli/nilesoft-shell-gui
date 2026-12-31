@@ -3,6 +3,9 @@ import { X, Search, Upload, Cpu } from 'lucide-react';
 import type { IconRef } from '../types/schema';
 import { glyphsCatalog, imagesCatalog, recolorSvg } from '../lib/catalogs';
 import { backend, isTauriRuntime } from '../lib/backend';
+import { getRecoloredSvgDataUrl } from '../lib/svgUtils';
+import { resolveIsDark } from '../lib/themeUtils';
+import { handleTabListKeyDown } from '../lib/tabKeyboard';
 import { useStudio } from '../state/store';
 
 interface IconPickerDialogProps {
@@ -13,20 +16,34 @@ interface IconPickerDialogProps {
 }
 
 type TabKey = 'svg' | 'glyph' | 'custom' | 'extract';
+const PICKER_TABS: readonly TabKey[] = ['svg', 'glyph', 'custom', 'extract'];
 
 export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerDialogProps) {
-  const { config } = useStudio();
+  const { config, notify } = useStudio();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [tab, setTab] = useState<TabKey>('svg');
-  const [query, setQuery] = useState('');
+  const [queries, setQueries] = useState<{ svg: string; glyph: string }>({ svg: '', glyph: '' });
   const [glyphColor, setGlyphColor] = useState(value?.color || '');
   const [dllPath, setDllPath] = useState('C:\\Windows\\System32\\imageres.dll');
+  const [manualIndex, setManualIndex] = useState(0);
   const [extractError, setExtractError] = useState<string | null>(null);
   const [extracted, setExtracted] = useState<Array<{ index: number; dataUrl: string }>>([]);
   const [extracting, setExtracting] = useState(false);
 
-  const isDark = config.theme.dark !== false;
+  const isDark = resolveIsDark(config.theme.dark);
+  const query = tab === 'glyph' ? queries.glyph : queries.svg;
+  const setQuery = (next: string) => {
+    const key = tab === 'glyph' ? 'glyph' : 'svg';
+    setQueries((prev) => ({ ...prev, [key]: next }));
+  };
+
+  useEffect(() => {
+    if (open) {
+      setGlyphColor(value?.color || '');
+      setExtractError(null);
+    }
+  }, [open, value?.color]);
 
   useEffect(() => {
     const dlg = dialogRef.current;
@@ -54,13 +71,23 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onSelect({ kind: 'file', value: reader.result });
+    reader.onload = async () => {
+      if (typeof reader.result !== 'string') return;
+      try {
+        if (isTauriRuntime()) {
+          const relPath = await backend.writeAssetFile(file.name, reader.result, config.shellInstallDir);
+          onSelect({ kind: 'file', value: relPath });
+          notify(`Saved icon asset to ${relPath}.`, 'success');
+        } else {
+          onSelect({ kind: 'file', value: reader.result });
+        }
         onClose();
+      } catch (err) {
+        notify(`Icon upload failed: ${String(err)}`, 'error');
       }
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const handleExtract = async () => {
@@ -91,13 +118,15 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onClose}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose();
+      }}
       className="studio-dialog"
-      {...({ closedby: 'any' } as Record<string, string>)}
     >
       <div className="flex items-center justify-between border-b px-5 py-3.5" style={{ borderColor: 'var(--border-color)' }}>
-        <h1 id={titleId} className="text-base font-semibold">
+        <h2 id={titleId} className="text-base font-semibold">
           Choose Icon
-        </h1>
+        </h2>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -143,8 +172,11 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
             type="button"
             role="tab"
             id={`icon-tab-${t.id}`}
+            aria-controls={`icon-panel-${t.id}`}
             aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
+            onKeyDown={(e) => handleTabListKeyDown(e, PICKER_TABS, t.id, setTab, 'icon-tab-')}
             className="shrink-0 px-4 py-2.5 text-sm font-medium transition-colors"
             style={{ color: tab === t.id ? 'var(--accent)' : 'var(--text-muted)' }}
           >
@@ -188,9 +220,9 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
         )}
 
         {tab === 'svg' && (
-          <div role="tabpanel" aria-labelledby="icon-tab-svg" className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
+          <div role="tabpanel" id="icon-panel-svg" aria-labelledby="icon-tab-svg" className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
             {filteredSvgs.map((img) => {
-              const src = `data:image/svg+xml;utf8,${encodeURIComponent(recolorSvg(img.svg, config.theme.image.colors, isDark))}`;
+              const src = getRecoloredSvgDataUrl(recolorSvg(img.svg, config.theme.image.colors, isDark), isDark ? 'dark' : 'light');
               const selected = value?.kind === 'builtin' && value.value === img.name;
               return (
                 <button
@@ -321,8 +353,8 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
                 <input
                   type="number"
                   min={0}
-                  defaultValue={0}
-                  id="manual-icon-index"
+                  value={manualIndex}
+                  onChange={(e) => setManualIndex(Math.max(0, Number(e.target.value) || 0))}
                   className="studio-input w-24 font-mono text-xs"
                 />
               </label>
@@ -330,8 +362,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
                 type="button"
                 className="studio-btn"
                 onClick={() => {
-                  const el = document.getElementById('manual-icon-index') as HTMLInputElement | null;
-                  onSelect({ kind: 'file', value: dllPath, index: Number(el?.value) || 0 });
+                  onSelect({ kind: 'file', value: dllPath, index: manualIndex });
                   onClose();
                 }}
               >

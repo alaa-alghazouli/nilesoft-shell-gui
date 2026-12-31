@@ -32,12 +32,12 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
   const [mode, setMode] = useState<ActionBuilderMode>(() => detectActionMode(item));
 
   // Local form state for structured builders
-  const [destFolder, setDestFolder] = useState(() =>
-    parseCopyMoveState(item, detectActionMode(item) === 'moveFolder' ? 'move' : 'copy').destination,
-  );
-  const [createDir, setCreateDir] = useState(() => parseCopyMoveState(item, 'copy').createDir);
-  const [overwrite, setOverwrite] = useState(() => parseCopyMoveState(item, 'copy').overwrite);
-  const [useNative, setUseNative] = useState(() => parseCopyMoveState(item, 'copy').useNative);
+  const initialMode = detectActionMode(item);
+  const initialCopyMove = parseCopyMoveState(item, initialMode === 'moveFolder' ? 'move' : 'copy');
+  const [destFolder, setDestFolder] = useState(initialCopyMove.destination);
+  const [createDir, setCreateDir] = useState(initialCopyMove.createDir);
+  const [overwrite, setOverwrite] = useState(initialCopyMove.overwrite);
+  const [useNative, setUseNative] = useState(initialCopyMove.useNative);
   const [perItem, setPerItem] = useState(() => (item.invoke ?? 0) > 0);
 
   const [newFileName, setNewFileName] = useState('notes.txt');
@@ -101,8 +101,9 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
       const m = item.cmd.match(/^command\.copy\(([\s\S]*)\)$/);
       if (m) setClipValue(m[1]);
     }
+    // Re-sync when switching items or when undo/redo modifies cmd externally
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.id]);
+  }, [item.id, item.cmd, item.cmdType]);
 
   const applyCopyMove = (
     kind: 'copyFolder' | 'moveFolder',

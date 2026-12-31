@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import {
   ArrowUpCircle,
   CheckCircle2,
@@ -8,6 +8,8 @@ import {
   Image as ImageIcon,
   ListTree,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   Redo2,
   Save,
   Settings,
@@ -15,19 +17,20 @@ import {
   X,
 } from 'lucide-react';
 import { StudioProvider, useStudio } from './state/store';
-import { DashboardPage } from './pages/DashboardPage';
-import { MenusPage } from './pages/MenusPage';
-import { CleanupPage } from './pages/CleanupPage';
-import { ThemePage } from './pages/ThemePage';
-import { IconsPage } from './pages/IconsPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { DeveloperPage } from './pages/DeveloperPage';
 import { LiveMenuPreview } from './components/LiveMenuPreview';
 import { InfoHint } from './components/InfoHint';
 import { ReleaseNotesDialog, UpdateBanner } from './components/UpdateUi';
 import { languagesCatalog } from './lib/catalogs';
 import { PREVIEW_CONTEXT_GROUPS, PREVIEW_CONTEXTS } from './lib/windowsMenus';
 import type { PageId } from './types/schema';
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const MenusPage = lazy(() => import('./pages/MenusPage').then((m) => ({ default: m.MenusPage })));
+const CleanupPage = lazy(() => import('./pages/CleanupPage').then((m) => ({ default: m.CleanupPage })));
+const ThemePage = lazy(() => import('./pages/ThemePage').then((m) => ({ default: m.ThemePage })));
+const IconsPage = lazy(() => import('./pages/IconsPage').then((m) => ({ default: m.IconsPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const DeveloperPage = lazy(() => import('./pages/DeveloperPage').then((m) => ({ default: m.DeveloperPage })));
 
 function StudioShell() {
   const {
@@ -49,11 +52,13 @@ function StudioShell() {
     installAvailableUpdate,
     dismissUpdateBanner,
     skipUpdateVersion,
+    previewMode,
   } = useStudio();
 
   const [previewContext, setPreviewContext] = useState<string>('file');
   const [customOnlyPreview, setCustomOnlyPreview] = useState(false);
   const [holdShiftPreview, setHoldShiftPreview] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(true);
   const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
 
   if (!ready) {
@@ -120,7 +125,21 @@ function StudioShell() {
             <img src="/favicon.png" alt="" width={20} height={20} aria-hidden="true" />
           </div>
           <div className="leading-tight">
-            <div className="whitespace-nowrap text-sm font-semibold tracking-tight">Shell GUI</div>
+            <div className="flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold tracking-tight">
+              <span>Shell GUI</span>
+              {previewMode && (
+                <span
+                  className="rounded-full border px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider"
+                  style={{
+                    color: 'var(--accent)',
+                    borderColor: 'color-mix(in oklab, var(--accent) 40%, var(--border-color))',
+                    background: 'var(--accent-soft)',
+                  }}
+                >
+                  Preview
+                </span>
+              )}
+            </div>
             <div className="hidden whitespace-nowrap text-[10px] sm:block" style={{ color: 'var(--text-muted)' }}>
               {config.activeProfile} · {config.developerMode ? 'Dev' : 'Simple'}
             </div>
@@ -190,6 +209,16 @@ function StudioShell() {
               <CheckCircle2 size={12} aria-hidden="true" /> Saved
             </span>
           )}
+          <button
+            type="button"
+            className="studio-btn p-1.5"
+            onClick={() => setPreviewOpen((v) => !v)}
+            aria-pressed={previewOpen}
+            aria-label={previewOpen ? 'Hide live preview panel' : 'Show live preview panel'}
+            title={previewOpen ? 'Hide live preview panel' : 'Show live preview panel'}
+          >
+            {previewOpen ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
+          </button>
           <button type="button" className="studio-btn p-1.5" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
             <Undo2 size={14} />
           </button>
@@ -220,8 +249,9 @@ function StudioShell() {
         />
       )}
 
-      {/* Body: Fixed Left Real-Time Preview Rail + Scrollable Right Workspace */}
+      {/* Body: Collapsible Left Real-Time Preview Rail + Scrollable Right Workspace */}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        {previewOpen && (
         <aside
           aria-label="Always-visible context menu preview"
           className="studio-preview-rail scroller flex shrink-0 flex-col gap-3 overflow-y-auto border-b p-4 md:w-[320px] md:border-r md:border-b-0 xl:w-[356px]"
@@ -343,9 +373,18 @@ function StudioShell() {
             Hover or click any row in the preview to inspect the active highlight state. Hold <kbd className="rounded border px-1 py-0.5 font-mono text-[10px]" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}>Ctrl</kbd> + Right-click in Explorer after saving.
           </p>
         </aside>
+        )}
 
         <main className="scroller min-h-0 min-w-0 flex-1 overflow-y-auto p-5 md:p-6">
-          {renderPage()}
+          <Suspense
+            fallback={
+              <div className="flex h-48 items-center justify-center text-xs" style={{ color: 'var(--text-muted)' }}>
+                Loading view…
+              </div>
+            }
+          >
+            {renderPage()}
+          </Suspense>
         </main>
       </div>
 

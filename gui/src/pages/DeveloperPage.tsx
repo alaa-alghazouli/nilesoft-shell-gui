@@ -16,6 +16,8 @@ import { useStudio } from '../state/store';
 import { backend } from '../lib/backend';
 import { DEV_TEMPLATES, emptyConditions, uid } from '../lib/defaults';
 import { validateNssTs } from '../lib/nssValidator';
+import { computeLineDiff } from '../lib/diff';
+import { handleTabListKeyDown } from '../lib/tabKeyboard';
 import { ExpressionBuilder } from '../components/ExpressionBuilder';
 import type {
   ActiveWindowInfo,
@@ -31,21 +33,16 @@ const NssCodeEditor = lazy(async () => {
 });
 
 type DevTab = 'preview' | 'expression' | 'variables' | 'modules' | 'diagnostics';
+const DEV_TABS: readonly DevTab[] = ['preview', 'expression', 'variables', 'modules', 'diagnostics'];
 
-function computeLineDiff(before: string, after: string): Array<{ type: 'same' | 'add' | 'del'; text: string }> {
-  const a = before.split('\n');
-  const b = after.split('\n');
-  const result: Array<{ type: 'same' | 'add' | 'del'; text: string }> = [];
-  const max = Math.max(a.length, b.length);
-  for (let i = 0; i < max; i++) {
-    if (a[i] === b[i]) {
-      result.push({ type: 'same', text: b[i] ?? '' });
-    } else {
-      if (a[i] !== undefined) result.push({ type: 'del', text: a[i] });
-      if (b[i] !== undefined) result.push({ type: 'add', text: b[i] });
-    }
+function parseCliArgs(input: string): string[] {
+  const args: string[] = [];
+  const re = /"([^"]*)"|'([^']*)'|\S+/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(input)) !== null) {
+    args.push(m[1] ?? m[2] ?? m[0]);
   }
-  return result;
+  return args;
 }
 
 export function DeveloperPage() {
@@ -54,6 +51,12 @@ export function DeveloperPage() {
   const fileNames = useMemo(() => Object.keys(compiled.files).sort(), [compiled.files]);
   const [selectedFile, setSelectedFile] = useState(fileNames[0] ?? 'shell.nss');
   const [showDiff, setShowDiff] = useState(false);
+
+  useEffect(() => {
+    if (fileNames.length > 0 && !fileNames.includes(selectedFile)) {
+      setSelectedFile(fileNames[0]);
+    }
+  }, [fileNames, selectedFile]);
 
   const [exprDraft, setExprDraft] = useState('sel.count > 0 && package.exists("WindowsTerminal")');
   const [varName, setVarName] = useState('');
@@ -79,16 +82,20 @@ export function DeveloperPage() {
   }, [activeModule?.content]);
 
   const loadDiagnostics = async () => {
-    const [l, r, s, w] = await Promise.all([
-      backend.readShellLog(config.shellInstallDir),
-      backend.getRegistryDiagnostics(),
-      config.settings.screenshot.directory ? backend.listScreenshots(config.settings.screenshot.directory) : Promise.resolve([]),
-      backend.getActiveWindowInfo(),
-    ]);
-    setLogs(l);
-    setRegDiag(r);
-    setScreenshots(s);
-    setActiveWin(w);
+    try {
+      const [l, r, s, w] = await Promise.all([
+        backend.readShellLog(config.shellInstallDir),
+        backend.getRegistryDiagnostics(),
+        config.settings.screenshot.directory ? backend.listScreenshots(config.settings.screenshot.directory) : Promise.resolve([]),
+        backend.getActiveWindowInfo(),
+      ]);
+      setLogs(l);
+      setRegDiag(r);
+      setScreenshots(s);
+      setActiveWin(w);
+    } catch (err) {
+      notify(`Diagnostics refresh failed: ${String(err)}`, 'error');
+    }
   };
 
   useEffect(() => {
@@ -164,8 +171,11 @@ export function DeveloperPage() {
             type="button"
             role="tab"
             id={`dev-tab-${t.id}`}
+            aria-controls={`dev-panel-${t.id}`}
             aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
+            onKeyDown={(e) => handleTabListKeyDown(e, DEV_TABS, t.id, setTab, 'dev-tab-')}
             className="shrink-0 px-4 py-2.5 text-sm font-medium"
             style={{ color: tab === t.id ? 'var(--accent)' : 'var(--text-muted)' }}
           >
@@ -472,7 +482,7 @@ export function DeveloperPage() {
                   className="studio-btn studio-btn-primary shrink-0 text-xs"
                   onClick={async () => {
                     try {
-                      const args = cliArgs.trim().split(/\s+/).filter(Boolean);
+                      const args = parseCliArgs(cliArgs.trim());
                       const res = await backend.runShellCli(args, true, config.shellInstallDir);
                       setCliOut(`$ ${res.commandLine}\n${res.stdout}${res.stderr}`);
                     } catch (err) {
@@ -525,7 +535,7 @@ export function DeveloperPage() {
                 </thead>
                 <tbody>
                   {regDiag.map((item) => (
-                    <tr key={item.keyPath} className="border-b last:border-b-0" style={{ borderColor: 'var(--border-color)' }}>
+                    <tr key={`${item.hive}:${item.keyPath}:${item.valueName ?? ''}`} className="border-b last:border-b-0" style={{ borderColor: 'var(--border-color)' }}>
                       <td className="py-2 pr-3 font-mono">{item.hive}</td>
                       <td className="py-2 pr-3 font-medium">{item.label}</td>
                       <td className="py-2 pr-3 font-mono text-[11px] opacity-80">{item.keyPath}</td>
@@ -569,9 +579,14 @@ export function DeveloperPage() {
                   type="button"
                   className="studio-btn px-2 py-1 text-xs"
                   onClick={async () => {
-                    await backend.clearShellLog(config.shellInstallDir);
-                    setLogs([]);
-                    notify('Cleared shell.log.', 'info');
+                    if (!window.confirm('Clear shell.log?')) return;
+                    try {
+                      await backend.clearShellLog(config.shellInstallDir);
+                      setLogs([]);
+                      notify('Cleared shell.log.', 'info');
+                    } catch (err) {
+                      notify(`Could not clear shell.log: ${String(err)}`, 'error');
+                    }
                   }}
                 >
                   Clear

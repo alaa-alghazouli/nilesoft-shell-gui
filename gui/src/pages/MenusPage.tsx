@@ -317,7 +317,7 @@ export function MenusPage() {
       ? selectedNode.id
       : null;
 
-  const isDark = config.theme.dark !== false;
+  const isDark = config.theme.dark === true ? true : config.theme.dark === false ? false : (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) ?? true;
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -399,13 +399,28 @@ export function MenusPage() {
     const clone = structuredClone(selectedNode);
     const reId = (n: MenuTreeNode): MenuTreeNode => {
       const base = { ...n, id: uid(n.kind) };
-      if (base.kind === 'menu' || base.kind === 'loop') {
+      if (base.kind === 'menu') {
+        delete base.starterPack;
+        base.children = base.children.map(reId);
+      } else if (base.kind === 'loop') {
         base.children = base.children.map(reId);
       }
       return base;
     };
     const nextNode = reId(clone);
-    updateConfig((p) => ({ ...p, menus: appendToParent(p.menus, loc.parentId, nextNode) }));
+    updateConfig((p) => {
+      const clonedList = structuredClone(p.menus);
+      if (loc.parentId === null) {
+        clonedList.splice(loc.index + 1, 0, nextNode);
+        return { ...p, menus: clonedList };
+      }
+      const parent = findNodeById(clonedList, loc.parentId);
+      if (parent && (parent.kind === 'menu' || parent.kind === 'loop')) {
+        parent.children.splice(loc.index + 1, 0, nextNode);
+        return { ...p, menus: clonedList };
+      }
+      return { ...p, menus: appendToParent(p.menus, loc.parentId, nextNode) };
+    });
     setSelectedId(nextNode.id);
     notify('Duplicated menu node.', 'info');
   };
@@ -525,6 +540,15 @@ export function MenusPage() {
                 }
                 onMove={handleMove}
                 onDelete={(id) => {
+                  const target = findNodeById(config.menus, id);
+                  if (
+                    target &&
+                    (target.kind === 'menu' || target.kind === 'loop') &&
+                    target.children.length > 0 &&
+                    !window.confirm(`Delete "${target.kind === 'menu' ? target.title || 'Submenu' : 'Loop'}" and its ${target.children.length} nested item(s)?`)
+                  ) {
+                    return;
+                  }
                   updateConfig((p) => ({ ...p, menus: deleteNodeById(p.menus, id) }));
                   if (selectedId === id) setSelectedId(null);
                 }}
@@ -555,6 +579,13 @@ export function MenusPage() {
                     type="button"
                     className="studio-btn studio-btn-danger px-2.5 py-1 text-xs"
                     onClick={() => {
+                      if (
+                        (selectedNode.kind === 'menu' || selectedNode.kind === 'loop') &&
+                        selectedNode.children.length > 0 &&
+                        !window.confirm(`Delete "${selectedNode.kind === 'menu' ? selectedNode.title || 'Submenu' : 'Loop'}" and its ${selectedNode.children.length} nested item(s)?`)
+                      ) {
+                        return;
+                      }
                       updateConfig((p) => ({ ...p, menus: deleteNodeById(p.menus, selectedNode.id) }));
                       setSelectedId(null);
                     }}
@@ -808,7 +839,9 @@ export function MenusPage() {
                   </div>
 
                   {/* Check/image incompatibility guard (Properties.cpp:419) */}
-                  {(selectedNode.checked ?? 0) > 0 && selectedNode.image && selectedNode.image.kind !== 'none' && (
+                  {((selectedNode.checked ?? 0) > 0 || (selectedNode.kind === 'item' && Boolean(selectedNode.checkedExpr?.trim()))) &&
+                    selectedNode.image &&
+                    selectedNode.image.kind !== 'none' && (
                     <div
                       className="rounded-lg border px-3 py-2 text-[11px]"
                       style={{

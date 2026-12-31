@@ -41,6 +41,7 @@ export function SettingsPage() {
     uiTheme,
     setUiTheme,
     systemStatus,
+    refreshSystem,
     updateSettings,
     updateState,
     setUpdatePreferences,
@@ -154,9 +155,9 @@ export function SettingsPage() {
                   type="button"
                   aria-pressed={updateSettings.channel === ch.id}
                   disabled={updateState.checking || updateState.installing}
-                  onClick={() => {
-                    void setUpdatePreferences({ channel: ch.id, skippedVersion: null });
-                    void checkForUpdates(true, ch.id);
+                  onClick={async () => {
+                    await setUpdatePreferences({ channel: ch.id, skippedVersion: null });
+                    await checkForUpdates(true, ch.id);
                   }}
                   className="studio-btn flex-1 py-1.5 text-xs"
                   style={{
@@ -346,6 +347,7 @@ export function SettingsPage() {
               type="text"
               value={config.shellInstallDir ?? ''}
               onChange={(e) => updateConfig((p) => ({ ...p, shellInstallDir: e.target.value || null }))}
+              onBlur={(e) => void refreshSystem(e.target.value || null)}
               placeholder="Auto-detect (C:\Program Files\Nilesoft Shell)"
               className="studio-input py-1.5 font-mono text-xs"
             />
@@ -463,11 +465,11 @@ export function SettingsPage() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {s.exclude.windows.map((w) => (
+                {s.exclude.windows.map((w, idx) => (
                   <button
-                    key={w}
+                    key={`${w}-${idx}`}
                     type="button"
-                    onClick={() => setSettings((p) => ({ ...p, exclude: { ...p.exclude, windows: p.exclude.windows.filter((x) => x !== w) } }))}
+                    onClick={() => setSettings((p) => ({ ...p, exclude: { ...p.exclude, windows: p.exclude.windows.filter((_, i) => i !== idx) } }))}
                     className="rounded-full border px-2.5 py-0.5 text-xs"
                     style={{ borderColor: 'var(--border-color)', background: 'var(--surface-elevated)' }}
                   >
@@ -502,11 +504,11 @@ export function SettingsPage() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {s.exclude.processes.map((proc) => (
+                {s.exclude.processes.map((proc, idx) => (
                   <button
-                    key={proc}
+                    key={`${proc}-${idx}`}
                     type="button"
-                    onClick={() => setSettings((p) => ({ ...p, exclude: { ...p.exclude, processes: p.exclude.processes.filter((x) => x !== proc) } }))}
+                    onClick={() => setSettings((p) => ({ ...p, exclude: { ...p.exclude, processes: p.exclude.processes.filter((_, i) => i !== idx) } }))}
                     className="rounded-full border px-2.5 py-0.5 text-xs"
                     style={{ borderColor: 'var(--border-color)', background: 'var(--surface-elevated)' }}
                   >
@@ -827,7 +829,7 @@ export function SettingsPage() {
           </h2>
           {selectedLang?.rtl && (
             <span className="rounded-full px-2.5 py-0.5 text-[11px] font-medium" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-              RTL language — enable RTL in Theme Studio
+              RTL language — enable RTL in Appearance
             </span>
           )}
         </div>

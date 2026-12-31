@@ -2,10 +2,16 @@ import { useMemo, useState } from 'react';
 import { Copy, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { useStudio } from '../state/store';
 import { glyphsCatalog, imagesCatalog, recolorSvg } from '../lib/catalogs';
+import { backend } from '../lib/backend';
 import { uid } from '../lib/defaults';
+import { getRecoloredSvgDataUrl } from '../lib/svgUtils';
+import { normalizeGlyphCode, resolveIsDark } from '../lib/themeUtils';
+import { handleTabListKeyDown } from '../lib/tabKeyboard';
 import type { AssetDef } from '../types/schema';
 
 type IconTab = 'svg' | 'glyph' | 'assets';
+const ICON_TABS: readonly IconTab[] = ['svg', 'glyph', 'assets'];
+const GLYPHS_PAGE_SIZE = 120;
 
 export function IconsPage() {
   const { config, updateConfig, notify } = useStudio();
@@ -14,9 +20,10 @@ export function IconsPage() {
   const [glyphColor, setGlyphColor] = useState('#60a5fa');
   const [aliasName, setAliasName] = useState('');
   const [aliasKind, setAliasKind] = useState<AssetDef['kind']>('glyph');
-  const [aliasValue, setAliasValue] = useState('E10A');
+  const [aliasValue, setAliasValue] = useState('\\uE10A');
+  const [glyphLimit, setGlyphLimit] = useState(GLYPHS_PAGE_SIZE);
 
-  const isDark = config.theme.dark !== false;
+  const isDark = resolveIsDark(config.theme.dark);
 
   const filteredSvgs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -30,6 +37,8 @@ export function IconsPage() {
     return glyphsCatalog.filter((g) => g.hex.toLowerCase().includes(q));
   }, [query]);
 
+  const visibleGlyphs = useMemo(() => filteredGlyphs.slice(0, glyphLimit), [filteredGlyphs, glyphLimit]);
+
   const copySnippet = (snippet: string) => {
     void navigator.clipboard?.writeText(snippet);
     notify(`Copied ${snippet}`, 'success');
@@ -39,17 +48,21 @@ export function IconsPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
+    reader.onload = async () => {
+      if (typeof reader.result !== 'string') return;
+      try {
+        const relPath = await backend.writeAssetFile(file.name, reader.result, config.shellInstallDir);
         const alias = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_]/g, '_');
         updateConfig((p) => ({
           ...p,
           assets: [
             ...p.assets,
-            { id: uid('asset'), alias, kind: 'file', value: `assets/${file.name}` },
+            { id: uid('asset'), alias, kind: 'file', value: relPath },
           ],
         }));
-        notify(`Added asset alias @${alias}.`, 'success');
+        notify(`Saved and added asset alias @${alias}.`, 'success');
+      } catch (err) {
+        notify(`Asset upload failed: ${String(err)}`, 'error');
       }
     };
     reader.readAsDataURL(file);
@@ -76,8 +89,11 @@ export function IconsPage() {
             type="button"
             role="tab"
             id={`icons-page-tab-${t.id}`}
+            aria-controls={`icons-page-panel-${t.id}`}
             aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
+            onKeyDown={(e) => handleTabListKeyDown(e, ICON_TABS, t.id, setTab, 'icons-page-tab-')}
             className="shrink-0 px-4 py-2.5 text-sm font-medium"
             style={{ color: tab === t.id ? 'var(--accent)' : 'var(--text-muted)' }}
           >
@@ -115,9 +131,9 @@ export function IconsPage() {
       )}
 
       {tab === 'svg' && (
-        <div role="tabpanel" aria-labelledby="icons-page-tab-svg" className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+        <div role="tabpanel" id="icons-page-panel-svg" aria-labelledby="icons-page-tab-svg" className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
           {filteredSvgs.map((img) => {
-            const src = `data:image/svg+xml;utf8,${encodeURIComponent(recolorSvg(img.svg, config.theme.image.colors, isDark))}`;
+            const src = getRecoloredSvgDataUrl(recolorSvg(img.svg, config.theme.image.colors, isDark), isDark ? 'dark' : 'light');
             return (
               <button
                 key={img.name}
@@ -135,28 +151,41 @@ export function IconsPage() {
       )}
 
       {tab === 'glyph' && (
-        <div role="tabpanel" aria-labelledby="icons-page-tab-glyph" className="grid grid-cols-4 gap-2 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12">
-          {filteredGlyphs.map((g) => (
-            <button
-              key={g.codepoint}
-              type="button"
-              onClick={() => copySnippet(`image.glyph(${g.escape}, ${glyphColor})`)}
-              className="studio-card flex flex-col items-center gap-1 p-2.5 hover:border-[var(--accent)]"
-              title={`Click to copy ${g.escape}`}
-            >
-              <span className="font-shell-glyph text-2xl" style={{ color: glyphColor }} aria-hidden="true">
-                {String.fromCodePoint(g.codepoint)}
-              </span>
-              <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                {g.hex}
-              </span>
-            </button>
-          ))}
+        <div role="tabpanel" id="icons-page-panel-glyph" aria-labelledby="icons-page-tab-glyph" className="space-y-4">
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12">
+            {visibleGlyphs.map((g) => (
+              <button
+                key={g.codepoint}
+                type="button"
+                onClick={() => copySnippet(`image.glyph(${g.escape}, ${glyphColor})`)}
+                className="studio-card flex flex-col items-center gap-1 p-2.5 hover:border-[var(--accent)]"
+                title={`Click to copy ${g.escape}`}
+              >
+                <span className="font-shell-glyph text-2xl" style={{ color: glyphColor }} aria-hidden="true">
+                  {String.fromCodePoint(g.codepoint)}
+                </span>
+                <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  {g.hex}
+                </span>
+              </button>
+            ))}
+          </div>
+          {filteredGlyphs.length > visibleGlyphs.length && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                className="studio-btn text-xs"
+                onClick={() => setGlyphLimit((prev) => prev + GLYPHS_PAGE_SIZE)}
+              >
+                Show more symbols ({visibleGlyphs.length} of {filteredGlyphs.length})
+              </button>
+            </div>
+          )}
         </div>
       )}
 
       {tab === 'assets' && (
-        <div role="tabpanel" aria-labelledby="icons-page-tab-assets" className="space-y-4">
+        <div role="tabpanel" id="icons-page-panel-assets" aria-labelledby="icons-page-tab-assets" className="space-y-4">
           <label className="studio-card flex cursor-pointer flex-col items-center justify-center gap-2 border-dashed p-8 text-center">
             <Upload size={24} style={{ color: 'var(--accent)' }} aria-hidden="true" />
             <span className="text-sm font-medium">Import .ico, .png, .bmp, or .svg into assets/</span>
@@ -176,7 +205,7 @@ export function IconsPage() {
                     id: uid('asset'),
                     alias: aliasName.trim().replace(/^@+/, ''),
                     kind: aliasKind,
-                    value: aliasValue.trim(),
+                    value: aliasKind === 'glyph' ? normalizeGlyphCode(aliasValue) : aliasValue.trim(),
                     color: aliasKind === 'glyph' ? glyphColor : undefined,
                   },
                 ],

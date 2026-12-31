@@ -199,12 +199,13 @@ export function ReleaseNotesDialog({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = 'release-notes-dialog-title';
 
   useEffect(() => {
     const dlg = ref.current;
     if (!dlg) return;
     if (open && result && !dlg.open) dlg.showModal();
-    if (!open && dlg.open) dlg.close();
+    if ((!open || !result) && dlg.open) dlg.close();
   }, [open, result]);
 
   if (!result) return null;
@@ -217,13 +218,14 @@ export function ReleaseNotesDialog({
   return (
     <dialog
       ref={ref}
+      aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="studio-dialog m-auto w-full max-w-lg rounded-2xl p-0"
+      className="studio-dialog studio-dialog-compact"
     >
-      <div className="studio-card space-y-4 p-5">
+      <div className="space-y-4 p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span
@@ -233,7 +235,7 @@ export function ReleaseNotesDialog({
               <ArrowUpCircle size={20} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-base font-semibold leading-tight">
+              <h2 id={titleId} className="text-base font-semibold leading-tight">
                 {result.releaseName || `Version ${result.latestVersion}`}
               </h2>
               <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>

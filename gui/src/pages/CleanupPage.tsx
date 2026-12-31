@@ -6,6 +6,7 @@ import { uid } from '../lib/defaults';
 import { IconGlyph } from '../components/IconGlyph';
 import { IconPickerDialog } from '../components/IconPickerDialog';
 import { InfoHint } from '../components/InfoHint';
+import { resolveIsDark } from '../lib/themeUtils';
 import type { CleanupRule, FindMatchMode, IconRef } from '../types/schema';
 
 const RULE_MODES = [
@@ -249,10 +250,11 @@ export function CleanupPage() {
         <div className="space-y-2">
           {curated.map((rule) => {
             const open = expandedRuleId === rule.id;
+            const showKeepFields = rule.visibility === 'keep';
             return (
               <div key={rule.id} className="studio-subcard space-y-3 p-3">
-                <div className="grid grid-cols-1 items-center gap-3 xl:grid-cols-[minmax(0,1.4fr)_130px_150px_150px_auto]">
-                  <label className="flex cursor-pointer items-start gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <label className="flex min-w-[200px] flex-1 cursor-pointer items-start gap-2.5">
                     <input
                       type="checkbox"
                       checked={rule.enabled}
@@ -260,10 +262,12 @@ export function CleanupPage() {
                       className="mt-0.5 accent-[var(--accent)]"
                     />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{rule.label}</span>
-                      <span className="block truncate font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                        {rule.targetIds.length ? rule.targetIds.join(', ') : `find="${rule.findText}" (${rule.findMode})`}
-                      </span>
+                      <span className="block text-sm font-medium leading-snug">{rule.label}</span>
+                      {config.developerMode && (
+                        <span className="block truncate font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                          {rule.targetIds.length ? rule.targetIds.join(', ') : `find="${rule.findText}" (${rule.findMode})`}
+                        </span>
+                      )}
                     </span>
                   </label>
 
@@ -271,7 +275,7 @@ export function CleanupPage() {
                     aria-label={`Action for ${rule.label}`}
                     value={rule.visibility}
                     onChange={(e) => patchRule(rule.id, { visibility: e.target.value as CleanupRule['visibility'] })}
-                    className="studio-input py-1 text-xs"
+                    className="studio-input w-36 shrink-0 py-1 text-xs"
                   >
                     <option value="keep">Keep / Modify</option>
                     <option value="remove">Remove</option>
@@ -281,37 +285,42 @@ export function CleanupPage() {
                     <option value="label">Label only</option>
                   </select>
 
-                  <input
-                    type="text"
-                    aria-label={`Move ${rule.label} to submenu`}
-                    value={rule.moveTo ?? ''}
-                    onChange={(e) => patchRule(rule.id, { moveTo: e.target.value || null })}
-                    placeholder="Move to submenu…"
-                    className="studio-input py-1 text-xs"
-                  />
+                  {showKeepFields && (
+                    <>
+                      <input
+                        type="text"
+                        aria-label={`Move ${rule.label} to submenu`}
+                        value={rule.moveTo ?? ''}
+                        onChange={(e) => patchRule(rule.id, { moveTo: e.target.value || null })}
+                        placeholder="Move to submenu…"
+                        className="studio-input w-40 shrink-0 py-1 text-xs"
+                      />
 
-                  <input
-                    type="text"
-                    aria-label={`Rename ${rule.label}`}
-                    value={rule.rename ?? ''}
-                    onChange={(e) => patchRule(rule.id, { rename: e.target.value || null })}
-                    placeholder="Rename title…"
-                    className="studio-input py-1 text-xs"
-                  />
+                      <input
+                        type="text"
+                        aria-label={`Rename ${rule.label}`}
+                        value={rule.rename ?? ''}
+                        onChange={(e) => patchRule(rule.id, { rename: e.target.value || null })}
+                        placeholder="Rename title…"
+                        className="studio-input w-36 shrink-0 py-1 text-xs"
+                      />
+                    </>
+                  )}
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       className="studio-btn px-2 py-1 text-xs"
                       onClick={() => setIconTargetRuleId(rule.id)}
                       title="Change icon"
                     >
-                      <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={config.theme.dark !== false} />
+                      <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={resolveIsDark(config.theme.dark)} />
                       <span>Icon</span>
                     </button>
                     <button
                       type="button"
                       aria-expanded={open}
+                      aria-label={`${open ? 'Collapse' : 'Expand'} options for ${rule.label}`}
                       className="studio-btn px-2 py-1 text-xs"
                       onClick={() => setExpandedRuleId(open ? null : rule.id)}
                       title="More options (position, separator, shortcut, tooltip, context types, CLSID)"
@@ -419,20 +428,22 @@ export function CleanupPage() {
             {custom.map((rule) => (
               <div key={rule.id} className="studio-subcard space-y-3 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-2 text-sm font-semibold">
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold">
                     <input
                       type="checkbox"
+                      aria-label={`Enable custom rule ${rule.label}`}
                       checked={rule.enabled}
                       onChange={(e) => patchRule(rule.id, { enabled: e.target.checked })}
                       className="accent-[var(--accent)]"
                     />
                     <input
                       type="text"
+                      aria-label={`Label for custom rule ${rule.label}`}
                       value={rule.label}
                       onChange={(e) => patchRule(rule.id, { label: e.target.value })}
                       className="studio-input w-56 py-1 text-xs font-semibold"
                     />
-                  </label>
+                  </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -440,7 +451,7 @@ export function CleanupPage() {
                       onClick={() => setIconTargetRuleId(rule.id)}
                       title="Change icon"
                     >
-                      <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={config.theme.dark !== false} />
+                      <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={resolveIsDark(config.theme.dark)} />
                       <span>Icon</span>
                     </button>
                     <button type="button" className="studio-btn studio-btn-danger px-2.5 py-1 text-xs" onClick={() => removeRule(rule.id)}>
@@ -467,13 +478,20 @@ export function CleanupPage() {
                     <input type="text" value={rule.inMenu ?? ''} onChange={(e) => patchRule(rule.id, { inMenu: e.target.value || null })} placeholder='e.g. New, Sort By' className="studio-input py-1 text-xs" />
                   </label>
                   <label className="space-y-1">
-                    <span style={{ color: 'var(--text-muted)' }}>Built-in ID (<code>id.*</code>)</span>
+                    <span style={{ color: 'var(--text-muted)' }}>Built-in ID(s) (<code>id.*</code>)</span>
                     <input
                       list="shell-ids-list"
                       type="text"
-                      value={rule.targetIds[0] ?? ''}
-                      onChange={(e) => patchRule(rule.id, { targetIds: e.target.value.trim() ? [e.target.value.trim()] : [] })}
-                      placeholder="id.open_with"
+                      value={rule.targetIds.join(', ')}
+                      onChange={(e) =>
+                        patchRule(rule.id, {
+                          targetIds: e.target.value
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        })
+                      }
+                      placeholder="id.open_with, id.share"
                       className="studio-input py-1 font-mono text-xs"
                     />
                   </label>

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { resolveIsDark } from '../lib/themeUtils';
 import {
   AppWindow,
   ArrowUpDown,
@@ -186,7 +187,8 @@ function matchesFind(label: string, query: string, mode: FindMatchMode = 'contai
   const hay = label.toLowerCase();
   const q = query.trim().toLowerCase();
   if (!q) return false;
-  const wordRe = new RegExp(`\\b${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wordRe = new RegExp(`(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, 'iu');
   switch (mode) {
     case 'contains':
       return hay.includes(q);
@@ -232,6 +234,7 @@ function renderWithPrefix(label: string, prefixMode: string | null | undefined) 
 }
 
 interface PreviewRow {
+  targetId?: string;
   label: string;
   source: 'custom' | 'windows' | 'group';
   keys?: string;
@@ -280,10 +283,11 @@ export function LiveMenuPreview({
   const [activeTipKey, setActiveTipKey] = useState<keyof TipColors>('info');
   const [showSubmenu, setShowSubmenu] = useState<boolean>(false);
 
-  const isDark = useMemo(() => {
-    if (theme.dark === 'auto') return true;
-    return theme.dark;
-  }, [theme.dark]);
+  useEffect(() => {
+    setShowTip(showTooltip);
+  }, [showTooltip]);
+
+  const isDark = useMemo(() => resolveIsDark(theme.dark), [theme.dark]);
 
   const bgBase = resolveColor(theme.background.color, isDark ? '#141a28' : '#f8fafc');
   const bgOpacity = theme.background.opacity === 'auto' ? (isDark ? 82 : 92) : theme.background.opacity;
@@ -491,7 +495,7 @@ export function LiveMenuPreview({
 
       for (const rule of enabledRules) {
         const idHit = rule.targetIds.includes(base.id);
-        const findHit = rule.findText?.trim() ? matchesFind(label, rule.findText, rule.findMode ?? 'contains') : false;
+        const findHit = rule.findText?.trim() ? matchesFind(base.label, rule.findText, rule.findMode ?? 'contains') : false;
         if (!idHit && !findHit) continue;
 
         if (modifyVisibility && rule.visibility !== 'keep') vis = rule.visibility;
@@ -542,6 +546,7 @@ export function LiveMenuPreview({
       }
 
       visibleWinRows.push({
+        targetId: base.id,
         label,
         source: 'windows',
         keys,
@@ -573,7 +578,7 @@ export function LiveMenuPreview({
         combined.push(...groupedRows);
       }
     } else {
-      const openIdx = visibleWinRows.findIndex((r) => r.label === 'Open');
+      const openIdx = visibleWinRows.findIndex((r) => r.targetId === 'id.open' || r.label === 'Open');
       if (openIdx >= 0) {
         combined.push(...visibleWinRows.slice(0, openIdx + 1));
         if (topCustomRows.length > 0) {

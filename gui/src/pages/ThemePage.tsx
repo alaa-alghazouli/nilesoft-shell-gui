@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { Download, Plus, Trash2, Upload } from 'lucide-react';
 import { useStudio } from '../state/store';
 import { themePresetsCatalog, type ThemePreset } from '../lib/catalogs';
+import { createDefaultTheme } from '../lib/defaults';
+import { handleTabListKeyDown } from '../lib/tabKeyboard';
 import { ColorField } from '../components/ColorField';
 import { BoxEditor } from '../components/BoxEditor';
 import { InfoHint } from '../components/InfoHint';
@@ -40,27 +42,30 @@ export function ThemePage() {
     updateConfig((prev) => ({ ...prev, theme: fn(prev.theme) }));
 
   const applyPreset = (preset: ThemePreset) => {
-    setTheme((prev) => ({
-      ...prev,
+    const base = createDefaultTheme();
+    setTheme(() => ({
+      ...base,
       ...preset.theme,
       background: {
-        ...prev.background,
+        ...base.background,
         ...(preset.theme.background ?? {}),
         gradient: preset.theme.background?.gradient ?? null,
       },
       item: {
-        ...prev.item,
+        ...base.item,
         ...(preset.theme.item ?? {}),
-        text: { ...prev.item.text, ...(preset.theme.item?.text ?? {}) },
-        back: { ...prev.item.back, ...(preset.theme.item?.back ?? {}) },
-        border: { ...prev.item.border, ...(preset.theme.item?.border ?? {}) },
+        text: { ...base.item.text, ...(preset.theme.item?.text ?? {}) },
+        back: { ...base.item.back, ...(preset.theme.item?.back ?? {}) },
+        border: { ...base.item.border, ...(preset.theme.item?.border ?? {}) },
       },
-      border: { ...prev.border, ...(preset.theme.border ?? {}) },
-      shadow: { ...prev.shadow, ...(preset.theme.shadow ?? {}) },
-      separator: { ...prev.separator, ...(preset.theme.separator ?? {}) },
-      symbol: { ...prev.symbol, ...(preset.theme.symbol ?? {}) },
-      image: { ...prev.image, ...(preset.theme.image ?? {}) },
-      layout: { ...prev.layout, ...(preset.theme.layout ?? {}) },
+      border: { ...base.border, ...(preset.theme.border ?? {}) },
+      shadow: { ...base.shadow, ...(preset.theme.shadow ?? {}) },
+      font: { ...base.font, ...(preset.theme.font ?? {}) },
+      separator: { ...base.separator, ...(preset.theme.separator ?? {}) },
+      symbol: { ...base.symbol, ...(preset.theme.symbol ?? {}) },
+      image: { ...base.image, ...(preset.theme.image ?? {}) },
+      layout: { ...base.layout, ...(preset.theme.layout ?? {}) },
+      tipOverride: preset.theme.tipOverride ?? null,
     }));
   };
 
@@ -156,8 +161,11 @@ export function ThemePage() {
             type="button"
             role="tab"
             id={`theme-tab-${tab.id}`}
+            aria-controls={`theme-panel-${tab.id}`}
             aria-selected={section === tab.id}
+            tabIndex={section === tab.id ? 0 : -1}
             onClick={() => setSection(tab.id)}
+            onKeyDown={(e) => handleTabListKeyDown(e, tabs.map((x) => x.id), tab.id, setSection, 'theme-tab-')}
             className="shrink-0 px-3 py-2.5 text-xs font-medium sm:text-sm"
             style={{ color: section === tab.id ? 'var(--accent)' : 'var(--text-muted)' }}
           >
@@ -168,7 +176,7 @@ export function ThemePage() {
 
       <div className="studio-card p-5">
         {section === 'presets' && (
-          <div role="tabpanel" aria-labelledby="theme-tab-presets" className="space-y-4">
+          <div role="tabpanel" id="theme-panel-presets" aria-labelledby="theme-tab-presets" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter menu theme presets">
                 {(
@@ -205,7 +213,7 @@ export function ThemePage() {
                 .filter((p) => {
                   if (presetFilter === 'glassy') return isGlassyPreset(p);
                   if (presetFilter === 'dark') return isDarkPreset(p);
-                  if (presetFilter === 'other') return !isDarkPreset(p);
+                  if (presetFilter === 'other') return p.theme.dark === false;
                   return true;
                 })
                 .map((preset) => {
