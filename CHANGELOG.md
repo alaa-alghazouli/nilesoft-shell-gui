@@ -2,6 +2,19 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.2] - 2026-12-31
+
+### Fixed
+- **UAC elevation & first-attempt reset reliability:** Switched elevated `shell.exe` calls from fire-and-forget `ShellExecuteW` to `ShellExecuteExW` (`SEE_MASK_NOCLOSEPROCESS`) attached to the app's real `HWND`, waiting for exit and reporting real exit codes / cancellation status. Eliminates hidden UAC prompts and the race condition where Restore Default or Win11 toggles reported errors on the first attempt.
+- **Reliable Windows Explorer restart:** Fixed `Windows::Explorer::Restart()` (WOW64 branch no longer always returns `false`, waits for exit, polls for taskbar respawn, and relaunches `%WINDIR%\explorer.exe` if needed), and retried elevated if unelevated restart fails.
+- **Context menu transparency, layering & top spacing (`shell.dll`):** Fixed `WM_WINDOWPOSCHANGING` skipping `CreateLayer` when size and move arrive together, passed explicit `ptDst` in `UpdateLayeredWindow`, enforced strict Z-order (`menu` → `layer` → `blurry`), stopped deleting owned `HRGN` after `SetWindowRgn`, added opaque fallback fill when no layer handle exists, and sampled UxTheme on an offscreen sentinel-filled DIB so unpainted regions stay native light/dark instead of black.
+- **Native Windows default theme on start/reset:** Aligned `Theme::Light`/`Theme::Dark` on Windows 11 (neutral `#E5E5E5`/`#414141` hover, `{ 4, 4, 4, 4 }` border padding, `{ 10, 3, 10, 3 }` item padding, `{ 4, 1, 4, 1 }` margin, `shadow.size = 3`) and synced `defaults.ts`, `schema.rs`, `stage_shell.py`, and the `system-auto` preset.
+- **Automatic live theme reload:** Updated `Initializer::config_has_changed()` to use 64-bit timestamps with full share flags, track both `shell.nss` and `imports\gui\theme.nss`, and reload automatically on the next right-click.
+- **Complete uninstall/reset cleanup:** Added `-treat-off` to `hooks.nsh` `NSIS_HOOK_PREUNINSTALL`, cleared `HKCU`/`HKLM` CLSID keys in `RegistryConfig::Unregister()`, and added bounded retries in `atomic_write_bytes`.
+
+### CI
+- Added pre-wired **SignPath Foundation** Authenticode signing workflow (`.github/workflows/gui-build.yml`), Code Signing Policy (`SECURITY.md`), and setup guide (`docs/signpath.md`). Runs unsigned safely until SignPath credentials are added.
+
 ## [0.2.1] - 2026-12-31
 
 ### Added
