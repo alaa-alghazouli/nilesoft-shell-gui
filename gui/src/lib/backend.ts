@@ -134,7 +134,7 @@ export const backend = {
         id,
         timestamp: ts,
         label,
-        fileCount: Object.keys(existing).length || 5,
+        fileCount: Object.keys(existing).length,
         path: `.backups/${id}`,
       },
       files: existing,
@@ -144,7 +144,7 @@ export const backend = {
     const compiled = compileConfigTs(config);
     const merged: Record<string, string> = { ...compiled.files };
     for (const mod of config.externalModules) {
-      if (mod.content != null) merged[mod.path] = mod.content;
+      if (mod.enabled && mod.content != null) merged[mod.path] = mod.content;
     }
     writeJson(LS_APPLIED_FILES_KEY, merged);
     await this.saveConfig(config, shellDir);
@@ -230,12 +230,30 @@ export const backend = {
       }));
   },
 
-  async loadProfile(profileId: string): Promise<StudioConfig | null> {
+  async loadProfile(profileId: string, shellDir?: string | null): Promise<StudioConfig | null> {
     if (isTauriRuntime()) {
-      return null;
+      return invoke<StudioConfig | null>('load_profile', { shellDir: shellDir ?? null, profileId });
     }
     const profiles = readJson<Record<string, { config: StudioConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
     return profiles[profileId]?.config ?? null;
+  },
+
+  async deleteProfile(profileId: string, shellDir?: string | null): Promise<void> {
+    if (isTauriRuntime()) {
+      await invoke('delete_profile', { shellDir: shellDir ?? null, profileId });
+      return;
+    }
+    if (profileId === 'default') throw new Error('The default profile cannot be deleted.');
+    const profiles = readJson<Record<string, { config: StudioConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
+    delete profiles[profileId];
+    writeJson(LS_PROFILES_KEY, profiles);
+  },
+
+  async writeAssetFile(filename: string, dataBase64: string, shellDir?: string | null): Promise<string> {
+    if (isTauriRuntime()) {
+      return invoke<string>('write_asset_file', { shellDir: shellDir ?? null, filename, dataBase64 });
+    }
+    return `imports/gui/assets/${filename}`;
   },
 
   async runShellCli(args: string[], elevate: boolean, shellDir?: string | null): Promise<CliResult> {
@@ -345,9 +363,15 @@ export const backend = {
     return [];
   },
 
-  async checkForUpdate(channel: 'stable' | 'beta' = 'stable'): Promise<UpdateCheckResult> {
+  async checkForUpdate(
+    channel: 'stable' | 'beta' = 'stable',
+    installedBuild?: string | null,
+  ): Promise<UpdateCheckResult> {
     if (isTauriRuntime()) {
-      return invoke<UpdateCheckResult>('check_for_update', { channel });
+      return invoke<UpdateCheckResult>('check_for_update', {
+        channel,
+        installedBuild: installedBuild ?? null,
+      });
     }
     return {
       currentVersion: '0.1.0',
@@ -365,7 +389,7 @@ export const backend = {
       assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.0_x64-setup.exe' : null,
       assetUrl:
         channel === 'beta'
-          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_Studio_0.2.0_x64-setup.exe'
+          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_GUI_0.2.0_x64-setup.exe'
           : null,
       assetSize: channel === 'beta' ? 12_480_000 : null,
       expectedSha256:
@@ -383,16 +407,13 @@ export const backend = {
   },
 
   async downloadAndInstallUpdate(
-    assetUrl: string,
+    channel: 'stable' | 'beta',
     assetName: string,
-    expectedSha256?: string | null,
     onPreviewProgress?: (event: UpdateProgressEvent) => void,
   ): Promise<string> {
     if (isTauriRuntime()) {
       return invoke<string>('download_and_install_update', {
-        assetUrl,
-        assetName,
-        expectedSha256: expectedSha256 ?? null,
+        channel,
       });
     }
     // Simulate smooth download/verify/install steps in Browser Preview Mode

@@ -372,6 +372,7 @@ export interface UpdateSettings {
   channel: 'stable' | 'beta';
   lastCheckedAt?: string | null;
   skippedVersion?: string | null;
+  installedBuild?: string | null;
 }
 
 export interface UpdateCheckResult {

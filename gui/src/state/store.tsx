@@ -36,9 +36,55 @@ const DEFAULT_UPDATE_SETTINGS: UpdateSettings = {
   channel: 'stable',
   lastCheckedAt: null,
   skippedVersion: null,
+  installedBuild: null,
 };
 
-interface StudioContextValue {
+const MAX_HISTORY = 40;
+const UI_THEME_STORAGE_KEY = 'nilesoft-shell-gui.ui-theme';
+const LEGACY_UI_THEME_STORAGE_KEY = 'nilesoft-studio.ui-theme';
+
+function isValidProfileShape(parsed: unknown): parsed is StudioConfig {
+  if (!parsed || typeof parsed !== 'object') return false;
+  const obj = parsed as Record<string, unknown>;
+  return (
+    typeof obj.schemaVersion === 'number' &&
+    Boolean(obj.settings && typeof obj.settings === 'object') &&
+    Boolean(obj.theme && typeof obj.theme === 'object') &&
+    Boolean(obj.language && typeof obj.language === 'object') &&
+    Array.isArray(obj.menus) &&
+    Array.isArray(obj.cleanupRules) &&
+    Array.isArray(obj.variables) &&
+    Array.isArray(obj.assets) &&
+    Array.isArray(obj.externalModules)
+  );
+}
+
+function isEditableElement(el: Element | null): boolean {
+  if (!el) return false;
+  const tag = el.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if ((el as HTMLElement).isContentEditable) return true;
+  if (el.closest?.('.cm-editor, [contenteditable="true"]')) return true;
+  return false;
+}
+
+interface ToastContextValue {
+  toasts: ToastItem[];
+  notify: (message: string, tone?: ToastItem['tone']) => void;
+  dismissToast: (id: string) => void;
+}
+
+interface UpdateContextValue {
+  updateSettings: UpdateSettings;
+  updateState: UpdateState;
+  setUpdatePreferences: (patch: Partial<UpdateSettings>) => Promise<void>;
+  checkForUpdates: (manual?: boolean, channelOverride?: 'stable' | 'beta') => Promise<void>;
+  installAvailableUpdate: () => Promise<void>;
+  dismissUpdateBanner: () => void;
+  skipUpdateVersion: (version: string) => Promise<void>;
+}
+
+interface StudioContextValue extends ToastContextValue, UpdateContextValue {
   ready: boolean;
   config: StudioConfig;
   activePage: PageId;
@@ -57,32 +103,23 @@ interface StudioContextValue {
   backups: BackupEntry[];
   profiles: ProfileEntry[];
   systemFonts: string[];
-  toasts: ToastItem[];
-  notify: (message: string, tone?: ToastItem['tone']) => void;
-  dismissToast: (id: string) => void;
-  refreshSystem: () => Promise<void>;
+  refreshSystem: (dirOverride?: string | null, profileName?: string) => Promise<void>;
   applyNow: () => Promise<void>;
   createBackupNow: (label: string) => Promise<void>;
   restoreBackupNow: (backupId: string) => Promise<void>;
   switchProfile: (profileId: string) => Promise<void>;
   createProfile: (name: string) => Promise<void>;
+  deleteProfile: (profileId: string) => Promise<void>;
   exportConfigJson: (kind: 'full' | 'theme') => void;
   importConfigJson: (raw: string, kind: 'full' | 'theme') => void;
   uiTheme: UiThemeId;
   setUiTheme: (t: UiThemeId) => void;
   previewMode: boolean;
-  updateSettings: UpdateSettings;
-  updateState: UpdateState;
-  setUpdatePreferences: (patch: Partial<UpdateSettings>) => Promise<void>;
-  checkForUpdates: (manual?: boolean, channelOverride?: 'stable' | 'beta') => Promise<void>;
-  installAvailableUpdate: () => Promise<void>;
-  dismissUpdateBanner: () => void;
-  skipUpdateVersion: (version: string) => Promise<void>;
 }
 
+const ToastContext = createContext<ToastContextValue | null>(null);
+const UpdateContext = createContext<UpdateContextValue | null>(null);
 const StudioContext = createContext<StudioContextValue | null>(null);
-
-const MAX_HISTORY = 40;
 
 export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -101,7 +138,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [uiTheme, setUiTheme] = useState<UiThemeId>(() => {
     try {
-      const s = localStorage.getItem('nilesoft-studio.ui-theme');
+      const s =
+        localStorage.getItem(UI_THEME_STORAGE_KEY) ??
+        localStorage.getItem(LEGACY_UI_THEME_STORAGE_KEY);
       if (s && VALID_UI_THEME_IDS.has(s)) return s as UiThemeId;
     } catch {
       // ignore
@@ -117,14 +156,35 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     bannerDismissed: false,
   });
 
-  const compileTimer = useRef<number | null>(null);
+  // Refs keep history/dirty/save operations pure outside React state updaters (StrictMode-safe).
+  const configRef = useRef<StudioConfig>(config);
+  const pastRef = useRef<StudioConfig[]>(past);
+  const futureRef = useRef<StudioConfig[]>(future);
+  const dirtyRef = useRef<boolean>(dirty);
   const savedJsonRef = useRef<string | null>(null);
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const compileTimer = useRef<number | null>(null);
   const autoCheckedRef = useRef(false);
   const previewMode = !isTauriRuntime();
+
+  configRef.current = config;
+  pastRef.current = past;
+  futureRef.current = future;
+  dirtyRef.current = dirty;
+
   const updateSettings = useMemo<UpdateSettings>(
     () => ({ ...DEFAULT_UPDATE_SETTINGS, ...(config.updates ?? {}) }),
     [config.updates],
   );
+
+  const enqueueConfigSave = useCallback((cfg: StudioConfig) => {
+    saveQueueRef.current = saveQueueRef.current
+      .then(() => backend.saveConfig(cfg, cfg.shellInstallDir))
+      .catch(() => {
+        // callers handle user-visible errors where needed
+      });
+    return saveQueueRef.current;
+  }, []);
 
   const notify = useCallback((message: string, tone: ToastItem['tone'] = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -143,15 +203,26 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     if (uiTheme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', uiTheme);
     try {
-      localStorage.setItem('nilesoft-studio.ui-theme', uiTheme);
+      localStorage.setItem(UI_THEME_STORAGE_KEY, uiTheme);
     } catch {
       // ignore
     }
   }, [uiTheme]);
 
+  // Warn before closing tab/window with unsaved edits
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+
   const refreshSystem = useCallback(async (dirOverride?: string | null, profileName?: string) => {
-    const targetDir = dirOverride !== undefined ? dirOverride : config.shellInstallDir;
-    const targetProfile = profileName ?? config.activeProfile;
+    const targetDir = dirOverride !== undefined ? dirOverride : configRef.current.shellInstallDir;
+    const targetProfile = profileName ?? configRef.current.activeProfile;
     try {
       const [status, bks, profs, fonts] = await Promise.all([
         backend.getSystemStatus(targetDir),
@@ -166,7 +237,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       notify(String(err), 'warning');
     }
-  }, [config.activeProfile, config.shellInstallDir, notify]);
+  }, [notify]);
 
   // Initial load
   useEffect(() => {
@@ -175,8 +246,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       try {
         const loaded = await backend.loadConfig();
         if (!mounted) return;
+        configRef.current = loaded;
         setConfig(loaded);
         savedJsonRef.current = JSON.stringify(loaded);
+        dirtyRef.current = false;
+        setDirty(false);
         const out = await backend.compilePreview(loaded);
         if (!mounted) return;
         setCompiled(out);
@@ -222,67 +296,92 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, [config, ready]);
 
-  // Keyboard shortcuts: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z redo, Ctrl/Cmd+S apply
+  const computeDirty = (next: StudioConfig) =>
+    savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current;
+
   const updateConfig = useCallback((updater: (prev: StudioConfig) => StudioConfig, recordHistory = true) => {
-    setConfig((prev) => {
-      const next = updater(prev);
-      if (recordHistory) {
-        setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), prev]);
-        setFuture([]);
-      }
-      setDirty(savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current);
-      return next;
-    });
+    const prev = configRef.current;
+    const next = updater(prev);
+    if (next === prev) return;
+    configRef.current = next;
+    setConfig(next);
+    if (recordHistory) {
+      const nextPast = [...pastRef.current.slice(-(MAX_HISTORY - 1)), prev];
+      pastRef.current = nextPast;
+      futureRef.current = [];
+      setPast(nextPast);
+      setFuture([]);
+    }
+    const nextDirty = computeDirty(next);
+    dirtyRef.current = nextDirty;
+    setDirty(nextDirty);
   }, []);
 
   const replaceConfig = useCallback((next: StudioConfig, recordHistory = true) => {
-    setConfig((prev) => {
-      if (recordHistory) {
-        setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), prev]);
-        setFuture([]);
-      }
-      setDirty(savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current);
-      return next;
-    });
+    const prev = configRef.current;
+    configRef.current = next;
+    setConfig(next);
+    if (recordHistory) {
+      const nextPast = [...pastRef.current.slice(-(MAX_HISTORY - 1)), prev];
+      pastRef.current = nextPast;
+      futureRef.current = [];
+      setPast(nextPast);
+      setFuture([]);
+    }
+    const nextDirty = computeDirty(next);
+    dirtyRef.current = nextDirty;
+    setDirty(nextDirty);
   }, []);
 
   const undo = useCallback(() => {
-    setPast((p) => {
-      if (p.length === 0) return p;
-      const previous = p[p.length - 1];
-      setConfig((cur) => {
-        setFuture((f) => [cur, ...f.slice(0, MAX_HISTORY - 1)]);
-        return previous;
-      });
-      setDirty(savedJsonRef.current === null ? true : JSON.stringify(previous) !== savedJsonRef.current);
-      return p.slice(0, -1);
-    });
+    const curPast = pastRef.current;
+    if (curPast.length === 0) return;
+    const previous = curPast[curPast.length - 1];
+    const current = configRef.current;
+    const nextPast = curPast.slice(0, -1);
+    const nextFuture = [current, ...futureRef.current.slice(0, MAX_HISTORY - 1)];
+    pastRef.current = nextPast;
+    futureRef.current = nextFuture;
+    configRef.current = previous;
+    setPast(nextPast);
+    setFuture(nextFuture);
+    setConfig(previous);
+    const nextDirty = computeDirty(previous);
+    dirtyRef.current = nextDirty;
+    setDirty(nextDirty);
   }, []);
 
   const redo = useCallback(() => {
-    setFuture((f) => {
-      if (f.length === 0) return f;
-      const next = f[0];
-      setConfig((cur) => {
-        setPast((p) => [...p.slice(-(MAX_HISTORY - 1)), cur]);
-        return next;
-      });
-      setDirty(savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current);
-      return f.slice(1);
-    });
+    const curFuture = futureRef.current;
+    if (curFuture.length === 0) return;
+    const next = curFuture[0];
+    const current = configRef.current;
+    const nextPast = [...pastRef.current.slice(-(MAX_HISTORY - 1)), current];
+    const nextFuture = curFuture.slice(1);
+    pastRef.current = nextPast;
+    futureRef.current = nextFuture;
+    configRef.current = next;
+    setPast(nextPast);
+    setFuture(nextFuture);
+    setConfig(next);
+    const nextDirty = computeDirty(next);
+    dirtyRef.current = nextDirty;
+    setDirty(nextDirty);
   }, []);
 
   const applyNow = useCallback(async () => {
+    const snapshot = configRef.current;
     setApplying(true);
     try {
-      const res = await backend.applyConfig(config, config.shellInstallDir);
-      savedJsonRef.current = JSON.stringify(config);
+      const res = await backend.applyConfig(snapshot, snapshot.shellInstallDir);
+      savedJsonRef.current = JSON.stringify(snapshot);
+      dirtyRef.current = false;
       setDirty(false);
-      const out = await backend.compilePreview(config);
+      const out = await backend.compilePreview(snapshot);
       setCompiled(out);
-      setExistingFiles(await backend.readExistingFiles(Object.keys(out.files), config.shellInstallDir));
-      setBackups(await backend.listBackups(config.shellInstallDir));
-      setProfiles(await backend.listProfiles(config.activeProfile, config.shellInstallDir));
+      setExistingFiles(await backend.readExistingFiles(Object.keys(out.files), snapshot.shellInstallDir));
+      setBackups(await backend.listBackups(snapshot.shellInstallDir));
+      setProfiles(await backend.listProfiles(snapshot.activeProfile, snapshot.shellInstallDir));
       const warnSuffix = res.warnings.length ? ` (${res.warnings.length} note${res.warnings.length === 1 ? '' : 's'})` : '';
       notify(`Saved! Hold Ctrl + Right-click in File Explorer to see your changes${warnSuffix}.`, res.warnings.length ? 'warning' : 'success');
     } catch (err) {
@@ -290,83 +389,135 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setApplying(false);
     }
-  }, [config, notify]);
+  }, [notify]);
 
   const createBackupNow = useCallback(async (label: string) => {
+    const dir = configRef.current.shellInstallDir;
     try {
-      const bk = await backend.createBackup(label, config.shellInstallDir);
-      setBackups(await backend.listBackups(config.shellInstallDir));
+      const bk = await backend.createBackup(label, dir);
+      setBackups(await backend.listBackups(dir));
       notify(`Created backup snapshot "${bk.label}".`, 'success');
     } catch (err) {
       notify(`Backup failed: ${String(err)}`, 'error');
     }
-  }, [config.shellInstallDir, notify]);
+  }, [notify]);
 
   const restoreBackupNow = useCallback(async (backupId: string) => {
+    const dir = configRef.current.shellInstallDir;
     try {
-      const restored = await backend.restoreBackup(backupId, config.shellInstallDir);
-      const existing = await backend.readExistingFiles(Object.keys(compiled.files), config.shellInstallDir);
+      const restored = await backend.restoreBackup(backupId, dir);
+      const reloaded = await backend.loadConfig(dir);
+      configRef.current = reloaded;
+      setConfig(reloaded);
+      savedJsonRef.current = JSON.stringify(reloaded);
+      pastRef.current = [];
+      futureRef.current = [];
+      setPast([]);
+      setFuture([]);
+      dirtyRef.current = false;
+      setDirty(false);
+      const out = await backend.compilePreview(reloaded);
+      setCompiled(out);
+      const existing = await backend.readExistingFiles(Object.keys(out.files), dir);
       setExistingFiles(existing);
       notify(`Restored ${restored.join(', ')} from backup ${backupId}.`, 'success');
     } catch (err) {
       notify(`Restore failed: ${String(err)}`, 'error');
     }
-  }, [compiled.files, config.shellInstallDir, notify]);
+  }, [notify]);
 
   const switchProfile = useCallback(async (profileId: string) => {
+    const current = configRef.current;
     try {
-      await backend.saveConfig(config, config.shellInstallDir);
-      const loaded = await backend.loadProfile(profileId);
-      const next = loaded ? { ...loaded, activeProfile: profileId } : { ...config, activeProfile: profileId };
+      await enqueueConfigSave(current);
+      const loaded = await backend.loadProfile(profileId, current.shellInstallDir);
+      if (!loaded && profileId !== current.activeProfile) {
+        notify(`Profile "${profileId}" could not be loaded.`, 'warning');
+        return;
+      }
+      const next = loaded ? { ...loaded, activeProfile: profileId } : { ...current, activeProfile: profileId };
+      configRef.current = next;
       setConfig(next);
+      pastRef.current = [];
+      futureRef.current = [];
       setPast([]);
       setFuture([]);
-      await backend.saveConfig(next, next.shellInstallDir);
+      await enqueueConfigSave(next);
       setProfiles(await backend.listProfiles(profileId, next.shellInstallDir));
       savedJsonRef.current = JSON.stringify(next);
+      dirtyRef.current = false;
       setDirty(false);
       notify(`Switched to profile "${profileId}".`, 'info');
     } catch (err) {
       notify(`Profile switch failed: ${String(err)}`, 'error');
     }
-  }, [config, notify]);
+  }, [enqueueConfigSave, notify]);
 
   const createProfile = useCallback(async (rawName: string) => {
-    const id = rawName.trim().toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-|-$/g, '') || 'custom';
-    const next = { ...config, activeProfile: id };
-    await backend.saveConfig(next, next.shellInstallDir);
-    setConfig(next);
-    setProfiles(await backend.listProfiles(id, next.shellInstallDir));
-    notify(`Created profile "${rawName.trim()}".`, 'success');
-  }, [config, notify]);
+    const trimmed = rawName.trim();
+    const id = trimmed.toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-|-$/g, '') || 'custom';
+    const next = { ...configRef.current, activeProfile: id };
+    try {
+      await backend.saveConfig(next, next.shellInstallDir);
+      configRef.current = next;
+      setConfig(next);
+      pastRef.current = [];
+      futureRef.current = [];
+      setPast([]);
+      setFuture([]);
+      savedJsonRef.current = JSON.stringify(next);
+      dirtyRef.current = false;
+      setDirty(false);
+      setProfiles(await backend.listProfiles(id, next.shellInstallDir));
+      notify(`Created profile "${trimmed || id}".`, 'success');
+    } catch (err) {
+      notify(`Failed to create profile: ${String(err)}`, 'error');
+    }
+  }, [notify]);
+
+  const deleteProfile = useCallback(async (profileId: string) => {
+    const current = configRef.current;
+    try {
+      await backend.deleteProfile(profileId, current.shellInstallDir);
+      if (current.activeProfile === profileId) {
+        await switchProfile('default');
+      } else {
+        setProfiles(await backend.listProfiles(current.activeProfile, current.shellInstallDir));
+      }
+      notify(`Deleted profile "${profileId}".`, 'info');
+    } catch (err) {
+      notify(`Delete profile failed: ${String(err)}`, 'error');
+    }
+  }, [notify, switchProfile]);
 
   const exportConfigJson = useCallback((kind: 'full' | 'theme') => {
-    const payload = kind === 'theme' ? { kind: 'nss-theme', schemaVersion: 1, theme: config.theme } : config;
+    const current = configRef.current;
+    const payload = kind === 'theme' ? { kind: 'nss-theme', schemaVersion: 1, theme: current.theme } : current;
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = kind === 'theme' ? `${config.theme.presetId || 'custom'}.nss-theme.json` : `${config.activeProfile}.nss-profile.json`;
+    a.download = kind === 'theme' ? `${current.theme.presetId || 'custom'}.nss-theme.json` : `${current.activeProfile}.nss-profile.json`;
     a.click();
     URL.revokeObjectURL(url);
     notify(`Exported ${a.download}.`, 'success');
-  }, [config, notify]);
+  }, [notify]);
 
   const importConfigJson = useCallback((raw: string, kind: 'full' | 'theme') => {
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       if (kind === 'theme') {
-        const themeObj = parsed.theme ?? parsed;
-        if (!themeObj || typeof themeObj !== 'object' || !themeObj.name) {
+        const obj = (parsed as { theme?: Record<string, unknown> })?.theme ?? (parsed as Record<string, unknown>);
+        if (!obj || typeof obj !== 'object' || typeof obj.name !== 'string') {
           throw new Error('Invalid theme JSON file.');
         }
-        updateConfig((prev) => ({ ...prev, theme: { ...prev.theme, ...themeObj } }));
+        updateConfig((prev) => ({ ...prev, theme: { ...prev.theme, ...obj } }));
         notify('Imported theme pack.', 'success');
       } else {
-        if (!parsed.schemaVersion || !parsed.settings || !parsed.theme) {
-          throw new Error('Invalid profile JSON file.');
+        if (!isValidProfileShape(parsed)) {
+          throw new Error('Invalid profile JSON file (missing required config sections).');
         }
-        replaceConfig(parsed as StudioConfig);
+        replaceConfig(parsed);
         notify(`Imported profile "${parsed.activeProfile ?? 'imported'}".`, 'success');
       }
     } catch (err) {
@@ -375,24 +526,27 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   }, [notify, replaceConfig, updateConfig]);
 
   const setUpdatePreferences = useCallback(async (patch: Partial<UpdateSettings>) => {
-    const merged: UpdateSettings = { ...DEFAULT_UPDATE_SETTINGS, ...(config.updates ?? {}), ...patch };
-    const nextConfig: StudioConfig = { ...config, updates: merged };
+    const current = configRef.current;
+    const merged: UpdateSettings = { ...DEFAULT_UPDATE_SETTINGS, ...(current.updates ?? {}), ...patch };
+    const nextConfig: StudioConfig = { ...current, updates: merged };
+    configRef.current = nextConfig;
     setConfig(nextConfig);
-    if (savedJsonRef.current !== null && !dirty) {
+    if (savedJsonRef.current !== null && !dirtyRef.current) {
       savedJsonRef.current = JSON.stringify(nextConfig);
     }
     try {
-      await backend.saveConfig(nextConfig, nextConfig.shellInstallDir);
+      await enqueueConfigSave(nextConfig);
     } catch (err) {
       notify(`Could not save update preference: ${String(err)}`, 'warning');
     }
-  }, [config, dirty, notify]);
+  }, [enqueueConfigSave, notify]);
 
   const checkForUpdates = useCallback(async (manual = false, channelOverride?: 'stable' | 'beta') => {
-    const channel = channelOverride ?? updateSettings.channel;
+    const curUpdates = { ...DEFAULT_UPDATE_SETTINGS, ...(configRef.current.updates ?? {}) };
+    const channel = channelOverride ?? curUpdates.channel;
     setUpdateState((prev) => ({ ...prev, checking: true, error: null }));
     try {
-      const res = await backend.checkForUpdate(channel);
+      const res = await backend.checkForUpdate(channel, curUpdates.installedBuild);
       setUpdateState((prev) => ({
         ...prev,
         checking: false,
@@ -400,27 +554,24 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         error: null,
         bannerDismissed: manual ? false : prev.bannerDismissed,
       }));
-      // Persist lastCheckedAt quietly without flipping menu config dirty state
-      setConfig((prev) => {
-        const merged: UpdateSettings = {
-          ...DEFAULT_UPDATE_SETTINGS,
-          ...(prev.updates ?? {}),
-          channel,
-          lastCheckedAt: res.checkedAt,
-        };
-        const updated = { ...prev, updates: merged };
-        if (savedJsonRef.current !== null && !dirty) {
-          savedJsonRef.current = JSON.stringify(updated);
-        }
-        void backend.saveConfig(updated, updated.shellInstallDir).catch(() => {});
-        return updated;
-      });
+      // Persist lastCheckedAt quietly via serialized queue without flipping dirty state.
+      const latestCfg = configRef.current;
+      const merged: UpdateSettings = {
+        ...DEFAULT_UPDATE_SETTINGS,
+        ...(latestCfg.updates ?? {}),
+        channel,
+        lastCheckedAt: res.checkedAt,
+      };
+      const updated = { ...latestCfg, updates: merged };
+      configRef.current = updated;
+      setConfig(updated);
+      if (savedJsonRef.current !== null && !dirtyRef.current) {
+        savedJsonRef.current = JSON.stringify(updated);
+      }
+      void enqueueConfigSave(updated);
 
-      const isSkipped =
-        !manual &&
-        res.updateAvailable &&
-        updateSettings.skippedVersion &&
-        updateSettings.skippedVersion === res.latestVersion;
+      const skippedVersion = latestCfg.updates?.skippedVersion;
+      const isSkipped = !manual && res.updateAvailable && skippedVersion && skippedVersion === res.latestVersion;
 
       if (manual) {
         if (res.updateAvailable) {
@@ -438,11 +589,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         notify(`Update check failed: ${msg}`, 'error');
       }
     }
-  }, [dirty, notify, updateSettings.channel, updateSettings.skippedVersion]);
+  }, [enqueueConfigSave, notify]);
 
   const installAvailableUpdate = useCallback(async () => {
     const res = updateState.result;
-    if (!res || !res.assetUrl || !res.assetName) {
+    if (!res || !res.assetName) {
       notify('No compatible Windows installer found for this release.', 'error');
       return;
     }
@@ -462,15 +613,14 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     }));
     try {
       await backend.downloadAndInstallUpdate(
-        res.assetUrl,
+        res.channel,
         res.assetName,
-        res.expectedSha256,
         (event) => setUpdateState((prev) => ({ ...prev, progress: event })),
       );
       if (previewMode) {
         notify('Preview mode verified update flow cleanly.', 'success');
-        setUpdateState((prev) => ({ ...prev, installing: false }));
       }
+      setUpdateState((prev) => ({ ...prev, installing: false }));
     } catch (err) {
       const msg = String(err);
       setUpdateState((prev) => ({
@@ -524,6 +674,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [checkForUpdates, ready, updateSettings.autoCheck, updateSettings.lastCheckedAt]);
 
+  // Global keyboard shortcuts (never hijack CodeMirror or text inputs)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
@@ -531,19 +682,46 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       if (key === 's') {
         e.preventDefault();
         void applyNow();
-      } else if (key === 'z' && !e.shiftKey && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        return;
+      }
+      if (isEditableElement(document.activeElement)) return;
+      if (key === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
       } else if ((key === 'z' && e.shiftKey) || key === 'y') {
-        if (document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
-          e.preventDefault();
-          redo();
-        }
+        e.preventDefault();
+        redo();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [applyNow, redo, undo]);
+
+  const toastValue = useMemo<ToastContextValue>(
+    () => ({ toasts, notify, dismissToast }),
+    [toasts, notify, dismissToast],
+  );
+
+  const updateValue = useMemo<UpdateContextValue>(
+    () => ({
+      updateSettings,
+      updateState,
+      setUpdatePreferences,
+      checkForUpdates,
+      installAvailableUpdate,
+      dismissUpdateBanner,
+      skipUpdateVersion,
+    }),
+    [
+      updateSettings,
+      updateState,
+      setUpdatePreferences,
+      checkForUpdates,
+      installAvailableUpdate,
+      dismissUpdateBanner,
+      skipUpdateVersion,
+    ],
+  );
 
   const value = useMemo<StudioContextValue>(() => ({
     ready,
@@ -564,37 +742,47 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     backups,
     profiles,
     systemFonts,
-    toasts,
-    notify,
-    dismissToast,
-    refreshSystem: () => refreshSystem(),
+    refreshSystem,
     applyNow,
     createBackupNow,
     restoreBackupNow,
     switchProfile,
     createProfile,
+    deleteProfile,
     exportConfigJson,
     importConfigJson,
     uiTheme,
     setUiTheme,
     previewMode,
-    updateSettings,
-    updateState,
-    setUpdatePreferences,
-    checkForUpdates,
-    installAvailableUpdate,
-    dismissUpdateBanner,
-    skipUpdateVersion,
+    ...toastValue,
+    ...updateValue,
   }), [
     ready, config, activePage, updateConfig, replaceConfig, past.length, future.length,
     undo, redo, dirty, applying, compiled, existingFiles, systemStatus, backups, profiles,
-    systemFonts, toasts, notify, dismissToast, refreshSystem, applyNow, createBackupNow,
-    restoreBackupNow, switchProfile, createProfile, exportConfigJson, importConfigJson,
-    uiTheme, previewMode, updateSettings, updateState, setUpdatePreferences,
-    checkForUpdates, installAvailableUpdate, dismissUpdateBanner, skipUpdateVersion,
+    systemFonts, refreshSystem, applyNow, createBackupNow, restoreBackupNow, switchProfile,
+    createProfile, deleteProfile, exportConfigJson, importConfigJson, uiTheme, previewMode,
+    toastValue, updateValue,
   ]);
 
-  return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;
+  return (
+    <ToastContext.Provider value={toastValue}>
+      <UpdateContext.Provider value={updateValue}>
+        <StudioContext.Provider value={value}>{children}</StudioContext.Provider>
+      </UpdateContext.Provider>
+    </ToastContext.Provider>
+  );
+}
+
+export function useToasts(): ToastContextValue {
+  const ctx = useContext(ToastContext);
+  if (!ctx) throw new Error('useToasts must be used inside StudioProvider');
+  return ctx;
+}
+
+export function useUpdater(): UpdateContextValue {
+  const ctx = useContext(UpdateContext);
+  if (!ctx) throw new Error('useUpdater must be used inside StudioProvider');
+  return ctx;
 }
 
 export function useStudio(): StudioContextValue {
