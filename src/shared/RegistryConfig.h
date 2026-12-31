@@ -4,14 +4,18 @@ namespace Nilesoft
 {
 	struct REGOP
 	{
-		bool REGISTER;
-		bool UNREGISTER;
-		bool TREAT;
-		bool CONTEXTMENU;
-		bool FOLDEREXTENSIONS;
-		bool ICONOVERLAY;
-		bool RESTART;
-		bool SILENT;
+		bool REGISTER{};
+		bool UNREGISTER{};
+		bool TREAT{};
+		bool TREAT_ON{};
+		bool TREAT_OFF{};
+		bool FORCE_ON{};
+		bool FORCE_OFF{};
+		bool CONTEXTMENU{};
+		bool FOLDEREXTENSIONS{};
+		bool ICONOVERLAY{};
+		bool RESTART{};
+		bool SILENT{};
 	};
 
 	class RegistryConfig
@@ -100,6 +104,34 @@ namespace Nilesoft
 				return ret;
 			}
 
+			static bool RegisterFolderExtensions(const wchar_t *dllPath, bool bRegister)
+			{
+				if(!bRegister)
+				{
+					bool removedKey = Registry::DeleteSubKey(HKLM, HKLM_DRIVE_FolderExtensions);
+					bool removedClsid = Registry::DeleteSubKey(HKCR, L"CLSID\\" CLS_FolderExtensions);
+					return removedKey || removedClsid || !IsFolderExtensions();
+				}
+
+				if(!dllPath || !dllPath[0] || !::IsWindows7OrGreater())
+					return false;
+
+				if(RegisterInprocServer(dllPath, CLS_FolderExtensions, APP_COMP_NAME))
+				{
+					auto key = Registry::LocalMachine.CreateSubKey(HKLM_DRIVE_FolderExtensions, false);
+					if(key)
+					{
+						bool ok = key.SetString(nullptr, APP_COMP_NAME);
+						ok = key.SetInt(L"DriveMask", 0xff) && ok;
+						key.Close();
+						if(ok)
+							return true;
+					}
+					Registry::DeleteSubKey(HKCR, L"CLSID\\" CLS_FolderExtensions);
+				}
+				return false;
+			}
+
 			// Require admininstrator's rights!
 			static bool Register(const wchar_t *dllPath, REGOP reg)
 			{
@@ -113,22 +145,8 @@ namespace Nilesoft
 
 				if(reg.FOLDEREXTENSIONS)
 				{
-					if(RegisterInprocServer(dllPath, CLS_FolderExtensions, APP_COMP_NAME))
-					{
+					if(RegisterFolderExtensions(dllPath, true))
 						ret++;
-						auto key = Registry::LocalMachine.CreateSubKey(HKLM_DRIVE_FolderExtensions, false);
-						if(key)
-						{
-							ret += key.SetString(nullptr, APP_COMP_NAME);
-							ret += key.SetInt(L"DriveMask", 0xff);
-							key.Close();
-						}
-						else
-						{
-							Registry::DeleteSubKey(HKCR, L"CLSID\\" CLS_FolderExtensions);
-							ret = 0;
-						}
-					}
 				}
 				
 				if(reg.ICONOVERLAY)
@@ -179,7 +197,7 @@ namespace Nilesoft
 				int ret = 0;
 
 				ret += Registry::DeleteSubKey(HKCR, L"CLSID\\" CLS_FolderExtensions);
-				//ret += Registry::DeleteSubKey(HKLM, HKLM_DRIVE_FolderExtensions);
+				ret += Registry::DeleteSubKey(HKLM, HKLM_DRIVE_FolderExtensions);
 
 				ret += Registry::DeleteSubKey(HKLM, HKLM_ICONOVERLAY);
 				// unregister COM-object Delete the HKCR\CLSID\{<CLSID>} key.

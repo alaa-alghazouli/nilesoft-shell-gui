@@ -34,8 +34,8 @@ export function createDefaultTheme(): ThemeConfig {
     view: 'auto',
     background: {
       color: 'auto',
-      opacity: 'auto',
-      effect: 'auto',
+      opacity: 100,
+      effect: 0,
       tintColor: null,
       image: null,
       gradient: null,
@@ -56,7 +56,7 @@ export function createDefaultTheme(): ThemeConfig {
       color: null,
       opacity: null,
       radius: null,
-      padding: null,
+      padding: [0, 0, 0, 0],
     },
     shadow: {
       enabled: true,
@@ -640,8 +640,8 @@ export function createDefaultConfig(): GuiConfig {
         customWhere: null,
       },
       modify: {
-        enabled: true,
-        image: 1,
+        enabled: false,
+        image: 0,
         title: true,
         visibility: true,
         parent: true,

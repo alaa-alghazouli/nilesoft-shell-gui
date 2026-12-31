@@ -20,6 +20,11 @@ import { GuiProvider, useGui } from './state/store';
 import { LiveMenuPreview } from './components/LiveMenuPreview';
 import { InfoHint } from './components/InfoHint';
 import { ReleaseNotesDialog, UpdateBanner } from './components/UpdateUi';
+import {
+  ExplorerRestartBanner,
+  ExplorerRestartDialog,
+  RestoreDefaultDialog,
+} from './components/ExplorerRestartModal';
 import { languagesCatalog } from './lib/catalogs';
 import { PREVIEW_CONTEXT_GROUPS, PREVIEW_CONTEXTS } from './lib/windowsMenus';
 import type { PageId } from './types/schema';
@@ -249,6 +254,8 @@ function GuiShell() {
         />
       )}
 
+      <ExplorerRestartBanner />
+
       {/* Body: Collapsible Left Real-Time Preview Rail + Scrollable Right Workspace */}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {previewOpen && (
@@ -400,6 +407,9 @@ function GuiShell() {
         }}
         onClose={() => setReleaseNotesOpen(false)}
       />
+
+      <ExplorerRestartDialog />
+      <RestoreDefaultDialog />
 
       {/* Live Region Toasts */}
       <div

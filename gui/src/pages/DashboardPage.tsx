@@ -30,6 +30,11 @@ export function DashboardPage() {
     backups,
     profiles,
     refreshSystem,
+    explorerRestart,
+    restartingExplorer,
+    requireExplorerRestart,
+    restartExplorerNow,
+    openRestoreDefaultDialog,
     createBackupNow,
     restoreBackupNow,
     switchProfile,
@@ -45,13 +50,34 @@ export function DashboardPage() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const runAction = async (label: string, args: string[], elevate = true) => {
+  const runAction = async (
+    label: string,
+    args: string[],
+    opts?: {
+      elevate?: boolean;
+      restartReason?: string;
+      verify?: (after: Awaited<ReturnType<typeof refreshSystem>>) => string | null;
+    },
+  ) => {
+    const elevate = opts?.elevate ?? true;
     setBusyAction(label);
     try {
       const fullArgs = silent && !args.includes('-silent') ? [...args, '-silent'] : args;
       const res = await backend.runShellCli(fullArgs, elevate, config.shellInstallDir);
-      await refreshSystem();
-      notify(res.stdout || `${label} completed.`, res.success ? 'success' : 'error');
+      const after = await refreshSystem();
+      const verifyError = res.success && opts?.verify ? opts.verify(after) : null;
+      if (!res.success || verifyError) {
+        notify(
+          verifyError || res.stderr || res.stdout || `${label} did not complete. Make sure you approve the Administrator prompt.`,
+          'error',
+        );
+        return;
+      }
+      if (opts?.restartReason) {
+        requireExplorerRestart(opts.restartReason);
+      } else {
+        notify(res.stdout || `${label} completed.`, 'success');
+      }
     } catch (err) {
       notify(String(err), 'error');
     } finally {
@@ -180,7 +206,15 @@ export function DashboardPage() {
               type="button"
               className="gui-action-tile gui-action-tile-primary h-full w-full"
               disabled={busyAction !== null}
-              onClick={() => void runAction('Turn On Shell', ['-register', '-treat'])}
+              onClick={() =>
+                void runAction('Turn On Shell', ['-register'], {
+                  restartReason: 'Nilesoft Shell has been enabled for File Explorer.',
+                  verify: (after) =>
+                    after && !after.com.contextMenu
+                      ? 'Could not enable Nilesoft Shell. Please approve the Administrator prompt and try again.'
+                      : null,
+                })
+              }
             >
               <Power size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
               <span className="text-sm font-semibold">
@@ -193,16 +227,39 @@ export function DashboardPage() {
 
             <button
               type="button"
-              className="gui-action-tile gui-action-tile-danger h-full w-full"
+              className="gui-action-tile h-full w-full"
               disabled={busyAction !== null}
-              onClick={() => void runAction('Turn Off Shell', ['-unregister'])}
+              onClick={() =>
+                void runAction('Turn Off Shell', ['-unregister'], {
+                  restartReason: 'Nilesoft Shell has been disabled from File Explorer.',
+                  verify: (after) =>
+                    after && after.com.contextMenu
+                      ? 'Could not disable Nilesoft Shell. Please approve the Administrator prompt and try again.'
+                      : null,
+                })
+              }
             >
-              <PowerOff size={16} style={{ color: 'var(--status-err)' }} aria-hidden="true" />
-              <span className="text-sm font-semibold" style={{ color: 'var(--status-err)' }}>
+              <PowerOff size={16} style={{ color: 'var(--status-warn)' }} aria-hidden="true" />
+              <span className="text-sm font-semibold">
                 {busyAction === 'Turn Off Shell' ? 'Turning Off…' : 'Turn Off Shell'}
               </span>
               <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                Restore default Windows menu safely
+                Pause custom menu handlers
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="gui-action-tile gui-action-tile-danger h-full w-full"
+              disabled={busyAction !== null}
+              onClick={openRestoreDefaultDialog}
+            >
+              <RotateCcw size={16} style={{ color: 'var(--status-err)' }} aria-hidden="true" />
+              <span className="text-sm font-semibold" style={{ color: 'var(--status-err)' }}>
+                Restore Windows Default
+              </span>
+              <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                Remove all hooks &amp; Win11 override
               </span>
             </button>
 
@@ -210,7 +267,22 @@ export function DashboardPage() {
               type="button"
               className="gui-action-tile h-full w-full"
               disabled={busyAction !== null}
-              onClick={() => void runAction('Toggle Win11 Full Menu', ['-treat'])}
+              onClick={() => {
+                const targetOn = !win11FullMenuOn;
+                void runAction(
+                  targetOn ? 'Enable Win11 Full Menu' : 'Restore Win11 Show more options',
+                  [targetOn ? '-treat-on' : '-treat-off'],
+                  {
+                    restartReason: targetOn
+                      ? 'Windows 11 full classic context menu has been turned On.'
+                      : 'Windows 11 modern menu ("Show more options") has been restored.',
+                    verify: (after) =>
+                      after && after.com.win11ClassicOverride !== targetOn
+                        ? `Could not turn Win11 Full Menu ${targetOn ? 'On' : 'Off'}. Please approve the Administrator prompt and try again.`
+                        : null,
+                  },
+                );
+              }}
             >
               <div className="flex w-full items-center justify-between gap-2">
                 <LayoutGrid size={16} style={{ color: win11FullMenuOn ? 'var(--status-ok)' : 'var(--accent)' }} aria-hidden="true" />
@@ -227,10 +299,12 @@ export function DashboardPage() {
                 </span>
               </div>
               <span className="text-sm font-semibold">
-                {busyAction === 'Toggle Win11 Full Menu' ? 'Updating…' : 'Win11 Full Menu'}
+                {busyAction === 'Enable Win11 Full Menu' || busyAction === 'Restore Win11 Show more options'
+                  ? 'Updating…'
+                  : 'Win11 Full Menu'}
               </span>
               <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                Skip &ldquo;Show more options&rdquo; click
+                {win11FullMenuOn ? 'Click to restore "Show more options"' : 'Skip "Show more options" click'}
               </span>
             </button>
 
@@ -238,7 +312,22 @@ export function DashboardPage() {
               type="button"
               className="gui-action-tile h-full w-full"
               disabled={busyAction !== null}
-              onClick={() => void runAction('Drive Menu Support', ['-force'])}
+              onClick={() => {
+                const targetOn = !driveSupportOn;
+                void runAction(
+                  targetOn ? 'Enable Drive Support' : 'Disable Drive Support',
+                  [targetOn ? '-force-on' : '-force-off'],
+                  {
+                    restartReason: targetOn
+                      ? 'Drive menu support has been turned On.'
+                      : 'Drive menu support has been turned Off.',
+                    verify: (after) =>
+                      after && after.com.folderExtensions !== targetOn
+                        ? `Could not turn Drive Support ${targetOn ? 'On' : 'Off'}. Please approve the Administrator prompt and try again.`
+                        : null,
+                  },
+                );
+              }}
             >
               <div className="flex w-full items-center justify-between gap-2">
                 <HardDrive size={16} style={{ color: driveSupportOn ? 'var(--status-ok)' : 'var(--text-muted)' }} aria-hidden="true" />
@@ -255,7 +344,9 @@ export function DashboardPage() {
                 </span>
               </div>
               <span className="text-sm font-semibold">
-                {busyAction === 'Drive Menu Support' ? 'Updating…' : 'Drive Support'}
+                {busyAction === 'Enable Drive Support' || busyAction === 'Disable Drive Support'
+                  ? 'Updating…'
+                  : 'Drive Support'}
               </span>
               <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
                 Extra hooks for drives (optional)
@@ -265,21 +356,47 @@ export function DashboardPage() {
             <button
               type="button"
               className="gui-action-tile h-full w-full"
-              disabled={busyAction !== null}
-              onClick={() => void runAction('Restart Explorer', ['-restart'], false)}
+              disabled={busyAction !== null || restartingExplorer}
+              style={
+                explorerRestart
+                  ? {
+                      borderColor: 'color-mix(in oklab, var(--status-warn) 55%, var(--border-color))',
+                      background: 'color-mix(in oklab, var(--status-warn) 10%, var(--surface-elevated))',
+                    }
+                  : undefined
+              }
+              onClick={() => void restartExplorerNow()}
             >
-              <RefreshCw size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+              <div className="flex w-full items-center justify-between gap-2">
+                <RefreshCw
+                  size={16}
+                  className={restartingExplorer ? 'animate-spin' : undefined}
+                  style={{ color: explorerRestart ? 'var(--status-warn)' : 'var(--accent)' }}
+                  aria-hidden="true"
+                />
+                {explorerRestart && (
+                  <span
+                    className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      background: 'color-mix(in oklab, var(--status-warn) 18%, transparent)',
+                      color: 'var(--status-warn)',
+                    }}
+                  >
+                    Needed
+                  </span>
+                )}
+              </div>
               <span className="text-sm font-semibold">
-                {busyAction === 'Restart Explorer' ? 'Restarting…' : 'Restart Explorer'}
+                {restartingExplorer ? 'Restarting…' : 'Restart Explorer'}
               </span>
               <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                Refresh taskbar &amp; menu changes
+                {explorerRestart ? 'Click to apply pending changes' : 'Refresh taskbar & menu changes'}
               </span>
             </button>
 
             <button
               type="button"
-              className="gui-action-tile h-full w-full"
+              className="gui-action-tile h-full w-full sm:col-span-2 lg:col-span-3"
               disabled={!systemStatus?.shellDir}
               onClick={async () => {
                 if (!systemStatus?.shellDir) {
@@ -295,9 +412,9 @@ export function DashboardPage() {
               }}
             >
               <FolderOpen size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-              <span className="text-sm font-semibold">Open Folder</span>
+              <span className="text-sm font-semibold">Open Install Folder</span>
               <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                Browse files &amp; backups
+                Browse shell files, imports &amp; backups
               </span>
             </button>
           </div>

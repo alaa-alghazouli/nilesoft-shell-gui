@@ -2,6 +2,29 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.1] - 2026-12-31
+
+### Added
+- **Restore Windows Default Context Menu:** Added a dedicated **Restore Windows Default** button on both `Home` and `Settings` with a confirmation dialog that saves a backup snapshot, unregisters all COM handlers (context menu, icon overlay, drive extensions), removes `.nss` file association, clears Windows 11 `TreatAs` overrides in both `HKCR` and `HKCU`, and optionally resets app config to clean defaults.
+- **Explorer Restart Prompt & Banner:** Added a global **Restart Windows Explorer** dialog and sticky warning banner (`ExplorerRestartModal.tsx`) triggered after enabling/disabling Shell, restoring Windows defaults, toggling Win11 Full Menu / Drive Support, or running modifying `shell.exe` CLI commands in `Developer`. Also highlights the **Restart Explorer** action tile whenever a restart is pending.
+- **Explicit `shell.exe` toggle flags:** Added `-treat-on`, `-treat-off`, `-force-on`, and `-force-off` flags (plus standalone `-treat` and `-force` toggling) and allowlisted them in the Rust backend.
+
+### Fixed
+- **Neutral, solid defaults on fresh installs:** Updated `stage_shell.py` (`CLEAN_SHELL_NSS`), Rust `GuiConfig::default()`, and TypeScript `createDefaultConfig()` to default to `modify.enabled = false`, `modify.image = 0`, `background.opacity = 100`, `background.effect = 0`, and `border.padding = 0`, keeping menus solid with no unwanted changes or padding gaps when Shell is enabled.
+- **Context menu transparency and empty top/bottom spacing (`shell.dll`):**
+  - Fixed `WM_NCCALCSIZE` in `src/dll/src/ContextMenu.cpp` to subtract `border.size + border.padding` from `right`/`bottom` instead of adding it outward.
+  - Stripped leading separators and top `sep` flags in `OnInitMenuPopup` symmetrically with trailing separators.
+  - Raised default Acrylic tint alpha from `0x40` (25%) to `0xCC` (~80%) in `src/dll/src/Include/Theme.h` so transparent themes stay readable over other windows.
+- **Stuck Windows 11 "Show more options" & Drive Support toggles (`shell.exe`):**
+  - Stopped **Turn On Shell** from silently passing `-treat` and overriding Windows 11's modern menu.
+  - Fixed `shell.exe` exit codes (`0` on success, `1` on failure) so Rust `status.success()` reports accurately.
+  - Fixed `disable_modern(false)` to delete `TreatAs` from `HKCU`, `HKLM`, and `HKCR` (with permission fallback) even when Shell is already unregistered.
+  - Re-enabled removal of `HKLM\SOFTWARE\Classes\Drive\shellex\FolderExtensions\{BAE3934B-...}` during `RegistryConfig::Unregister()` and checked `HKCU`/`HKLM` in Rust status/diagnostics.
+  - Verified actual registry state after every toggle action and surfaced clear error messages if UAC was declined or a key did not change.
+
+### Dependencies
+- Includes Dependabot upgrades for frontend packages (`typescript 7.1.2`, `vite 8.4.6`, `vitest 5.1.2`) and Rust crates.
+
 ## [0.2.0] - 2026-12-31
 
 ### Highlights

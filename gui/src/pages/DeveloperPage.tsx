@@ -46,7 +46,7 @@ function parseCliArgs(input: string): string[] {
 }
 
 export function DeveloperPage() {
-  const { config, updateConfig, compiled, existingFiles, notify } = useGui();
+  const { config, updateConfig, compiled, existingFiles, refreshSystem, requireExplorerRestart, notify } = useGui();
   const [tab, setTab] = useState<DevTab>('preview');
   const fileNames = useMemo(() => Object.keys(compiled.files).sort(), [compiled.files]);
   const [selectedFile, setSelectedFile] = useState(fileNames[0] ?? 'shell.nss');
@@ -485,6 +485,28 @@ export function DeveloperPage() {
                       const args = parseCliArgs(cliArgs.trim());
                       const res = await backend.runShellCli(args, true, config.shellInstallDir);
                       setCliOut(`$ ${res.commandLine}\n${res.stdout}${res.stderr}`);
+                      await refreshSystem();
+                      const lower = args.map((a) => a.toLowerCase());
+                      const needsRestart =
+                        res.success &&
+                        !lower.includes('-restart') &&
+                        lower.some((a) =>
+                          [
+                            '-register',
+                            '-unregister',
+                            '-enable',
+                            '-disable',
+                            '-treat',
+                            '-treat-on',
+                            '-treat-off',
+                            '-force',
+                            '-force-on',
+                            '-force-off',
+                          ].includes(a),
+                        );
+                      if (needsRestart) {
+                        requireExplorerRestart(`Applied shell.exe ${args.join(' ')}.`);
+                      }
                     } catch (err) {
                       setCliOut(String(err));
                     }

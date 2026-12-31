@@ -10,6 +10,7 @@ import {
   Loader2,
   Plus,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
@@ -42,6 +43,7 @@ export function SettingsPage() {
     setUiTheme,
     systemStatus,
     refreshSystem,
+    openRestoreDefaultDialog,
     updateSettings,
     updateState,
     setUpdatePreferences,
@@ -81,7 +83,7 @@ export function SettingsPage() {
               <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 <span>Software Updates</span>
                 <span className="gui-pill font-mono text-[10px]">
-                  v{updateState.result?.currentVersion ?? '0.2.0'} · {systemStatus?.arch ?? 'x64'}
+                  v{updateState.result?.currentVersion ?? '0.2.1'} · {systemStatus?.arch ?? 'x64'}
                 </span>
                 {updateState.checking ? (
                   <span className="gui-pill" style={{ color: 'var(--accent)', borderColor: 'color-mix(in oklab, var(--accent) 35%, var(--border-color))', background: 'var(--accent-soft)' }}>
@@ -916,6 +918,32 @@ export function SettingsPage() {
             </div>
           )}
         </div>
+      </section>
+
+      {/* Restore Windows Default Context Menu */}
+      <section aria-label="Restore Windows Default Context Menu" className="gui-card flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="flex items-start gap-3">
+          <RotateCcw size={20} style={{ color: 'var(--status-err)' }} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <div>
+            <h2 className="text-sm font-semibold">Restore Windows Default Context Menu</h2>
+            <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+              Unregisters Nilesoft Shell, removes the Windows 11 &ldquo;Show more options&rdquo; override, saves a backup snapshot, and prompts you to restart Explorer.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="gui-btn shrink-0 text-xs font-semibold"
+          onClick={openRestoreDefaultDialog}
+          style={{
+            borderColor: 'color-mix(in oklab, var(--status-err) 55%, var(--border-color))',
+            background: 'color-mix(in oklab, var(--status-err) 10%, transparent)',
+            color: 'var(--status-err)',
+          }}
+        >
+          <RotateCcw size={14} aria-hidden="true" />
+          <span>Restore Windows Default</span>
+        </button>
       </section>
       </div>
     </div>

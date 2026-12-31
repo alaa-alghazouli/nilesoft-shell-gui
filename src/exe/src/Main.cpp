@@ -185,53 +185,76 @@ bool SetPermissions(HKEY root, const wchar_t *subkey, REGSAM reg_view = KEY_WOW6
 	return res;
 }
 
-//RRF_RT_REG_SZ | RRF_RT_REG_MULTI_SZ | RRF_RT_REG_EXPAND_SZ | RRF_NOEXPAND
-void disable_modern(bool _register)
+bool is_modern_disabled()
 {
+	string clsid = string::ToString(IID_FileExplorerContextMenu, 2);
+	string hkcr_treat;
+	hkcr_treat.format(L"CLSID\\%s\\TreatAs", clsid.c_str());
+	string hkcu_treat;
+	hkcu_treat.format(L"Software\\Classes\\CLSID\\%s\\TreatAs", clsid.c_str());
+	return Registry::Exists(HKCR, hkcr_treat, KEY_WOW64_64KEY) ||
+		Registry::Exists(HKCU, hkcu_treat, KEY_WOW64_64KEY);
+}
+
+//RRF_RT_REG_SZ | RRF_RT_REG_MULTI_SZ | RRF_RT_REG_EXPAND_SZ | RRF_NOEXPAND
+bool disable_modern(bool _register)
+{
+	string clsid = string::ToString(IID_FileExplorerContextMenu, 2);
 	string k;
-	k.format(L"CLSID\\%s", string::ToString(IID_FileExplorerContextMenu, 2).c_str());
-	auto setval = [=](auto reg)->LSTATUS
+	k.format(L"CLSID\\%s", clsid.c_str());
+	string treat_key;
+	treat_key.format(L"CLSID\\%s\\TreatAs", clsid.c_str());
+	string hkcu_treat_key;
+	hkcu_treat_key.format(L"Software\\Classes\\CLSID\\%s\\TreatAs", clsid.c_str());
+	string hklm_treat_key;
+	hklm_treat_key.format(L"SOFTWARE\\Classes\\CLSID\\%s\\TreatAs", clsid.c_str());
+
+	auto setval = [&](bool reg) -> LSTATUS
 	{
-		auto_regkey key{};
-		auto res = ::RegOpenKeyExW(HKEY_CLASSES_ROOT, k, 0, KEY_CREATE_SUB_KEY | KEY_WOW64_64KEY, key);
-		if(res == ERROR_SUCCESS)
+		if(reg)
 		{
-			auto treatAs = L"TreatAs";
-			if(reg)
+			auto_regkey key{};
+			auto res = ::RegOpenKeyExW(HKEY_CLASSES_ROOT, k, 0, KEY_CREATE_SUB_KEY | KEY_WOW64_64KEY, key);
+			if(res == ERROR_SUCCESS)
 			{
 				auto_regkey subkey;
-				res = key.create_key(treatAs, subkey, KEY_SET_VALUE | KEY_WOW64_64KEY);
+				res = key.create_key(L"TreatAs", subkey, KEY_SET_VALUE | KEY_WOW64_64KEY);
 				if(res == ERROR_SUCCESS)
 				{
-					//IID_ExplorerHostCreator
 					string treatas = CLS_ContextMenu;
 					res = subkey.set_value(nullptr, REG_SZ,
 										   reinterpret_cast<const uint8_t *>(treatas.c_str()),
-										   treatas.length<int>() * sizeof(wchar_t));
+										   (treatas.length<int>() + 1) * sizeof(wchar_t));
 				}
 			}
-			else
-			{
-				key.delete_key(treatAs);
-			}
+			return res;
 		}
-		return res;
+		else
+		{
+			// Remove from both HKCU and HKLM/HKCR so no override remains stuck on Windows 11.
+			::RegDeleteTreeW(HKEY_CURRENT_USER, hkcu_treat_key);
+			auto res = ::RegDeleteTreeW(HKEY_LOCAL_MACHINE, hklm_treat_key);
+			if(res == ERROR_FILE_NOT_FOUND || res == ERROR_PATH_NOT_FOUND)
+				res = ERROR_SUCCESS;
+			auto res_hkcr = ::RegDeleteTreeW(HKEY_CLASSES_ROOT, treat_key);
+			if(res_hkcr == ERROR_FILE_NOT_FOUND || res_hkcr == ERROR_PATH_NOT_FOUND)
+				res_hkcr = ERROR_SUCCESS;
+			if(res == ERROR_ACCESS_DENIED || res_hkcr == ERROR_ACCESS_DENIED)
+				return ERROR_ACCESS_DENIED;
+			return (res == ERROR_SUCCESS && res_hkcr == ERROR_SUCCESS) ? ERROR_SUCCESS : (res != ERROR_SUCCESS ? res : res_hkcr);
+		}
 	};
 
+	auto res = setval(_register);
 	//E_ACCESSDENIED, OLE_E_NOTRUNNING, WS_E_ENDPOINT_ACCESS_DENIED
-	if(setval(_register) == ERROR_ACCESS_DENIED)
+	if(res == ERROR_ACCESS_DENIED)
 	{
-		if(SetPermissions(HKEY_CLASSES_ROOT, k.c_str()))
-			setval(_register);
+		string hklm_k;
+		hklm_k.format(L"SOFTWARE\\Classes\\CLSID\\%s", clsid.c_str());
+		if(SetPermissions(HKEY_CLASSES_ROOT, k.c_str()) || SetPermissions(HKEY_LOCAL_MACHINE, hklm_k.c_str()))
+			res = setval(_register);
 	}
-	/*
-	IID treatAs{};
-	auto hres = ::CoGetTreatAsClass(IID_WindowsUIFileExplorer, &treatAs);
-	if(_register && treatAs != IID_ContextMenu)
-		hres = ::CoTreatAsClass(IID_WindowsUIFileExplorer, IID_ContextMenu);
-	else if(S_OK == hres && treatAs == IID_ContextMenu)
-		hres = ::CoTreatAsClass(IID_WindowsUIFileExplorer, GUID_NULL);
-	*/
+	return res == ERROR_SUCCESS;
 }
 
 //printf("Please wait shell we'll process your command \n");
@@ -274,7 +297,10 @@ bool Registration(REGOP reg)
 
 		string msg;
 
-		if(reg.REGISTER || reg.UNREGISTER)
+		bool has_treat_op = reg.TREAT || reg.TREAT_ON || reg.TREAT_OFF;
+		bool has_force_op = reg.FOLDEREXTENSIONS || reg.FORCE_ON || reg.FORCE_OFF;
+
+		if(reg.REGISTER || reg.UNREGISTER || has_treat_op || has_force_op)
 		{
 			if(!is_elevated)
 			{
@@ -295,6 +321,7 @@ bool Registration(REGOP reg)
 
 				REGOP regop;
 				regop.CONTEXTMENU = regop.ICONOVERLAY = true;
+				regop.FOLDEREXTENSIONS = reg.FOLDEREXTENSIONS || reg.FORCE_ON;
 
 				if(!RegistryConfig::Register(dll_path, regop))
 				{
@@ -308,23 +335,43 @@ bool Registration(REGOP reg)
 					return false;
 				}
 				
+				if(reg.FORCE_OFF)
+					RegistryConfig::RegisterFolderExtensions(dll_path, false);
+
 // HKEY_CLASSES_ROOT\LibraryFolder\ShellEx\ContextMenuHandlers
 // HKEY_CLASSES_ROOT\LibraryFolder\background\shellex\ContextMenuHandlers
 				// is windows 11 or later
-				if(ver->IsWindows11OrGreater() && reg.TREAT)
+				if(ver->IsWindows11OrGreater())
 				{
-					//SOFTWARE\\Classes\\CLSID"
-					disable_modern(true);
+					if(reg.TREAT_OFF)
+						disable_modern(false);
+					else if(reg.TREAT || reg.TREAT_ON)
+						disable_modern(true);
 				}
 
 				msg = string::Extract(IDS_REGISTER_SUCCESS).move();
 			}
-			else
+			else if(reg.UNREGISTER)
 			{
-				if(!RegistryConfig::IsRegistered())
-					return false;
+				bool unreg_ok = false;
+				if(RegistryConfig::IsRegistered())
+				{
+					unreg_ok = RegistryConfig::Unregister();
+				}
+				else
+				{
+					// Still sweep leftover Drive FolderExtensions key if present
+					RegistryConfig::Unregister();
+					unreg_ok = true;
+				}
 
-				if(!RegistryConfig::Unregister())
+				// Always clear Win11 TreatAs override when -treat or -treat-off is requested,
+				// even if COM handlers were already unregistered.
+				bool treat_ok = true;
+				if(ver->IsWindows11OrGreater() && (reg.TREAT || reg.TREAT_OFF))
+					treat_ok = disable_modern(false);
+
+				if(!unreg_ok || !treat_ok)
 				{
 					msg = string::Extract(IDS_UNREGISTER_NOT_SUCCESS).move();
 					_log->error(msg);
@@ -336,11 +383,27 @@ bool Registration(REGOP reg)
 					return false;
 				}
 
-				// is windows 11 or later
-				if(ver->IsWindows11OrGreater() && reg.TREAT)
-					disable_modern(false);
-
 				msg = string::Extract(IDS_UNREGISTER_SUCCESS).move();
+			}
+			else
+			{
+				bool op_ok = true;
+				if(has_treat_op)
+				{
+					bool target_disable = reg.TREAT_ON ? true : (reg.TREAT_OFF ? false : !is_modern_disabled());
+					if(ver->IsWindows11OrGreater())
+						op_ok = disable_modern(target_disable) && op_ok;
+					msg = target_disable ? L"Windows 11 classic context menu enabled." : L"Windows 11 modern context menu restored.";
+				}
+				if(has_force_op)
+				{
+					bool target_enable = reg.FORCE_ON ? true : (reg.FORCE_OFF ? false : !RegistryConfig::IsFolderExtensions());
+					op_ok = RegistryConfig::RegisterFolderExtensions(dll_path, target_enable) && op_ok;
+					if(msg.empty())
+						msg = target_enable ? L"Drive menu support enabled." : L"Drive menu support disabled.";
+				}
+				if(!op_ok)
+					return false;
 			}
 
 			if(ver->IsWindows8OrGreater())
@@ -776,9 +839,25 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ LPWSTR,
                 {
 					reg.TREAT = true;
                 }
+                else if(op->has_name(L"treat-on"))
+                {
+					reg.TREAT_ON = true;
+                }
+                else if(op->has_name(L"treat-off"))
+                {
+					reg.TREAT_OFF = true;
+                }
 				else if(op->has_name({ L"f", L"force" }))
 				{
-					reg.FOLDEREXTENSIONS=true;
+					reg.FOLDEREXTENSIONS = true;
+				}
+				else if(op->has_name(L"force-on"))
+				{
+					reg.FORCE_ON = true;
+				}
+				else if(op->has_name(L"force-off"))
+				{
+					reg.FORCE_OFF = true;
 				}
                 else if(op->has_name({ L"s", L"silent" }))
                 {
@@ -805,9 +884,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ LPWSTR,
 			return 0;
 		}
 
-		if(reg.REGISTER || reg.UNREGISTER || reg.RESTART || reg.FOLDEREXTENSIONS)
+		if(reg.REGISTER || reg.UNREGISTER || reg.RESTART || reg.TREAT || reg.TREAT_ON || reg.TREAT_OFF || reg.FOLDEREXTENSIONS || reg.FORCE_ON || reg.FORCE_OFF)
 		{
-			return Register(reg);
+			return Register(reg) ? 0 : 1;
 		}
         else
         {

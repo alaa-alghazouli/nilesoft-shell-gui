@@ -83,6 +83,11 @@ interface UpdateContextValue {
   skipUpdateVersion: (version: string) => Promise<void>;
 }
 
+export interface ExplorerRestartState {
+  reason: string;
+  modalOpen: boolean;
+}
+
 interface GuiContextValue extends ToastContextValue, UpdateContextValue {
   ready: boolean;
   config: GuiConfig;
@@ -102,7 +107,18 @@ interface GuiContextValue extends ToastContextValue, UpdateContextValue {
   backups: BackupEntry[];
   profiles: ProfileEntry[];
   systemFonts: string[];
-  refreshSystem: (dirOverride?: string | null, profileName?: string) => Promise<void>;
+  refreshSystem: (dirOverride?: string | null, profileName?: string) => Promise<SystemStatus | null>;
+  explorerRestart: ExplorerRestartState | null;
+  restartingExplorer: boolean;
+  requireExplorerRestart: (reason: string, openModal?: boolean) => void;
+  dismissExplorerRestartModal: () => void;
+  dismissExplorerRestart: () => void;
+  restartExplorerNow: () => Promise<void>;
+  restoreDefaultOpen: boolean;
+  restoringDefault: boolean;
+  openRestoreDefaultDialog: () => void;
+  closeRestoreDefaultDialog: () => void;
+  restoreWindowsDefault: (resetAppConfig: boolean) => Promise<void>;
   applyNow: () => Promise<void>;
   createBackupNow: (label: string) => Promise<void>;
   restoreBackupNow: (backupId: string) => Promise<void>;
@@ -131,6 +147,10 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
   const [compiled, setCompiled] = useState<CompiledOutput>(() => compileConfigTs(createDefaultConfig()));
   const [existingFiles, setExistingFiles] = useState<Record<string, string>>({});
   const [systemStatus, setSystemStatus] = useState<SystemStatus | null>(null);
+  const [explorerRestart, setExplorerRestart] = useState<ExplorerRestartState | null>(null);
+  const [restartingExplorer, setRestartingExplorer] = useState(false);
+  const [restoreDefaultOpen, setRestoreDefaultOpen] = useState(false);
+  const [restoringDefault, setRestoringDefault] = useState(false);
   const [backups, setBackups] = useState<BackupEntry[]>([]);
   const [profiles, setProfiles] = useState<ProfileEntry[]>([]);
   const [systemFonts, setSystemFonts] = useState<string[]>(['Segoe UI', 'Consolas', 'Inter']);
@@ -217,7 +237,7 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
 
-  const refreshSystem = useCallback(async (dirOverride?: string | null, profileName?: string) => {
+  const refreshSystem = useCallback(async (dirOverride?: string | null, profileName?: string): Promise<SystemStatus | null> => {
     const targetDir = dirOverride !== undefined ? dirOverride : configRef.current.shellInstallDir;
     const targetProfile = profileName ?? configRef.current.activeProfile;
     try {
@@ -231,10 +251,113 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
       setBackups(bks);
       setProfiles(profs);
       setSystemFonts(fonts);
+      return status;
     } catch (err) {
       notify(String(err), 'warning');
+      return null;
     }
   }, [notify]);
+
+  const requireExplorerRestart = useCallback((reason: string, openModal = true) => {
+    setExplorerRestart({ reason, modalOpen: openModal });
+  }, []);
+
+  const dismissExplorerRestartModal = useCallback(() => {
+    setExplorerRestart((prev) => (prev ? { ...prev, modalOpen: false } : null));
+  }, []);
+
+  const dismissExplorerRestart = useCallback(() => {
+    setExplorerRestart(null);
+  }, []);
+
+  const restartExplorerNow = useCallback(async () => {
+    setRestartingExplorer(true);
+    try {
+      const res = await backend.runShellCli(['-restart', '-silent'], false, configRef.current.shellInstallDir);
+      if (res.success) {
+        setExplorerRestart(null);
+        await refreshSystem();
+        notify('Windows Explorer restarted — your changes are now active.', 'success');
+      } else {
+        notify(res.stderr || res.stdout || 'Failed to restart Windows Explorer.', 'error');
+      }
+    } catch (err) {
+      notify(`Failed to restart Explorer: ${String(err)}`, 'error');
+    } finally {
+      setRestartingExplorer(false);
+    }
+  }, [notify, refreshSystem]);
+
+  const openRestoreDefaultDialog = useCallback(() => {
+    setRestoreDefaultOpen(true);
+  }, []);
+
+  const closeRestoreDefaultDialog = useCallback(() => {
+    setRestoreDefaultOpen(false);
+  }, []);
+
+  const restoreWindowsDefault = useCallback(async (resetAppConfig: boolean) => {
+    const current = configRef.current;
+    const dir = current.shellInstallDir;
+    setRestoringDefault(true);
+    try {
+      // Save a backup snapshot before touching anything (ignore if directory is empty).
+      try {
+        await backend.createBackup('before-restore-default', dir);
+      } catch {
+        // non-fatal
+      }
+
+      const res = await backend.runShellCli(['-unregister', '-treat-off', '-silent'], true, dir);
+      const after = await refreshSystem(dir);
+
+      if (resetAppConfig) {
+        const clean = createDefaultConfig();
+        clean.shellInstallDir = current.shellInstallDir;
+        clean.developerMode = current.developerMode;
+        clean.updates = current.updates;
+        clean.onboardingCompleted = true;
+        await backend.applyConfig(clean, dir);
+        configRef.current = clean;
+        setConfig(clean);
+        pastRef.current = [];
+        futureRef.current = [];
+        setPast([]);
+        setFuture([]);
+        savedJsonRef.current = JSON.stringify(clean);
+        dirtyRef.current = false;
+        setDirty(false);
+        const out = await backend.compilePreview(clean);
+        setCompiled(out);
+        setExistingFiles(await backend.readExistingFiles(Object.keys(out.files), dir));
+        setBackups(await backend.listBackups(dir));
+      }
+
+      const stillActive = after
+        ? after.com.contextMenu || after.com.folderExtensions || after.com.win11ClassicOverride
+        : !res.success;
+
+      if (!res.success || stillActive) {
+        const remaining: string[] = [];
+        if (after?.com.contextMenu) remaining.push('Right-Click Menu');
+        if (after?.com.folderExtensions) remaining.push('Drive Support');
+        if (after?.com.win11ClassicOverride) remaining.push('Win11 Full Menu override');
+        const detail = remaining.length
+          ? `Still active: ${remaining.join(', ')}. Make sure you approve the Administrator (UAC) prompt.`
+          : (res.stderr || res.stdout || 'Administrator permission was declined or failed.');
+        notify(`Could not fully restore Windows defaults. ${detail}`, 'error');
+        return;
+      }
+
+      setRestoreDefaultOpen(false);
+      notify('Windows default context menu restored.', 'success');
+      requireExplorerRestart('Windows default context menu has been restored.');
+    } catch (err) {
+      notify(`Restore failed: ${String(err)}`, 'error');
+    } finally {
+      setRestoringDefault(false);
+    }
+  }, [notify, refreshSystem, requireExplorerRestart]);
 
   // Initial load
   useEffect(() => {
@@ -380,13 +503,17 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
       setBackups(await backend.listBackups(snapshot.shellInstallDir));
       setProfiles(await backend.listProfiles(snapshot.activeProfile, snapshot.shellInstallDir));
       const warnSuffix = res.warnings.length ? ` (${res.warnings.length} note${res.warnings.length === 1 ? '' : 's'})` : '';
-      notify(`Saved! Hold Ctrl + Right-click in File Explorer to see your changes${warnSuffix}.`, res.warnings.length ? 'warning' : 'success');
+      if (systemStatus?.com.contextMenu) {
+        notify(`Saved! Hold Ctrl + Right-click in File Explorer (or restart Explorer) to see your changes${warnSuffix}.`, res.warnings.length ? 'warning' : 'success');
+      } else {
+        notify(`Saved! Turn On Shell on the Home page when you're ready to activate your menu${warnSuffix}.`, res.warnings.length ? 'warning' : 'info');
+      }
     } catch (err) {
       notify(`Apply failed: ${String(err)}`, 'error');
     } finally {
       setApplying(false);
     }
-  }, [notify]);
+  }, [notify, systemStatus?.com.contextMenu]);
 
   const createBackupNow = useCallback(async (label: string) => {
     const dir = configRef.current.shellInstallDir;
@@ -740,6 +867,17 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     profiles,
     systemFonts,
     refreshSystem,
+    explorerRestart,
+    restartingExplorer,
+    requireExplorerRestart,
+    dismissExplorerRestartModal,
+    dismissExplorerRestart,
+    restartExplorerNow,
+    restoreDefaultOpen,
+    restoringDefault,
+    openRestoreDefaultDialog,
+    closeRestoreDefaultDialog,
+    restoreWindowsDefault,
     applyNow,
     createBackupNow,
     restoreBackupNow,
@@ -756,7 +894,10 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
   }), [
     ready, config, activePage, updateConfig, replaceConfig, past.length, future.length,
     undo, redo, dirty, applying, compiled, existingFiles, systemStatus, backups, profiles,
-    systemFonts, refreshSystem, applyNow, createBackupNow, restoreBackupNow, switchProfile,
+    systemFonts, refreshSystem, explorerRestart, restartingExplorer, requireExplorerRestart,
+    dismissExplorerRestartModal, dismissExplorerRestart, restartExplorerNow, restoreDefaultOpen,
+    restoringDefault, openRestoreDefaultDialog, closeRestoreDefaultDialog, restoreWindowsDefault,
+    applyNow, createBackupNow, restoreBackupNow, switchProfile,
     createProfile, deleteProfile, exportConfigJson, importConfigJson, uiTheme, previewMode,
     toastValue, updateValue,
   ]);

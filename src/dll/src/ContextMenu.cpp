@@ -1344,6 +1344,19 @@ namespace Nilesoft
 				}
 			}
 
+			// remove leading separators
+			while(!items.empty())
+			{
+				if(items.front()->is_separator())
+					items.erase(items.begin());
+				else
+				{
+					if(items.front()->is_sep_before())
+						items.front()->separator &= ~(int)Separator::Top;
+					break;
+				}
+			}
+
 			// remove duplicate separators
 			while(!items.empty())
 			{
@@ -5627,8 +5640,8 @@ namespace Nilesoft
 							//nc->lppos->flags |= SWP_NOREDRAW| SWP_NOCOPYBITS;
 							nc->rgrc[0].left += theme->border.size + theme->border.padding.left;
 							nc->rgrc[0].top += theme->border.size + theme->border.padding.top;
-							nc->rgrc[0].right += theme->border.size + theme->border.padding.right;
-							nc->rgrc[0].bottom += theme->border.size + theme->border.padding.bottom;
+							nc->rgrc[0].right -= theme->border.size + theme->border.padding.right;
+							nc->rgrc[0].bottom -= theme->border.size + theme->border.padding.bottom;
 							if(wnd->has_scroll)
 							{
 								nc->rgrc[0].top += ctx->dpi(10);

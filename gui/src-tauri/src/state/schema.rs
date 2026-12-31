@@ -725,8 +725,8 @@ impl Default for GuiConfig {
                     custom_where: None,
                 },
                 modify: ModifySettings {
-                    enabled: true,
-                    image: 1,
+                    enabled: false,
+                    image: 0,
                     title: true,
                     visibility: true,
                     parent: true,
@@ -772,8 +772,8 @@ impl Default for GuiConfig {
                 view: "auto".to_string(),
                 background: BackgroundConfig {
                     color: "auto".to_string(),
-                    opacity: AutoOrU32::Auto("auto".to_string()),
-                    effect: AutoOrU32::Auto("auto".to_string()),
+                    opacity: AutoOrU32::Num(100),
+                    effect: AutoOrU32::Num(0),
                     tint_color: None,
                     image: None,
                     gradient: None,
@@ -794,7 +794,7 @@ impl Default for GuiConfig {
                     color: None,
                     opacity: None,
                     radius: None,
-                    padding: None,
+                    padding: Some([0, 0, 0, 0]),
                 },
                 shadow: ShadowThemeConfig {
                     enabled: true,

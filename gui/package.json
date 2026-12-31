@@ -1,7 +1,7 @@
 {
   "name": "nilesoft-shell-gui",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Visual Windows app for customizing your File Explorer right-click menu with Nilesoft Shell",
   "license": "MIT",
   "repository": {

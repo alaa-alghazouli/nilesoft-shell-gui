@@ -515,7 +515,7 @@ namespace Nilesoft
 						th.border.color.a = 0x40;
 						th.background.color.a = 0x00;
 						th.background.tintcolor = th.background.color;
-						th.background.tintcolor.a = 0x40;
+						th.background.tintcolor.a = 0xCC;
 						th.back.color = { 0x00000000, 0x10FFFFFF, 0x00000000, 0x05FFFFFF };
 						th.separator.color = 0x15FFFFFF;
 					}
@@ -587,7 +587,7 @@ namespace Nilesoft
 						th.border.color.a = 0x40;
 						th.background.color.a = 0x00;
 						th.background.tintcolor = th.background.color;
-						th.background.tintcolor.a = 0x40;
+						th.background.tintcolor.a = 0xCC;
 						th.back.color.nor = 0x00000000;
 						th.back.color.nor_dis = 0x00000000;
 						th.back.color.sel.a = 0xaa;
@@ -659,7 +659,7 @@ namespace Nilesoft
 						th.border.color.a = 0x40;
 						th.background.color.a = 0x00;
 						th.background.tintcolor = th.background.color;
-						th.background.tintcolor.a = 0x40;
+						th.background.tintcolor.a = 0xCC;
 						th.back.color.nor = 0x00000000;
 						th.back.color.nor_dis = 0x00000000;
 						th.back.color.sel.a = 0xaa;
@@ -682,7 +682,7 @@ namespace Nilesoft
 						th.border.color.a = 0x40;
 						th.background.color.a = 0x00;
 						th.background.tintcolor = th.background.color;
-						th.background.tintcolor.a = 0x40;
+						th.background.tintcolor.a = 0xCC;
 						th.back.color = { 0x00000000, 0x10FFFFFF, 0x00000000, 0x05FFFFFF };
 						th.separator.color = 0x15FFFFFF;
 					}

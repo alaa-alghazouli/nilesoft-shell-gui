@@ -41,6 +41,16 @@ theme
 {
 \tname = "system"
 \tdark = auto
+\tbackground
+\t{
+\t\tcolor = auto
+\t\topacity = 100
+\t\teffect = 0
+\t}
+\tborder
+\t{
+\t\tpadding = 0
+\t}
 }
 """
 

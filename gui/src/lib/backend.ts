@@ -59,11 +59,11 @@ export const backend = {
       return invoke<SystemStatus>('get_system_status', { shellDir: shellDir ?? null });
     }
     const com = readJson(LS_PREVIEW_COM_KEY, {
-      contextMenu: true,
-      iconOverlay: true,
+      contextMenu: false,
+      iconOverlay: false,
       folderExtensions: false,
-      win11ClassicOverride: true,
-      nssAssociation: true,
+      win11ClassicOverride: false,
+      nssAssociation: false,
     });
     return {
       platform: 'windows',
@@ -262,24 +262,39 @@ export const backend = {
     }
     // Simulate state changes cleanly in Browser Preview Mode
     const com = readJson(LS_PREVIEW_COM_KEY, {
-      contextMenu: true,
-      iconOverlay: true,
+      contextMenu: false,
+      iconOverlay: false,
       folderExtensions: false,
-      win11ClassicOverride: true,
-      nssAssociation: true,
+      win11ClassicOverride: false,
+      nssAssociation: false,
     });
-    if (args.includes('-register') || args.includes('-enable')) {
+    const hasReg = args.includes('-register') || args.includes('-enable');
+    const hasUnreg = args.includes('-unregister') || args.includes('-disable');
+    if (hasReg) {
       com.contextMenu = true;
       com.iconOverlay = true;
       com.nssAssociation = true;
     }
-    if (args.includes('-unregister') || args.includes('-disable')) {
+    if (hasUnreg) {
       com.contextMenu = false;
       com.iconOverlay = false;
       com.folderExtensions = false;
+      com.nssAssociation = false;
     }
-    if (args.includes('-treat')) com.win11ClassicOverride = !com.win11ClassicOverride;
-    if (args.includes('-force')) com.folderExtensions = !com.folderExtensions;
+    if (args.includes('-treat-on')) com.win11ClassicOverride = true;
+    else if (args.includes('-treat-off')) com.win11ClassicOverride = false;
+    else if (args.includes('-treat')) {
+      if (hasReg) com.win11ClassicOverride = true;
+      else if (hasUnreg) com.win11ClassicOverride = false;
+      else com.win11ClassicOverride = !com.win11ClassicOverride;
+    }
+    if (args.includes('-force-on')) com.folderExtensions = true;
+    else if (args.includes('-force-off')) com.folderExtensions = false;
+    else if (args.includes('-force')) {
+      if (hasReg) com.folderExtensions = true;
+      else if (hasUnreg) com.folderExtensions = false;
+      else com.folderExtensions = !com.folderExtensions;
+    }
     writeJson(LS_PREVIEW_COM_KEY, com);
 
     return {
@@ -374,10 +389,10 @@ export const backend = {
       });
     }
     return {
-      currentVersion: '0.2.0',
-      latestVersion: channel === 'beta' ? '0.3.0-beta.1' : '0.2.0',
-      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.2.0',
-      tagName: channel === 'beta' ? 'latest' : 'v0.2.0',
+      currentVersion: '0.2.1',
+      latestVersion: channel === 'beta' ? '0.3.0-beta.1' : '0.2.1',
+      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.2.1',
+      tagName: channel === 'beta' ? 'latest' : 'v0.2.1',
       isPrerelease: channel === 'beta',
       updateAvailable: channel === 'beta',
       publishedAt: new Date().toISOString(),
@@ -386,10 +401,10 @@ export const backend = {
           ? '### Highlights\n- One-click over-the-air updates from GitHub Releases\n- Clean default installation that keeps Windows menus untouched\n- SHA-256 verified downloads with live progress'
           : '',
       releaseUrl: 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases',
-      assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.0_x64-setup.exe' : null,
+      assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.1_x64-setup.exe' : null,
       assetUrl:
         channel === 'beta'
-          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_GUI_0.2.0_x64-setup.exe'
+          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_GUI_0.2.1_x64-setup.exe'
           : null,
       assetSize: channel === 'beta' ? 12_480_000 : null,
       expectedSha256:
