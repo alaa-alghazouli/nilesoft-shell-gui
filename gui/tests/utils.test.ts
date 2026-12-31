@@ -7,6 +7,55 @@ import { UI_THEMES } from '../src/lib/uiThemes';
 import { validateNssTs } from '../src/lib/nssValidator';
 import { compileConfigTs } from '../src/lib/nssCompiler';
 import { createDefaultConfig, emptyConditions } from '../src/lib/defaults';
+import { appendToParent, deleteNodeById, findNodeById, findParentAndIndex, reorderInParent, updateNodeById } from '../src/lib/menuTree';
+import { matchesFind } from '../src/components/previewHelpers';
+import type { MenuTreeNode } from '../src/types/schema';
+
+describe('menuTree helpers', () => {
+  const sampleTree = (): MenuTreeNode[] => [
+    {
+      kind: 'menu',
+      id: 'm1',
+      enabled: true,
+      title: 'Tools',
+      expanded: false,
+      isDefault: false,
+      conditions: emptyConditions(),
+      children: [
+        { kind: 'item', id: 'i1', enabled: true, title: 'One', cmdType: 'cmd', cmd: 'a', admin: false, wait: false, isDefault: false, conditions: emptyConditions(), multiCommands: [] },
+        { kind: 'item', id: 'i2', enabled: true, title: 'Two', cmdType: 'cmd', cmd: 'b', admin: false, wait: false, isDefault: false, conditions: emptyConditions(), multiCommands: [] },
+      ],
+    },
+  ];
+
+  it('finds, updates, reorders, appends, and deletes nested nodes cleanly', () => {
+    const t0 = sampleTree();
+    expect(findNodeById(t0, 'i2')?.kind).toBe('item');
+    expect(findParentAndIndex(t0, 'i2')?.index).toBe(1);
+
+    const t1 = reorderInParent(t0, 'm1', 1, 0);
+    expect(findParentAndIndex(t1, 'i2')?.index).toBe(0);
+
+    const t2 = updateNodeById(t1, 'i1', (n) => (n.kind === 'item' ? { ...n, title: 'Renamed' } : n));
+    const found = findNodeById(t2, 'i1');
+    expect(found?.kind === 'item' && found.title).toBe('Renamed');
+
+    const t3 = appendToParent(t2, 'm1', { kind: 'separator', id: 's1', enabled: true, conditions: emptyConditions() });
+    expect(findParentAndIndex(t3, 's1')?.index).toBe(2);
+
+    const t4 = deleteNodeById(t3, 'i2');
+    expect(findNodeById(t4, 'i2')).toBeNull();
+  });
+});
+
+describe('matchesFind (Unicode word boundary)', () => {
+  it('matches whole words across ASCII and accented/Unicode text', () => {
+    expect(matchesFind('Pin to Quick access', 'pin', 'wholeWord')).toBe(true);
+    expect(matchesFind('Unpin from Start', 'pin', 'wholeWord')).toBe(false);
+    expect(matchesFind('Öffnen mit Editor', 'öffnen', 'wholeWord')).toBe(true);
+    expect(matchesFind('Eröffnen mit Editor', 'öffnen', 'wholeWord')).toBe(false);
+  });
+});
 
 describe('computeLineDiff (LCS)', () => {
   it('keeps unchanged trailing lines as same after an insertion at the top', () => {
