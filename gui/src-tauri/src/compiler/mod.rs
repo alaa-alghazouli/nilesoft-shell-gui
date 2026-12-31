@@ -76,8 +76,12 @@ fn compile_entry(config: &StudioConfig) -> String {
 
     if !config.language.overrides.is_empty() {
         out.push_str("\nlang\n{\n");
-        for (k, v) in &config.language.overrides {
-            out.push_str(&format!("\t{k} = {}\n", quote_smart(v)));
+        let mut keys: Vec<&String> = config.language.overrides.keys().collect();
+        keys.sort();
+        for k in keys {
+            if let Some(v) = config.language.overrides.get(k) {
+                out.push_str(&format!("\t{k} = {}\n", quote_smart(v)));
+            }
         }
         out.push_str("}\n");
     }
@@ -144,7 +148,11 @@ fn compile_settings(config: &StudioConfig) -> String {
         exclude_parts.push("!process.is_explorer".to_string());
     }
     if let Some(custom) = s.exclude.custom_where.as_deref().map(str::trim).filter(|x| !x.is_empty()) {
-        exclude_parts.push(custom.to_string());
+        if !exclude_parts.is_empty() {
+            exclude_parts.push(format!("({custom})"));
+        } else {
+            exclude_parts.push(custom.to_string());
+        }
     }
     if !exclude_parts.is_empty() {
         out.push_str(&format!("\texclude.where = {}\n", exclude_parts.join(" or ")));
@@ -360,8 +368,8 @@ fn compile_theme(config: &StudioConfig) -> String {
     if let Some(weight) = t.font.weight {
         font_lines.push(format!("\t\tweight = {}", weight.clamp(1, 9)));
     }
-    if let Some(italic) = t.font.italic {
-        font_lines.push(format!("\t\titalic = {italic}"));
+    if t.font.italic == Some(true) {
+        font_lines.push("\t\titalic = true".to_string());
     }
     if !font_lines.is_empty() {
         out.push_str("\n\tfont\n\t{\n");
@@ -522,10 +530,16 @@ fn compile_assets(assets: &[AssetDef]) -> String {
         let expr = match a.kind.as_str() {
             "svg" => quote_single(&a.value),
             "glyph" => {
-                if let Some(c) = a.color.as_deref().filter(|s| !s.is_empty()) {
-                    format!("image.glyph({}, {})", a.value.trim(), format_color(c))
+                let raw = a.value.trim();
+                let normalized = if raw.starts_with("\\u") {
+                    raw.to_string()
                 } else {
-                    format!("image.glyph({})", a.value.trim())
+                    format!("\\u{raw}")
+                };
+                if let Some(c) = a.color.as_deref().filter(|s| !s.is_empty()) {
+                    format!("image.glyph({normalized}, {})", format_color(c))
+                } else {
+                    format!("image.glyph({normalized})")
                 }
             }
             "file" => quote_backtick(&a.value),
@@ -660,7 +674,12 @@ fn compile_modify(rules: &[CleanupRule], warnings: &mut Vec<String>) -> String {
             }
         }
         if let Some(cw) = rule.custom_where.as_deref().filter(|s| !s.trim().is_empty()) {
-            where_parts.push(cw.trim().to_string());
+            let trimmed = cw.trim();
+            if !where_parts.is_empty() {
+                where_parts.push(format!("({trimmed})"));
+            } else {
+                where_parts.push(trimmed.to_string());
+            }
         }
         if !where_parts.is_empty() {
             props.push(format!("where={}", where_parts.join(" and ")));
@@ -676,7 +695,7 @@ fn compile_modify(rules: &[CleanupRule], warnings: &mut Vec<String>) -> String {
         }
         props.extend(action_props);
         if !rule.label.trim().is_empty() {
-            out.push_str(&format!("// {}\n", rule.label));
+            out.push_str(&format!("// {}\n", rule.label.trim()));
         }
         out.push_str(&format!("modify({})\n", props.join(" ")));
     }
@@ -731,7 +750,12 @@ fn compile_conditions(cond: &ConditionConfig, props: &mut Vec<String>) {
         where_parts.push(format!("package.exists({})", quote_double(pkg)));
     }
     if let Some(cw) = cond.custom_where.as_deref().filter(|s| !s.trim().is_empty()) {
-        where_parts.push(cw.trim().to_string());
+        let trimmed = cw.trim();
+        if !where_parts.is_empty() {
+            where_parts.push(format!("({trimmed})"));
+        } else {
+            where_parts.push(trimmed.to_string());
+        }
     }
     if !where_parts.is_empty() {
         props.push(format!("where=({})", where_parts.join(" and ")));
@@ -787,7 +811,10 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                     }
                 }
             }
-            if m.title.trim().is_empty() && m.title_expr.is_none() && m.image.is_none() {
+            if m.title.trim().is_empty()
+                && m.title_expr.as_deref().is_none_or(|s| s.trim().is_empty())
+                && m.image.as_ref().is_none_or(|i| i.kind == "none")
+            {
                 warnings.push(format!("Menu '{}' has neither title nor icon.", m.id));
             }
             if let Some(keys) = m.keys.as_deref().filter(|s| !s.trim().is_empty()) {
@@ -804,7 +831,7 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
             if let Some(sep) = m.sep.as_deref().filter(|s| !s.is_empty() && *s != "none") {
                 props.push(format!("sep=sep.{sep}"));
             }
-            if let Some(pos) = m.pos.as_deref().filter(|s| !s.trim().is_empty() && *s != "auto") {
+            if let Some(pos) = m.pos.as_deref().map(str::trim).filter(|s| !s.is_empty() && *s != "auto") {
                 if pos.parse::<i32>().is_ok() {
                     props.push(format!("pos={pos}"));
                 } else {
@@ -875,7 +902,7 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
             if let Some(sep) = it.sep.as_deref().filter(|s| !s.is_empty() && *s != "none") {
                 props.push(format!("sep=sep.{sep}"));
             }
-            if let Some(pos) = it.pos.as_deref().filter(|s| !s.trim().is_empty() && *s != "auto") {
+            if let Some(pos) = it.pos.as_deref().map(str::trim).filter(|s| !s.is_empty() && *s != "auto") {
                 if pos.parse::<i32>().is_ok() {
                     props.push(format!("pos={pos}"));
                 } else {
@@ -976,7 +1003,14 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                         sp.push(format!("cmd={}", quote_backtick(&step.cmd)));
                     }
                     if let Some(a) = step.args.as_deref().filter(|s| !s.trim().is_empty()) {
-                        if !is_step_shorthand {
+                        if is_step_shorthand {
+                            warnings.push(format!(
+                                "Item '{}' step {} omitted args= because '{}' already carries command arguments (Properties.cpp).",
+                                it.id,
+                                i + 1,
+                                step.cmd_type
+                            ));
+                        } else {
                             sp.push(format!("args={}", quote_backtick(a)));
                         }
                     }

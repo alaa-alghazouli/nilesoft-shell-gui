@@ -137,7 +137,7 @@ describe('Settings block coverage (Parser.cpp + docs/configuration/settings.html
     const s = out.files['imports/gui/settings.nss'];
     expect(s).toContain('priority = 1');
     expect(s).toContain('showdelay = 4000');
-    expect(s).toContain('exclude.where = !process.is_explorer or window.title == "Secret"');
+    expect(s).toContain('exclude.where = !process.is_explorer or (window.title == "Secret")');
     expect(s).toContain("exclude.window = ['CabinetWClass', 'Notepad']");
     expect(s).toContain("exclude.process = ['code.exe']");
     expect(s).toContain('image = 2');

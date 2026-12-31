@@ -60,6 +60,17 @@ pub fn validate_nss(source: &str) -> ValidationResult {
             i += 1;
             line += 1;
             col = 1;
+            if stack.is_empty() {
+                at_statement_start = true;
+            }
+            continue;
+        }
+        if ch == ';' {
+            i += 1;
+            col += 1;
+            if stack.is_empty() {
+                at_statement_start = true;
+            }
             continue;
         }
         if ch.is_whitespace() {

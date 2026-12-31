@@ -143,7 +143,7 @@ function compileEntry(config: StudioConfig): string {
   const overrideEntries = Object.entries(config.language.overrides);
   if (overrideEntries.length > 0) {
     out += '\nlang\n{\n';
-    for (const [k, v] of overrideEntries.sort(([a], [b]) => a.localeCompare(b))) {
+    for (const [k, v] of overrideEntries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
       out += `\t${k} = ${quoteSmart(v)}\n`;
     }
     out += '}\n';
@@ -201,7 +201,10 @@ function compileSettings(config: StudioConfig): string {
 
   const excludeParts: string[] = [];
   if (s.exclude.explorerOnly) excludeParts.push('!process.is_explorer');
-  if (s.exclude.customWhere?.trim()) excludeParts.push(s.exclude.customWhere.trim());
+  if (s.exclude.customWhere?.trim()) {
+    const cw = s.exclude.customWhere.trim();
+    excludeParts.push(excludeParts.length > 0 ? `(${cw})` : cw);
+  }
   if (excludeParts.length > 0) out += `\texclude.where = ${excludeParts.join(' or ')}\n`;
   if (s.exclude.windows.length > 0) {
     out += `\texclude.window = [${s.exclude.windows.map(quoteSingle).join(', ')}]\n`;
@@ -456,7 +459,10 @@ function compileModify(rules: CleanupRule[], warnings: string[]): string {
     const whereParts: string[] = [];
     if (rule.targetIds.length === 1) whereParts.push(`this.id==${rule.targetIds[0]}`);
     else if (rule.targetIds.length > 1) whereParts.push(`this.id(${rule.targetIds.join(', ')})`);
-    if (rule.customWhere?.trim()) whereParts.push(rule.customWhere.trim());
+    if (rule.customWhere?.trim()) {
+      const cw = rule.customWhere.trim();
+      whereParts.push(whereParts.length > 0 ? `(${cw})` : cw);
+    }
     if (whereParts.length > 0) props.push(`where=${whereParts.join(' and ')}`);
 
     const hasClsid = Boolean(rule.clsid?.trim());
@@ -496,7 +502,10 @@ function compileConditions(cond: ConditionConfig, props: string[]) {
   if (cond.explorerOnly) whereParts.push('process.is_explorer');
   if (cond.pathExists?.trim()) whereParts.push(`path.exists(${quoteBacktick(cond.pathExists)})`);
   if (cond.packageExists?.trim()) whereParts.push(`package.exists(${quoteDouble(cond.packageExists)})`);
-  if (cond.customWhere?.trim()) whereParts.push(cond.customWhere.trim());
+  if (cond.customWhere?.trim()) {
+    const cw = cond.customWhere.trim();
+    whereParts.push(whereParts.length > 0 ? `(${cw})` : cw);
+  }
   if (whereParts.length > 0) props.push(`where=(${whereParts.join(' and ')})`);
 }
 
@@ -520,7 +529,8 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
   if (node.kind === 'loop') {
     let out = '';
     if (node.comment?.trim()) out += `${ind}// ${node.comment.trim()}\n`;
-    out += `${ind}${node.loopKind}(${node.header.trim()})\n${ind}{\n`;
+    const kw = node.loopKind === 'foreach' ? 'foreach' : 'for';
+    out += `${ind}${kw}(${node.header.trim()})\n${ind}{\n`;
     for (const c of node.children) out += compileNode(c, depth + 1, warnings);
     out += `${ind}}\n`;
     return out;
@@ -606,7 +616,13 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
     if (step.cmdType === 'expr') sp.push(`cmd=${step.cmd.trim()}`);
     else if (isStepShorthand) sp.push(`${step.cmdType}=${quoteBacktick(step.cmd)}`);
     else sp.push(`cmd=${quoteBacktick(step.cmd)}`);
-    if (step.args?.trim() && !isStepShorthand) sp.push(`args=${quoteBacktick(step.args)}`);
+    if (step.args?.trim()) {
+      if (isStepShorthand) {
+        warnings.push(`Item '${node.id}' step ${idx + 1} omitted args= because '${step.cmdType}' already carries command arguments (Properties.cpp).`);
+      } else {
+        sp.push(`args=${quoteBacktick(step.args)}`);
+      }
+    }
     if (step.dir?.trim()) sp.push(`dir=${quoteBacktick(step.dir)}`);
     if (step.admin) sp.push('admin');
     if (step.wait) sp.push('wait');

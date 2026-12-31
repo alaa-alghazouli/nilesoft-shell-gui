@@ -35,9 +35,7 @@ pub fn quote_backtick(value: &str) -> String {
 /// Smart quote: in Nilesoft Shell, `'...'` and `` `...` `` interpolate `@` and `%var%`,
 /// while `"..."` is escape-processed without interpolation.
 pub fn quote_smart(value: &str) -> String {
-    if (value.contains('@') || value.contains('%')) && !value.contains('\'') {
-        format!("'{value}'")
-    } else if !value.contains('\'') && !value.contains('\n') && !value.contains('\r') {
+    if !value.contains('\'') && !value.contains('\n') && !value.contains('\r') {
         format!("'{value}'")
     } else {
         quote_double(value)

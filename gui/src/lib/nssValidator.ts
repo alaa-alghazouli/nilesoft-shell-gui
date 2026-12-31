@@ -40,6 +40,13 @@ export function validateNssTs(source: string): ValidationResult {
       i++;
       line++;
       col = 1;
+      if (stack.length === 0) atStatementStart = true;
+      continue;
+    }
+    if (ch === ';') {
+      i++;
+      col++;
+      if (stack.length === 0) atStatementStart = true;
       continue;
     }
     if (/\s/.test(ch)) {
