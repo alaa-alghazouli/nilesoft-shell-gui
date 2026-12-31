@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: gui-build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   frontend-check:
     name: Check GUI (Typecheck, Tests & Build)
@@ -82,9 +86,8 @@ jobs:
         run: npm ci
 
       - name: Run Rust unit tests
-        if: matrix.target == 'x86_64-pc-windows-msvc'
         working-directory: gui/src-tauri
-        run: cargo test --lib
+        run: cargo test --lib --target ${{ matrix.target }}
 
       - name: Build NSIS installer (Nilesoft Shell + GUI)
         working-directory: gui
@@ -107,7 +110,7 @@ jobs:
         with:
           name: nilesoft-shell-gui-installer-${{ matrix.shell_platform }}
           path: dist-release/*
-          if-no-files-found: warn
+          if-no-files-found: error
 
   publish-release:
     name: Publish Release
