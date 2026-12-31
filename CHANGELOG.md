@@ -2,6 +2,22 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.3] - 2026-12-31
+
+### Added
+- **Real Windows app menu discovery (`shell\` verbs & `shellex\ContextMenuHandlers`):** Read-only `HKCR` Registry scanner (`discover_shell_menu_items`) shows installed third-party app items (e.g. VS Code, 7-Zip, Git Bash, Defender) directly inside the **Windows Menu Preview** and **Clean Up** tab, with **Rescan**, Shift-only (`Extended`) filtering, CLSID matching, and one-click **Remove**, **Hide**, and **Move** actions.
+- **Desktop wallpaper preview:** Added a realistic Windows-style Bloom wallpaper, desktop icon silhouettes, and translucent taskbar strip behind the **Windows Menu Preview** so opacity, blur, acrylic, and margins can be judged accurately.
+- **Preview ↔ C++ parity test suite:** Added `gui/tests/previewParity.test.ts` plus Rust unit tests covering theme defaults, `VIEWMODE`, `Theme::radius()`, BGR→RGB tooltip fallbacks, item positioning, cleanup rule backfilling, and registry discovery helpers.
+
+### Fixed
+- **Clean Up tab empty on desktop installs:** Populated `GuiConfig::default().cleanup_rules` in Rust with all 17 curated Windows rules (disabled by default) and backfilled missing curated rules on load in both Rust and the frontend.
+- **Added items missing from Windows menu:** Expanded `Initializer::config_has_changed()` to hash write timestamps across all six generated `imports\gui\*.nss` files (not only `shell.nss` and `theme.nss`), and changed **Add Item** defaults from `types: ['file']` to all contexts (`emptyConditions()`).
+- **Modern (Auto) theme losing background behind windows:** Fixed light-mode acrylic `tintcolor` using zero alpha (`0xFFFFFF` → `0xCFFFFFFF`), respected system transparency settings, gave `opacity = auto` a translucent backing (`82%` dark / `90%` light), and added Acrylic → BlurBehind → solid fill fallbacks in `CreateLayer()`.
+- **Big top/bottom margin on default Windows theme:** Tightened native defaults in `Theme.h` (`border.padding = { 0, 2, 0, 2 }` / `{ 2, 2, 2, 2 }`, `back.padding = { 8, 2, 8, 2 }`, `back.margin = { 2, 0, 2, 0 }`).
+- **Win11 Full Menu failing with exit code 1:** Reset `GetLastError()` before `AdjustTokenPrivileges`, targeted `HKLM` directly with ownership fallback, fell back to per-user `HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\TreatAs` when `HKLM` remains protected by TrustedInstaller, checked key existence before deleting on disable, and added `KEY_WOW64_64KEY` to Rust registry checks.
+- **Exact live preview parity with C++ renderer:** Unified preview metrics in `resolveEffectiveThemeMetrics()` and positioning in `placeCustomItems()` to match `Theme.h` and `ContextMenu.cpp` (fixed `VIEWMODE` padding, `Theme::radius()` curve, `item.padding` overriding `view.*`, BGR→RGB tooltip fallbacks, `effect = 0` opacity lock, and `pos` placement).
+- **Parser & symbol fixes:** Added missing `break;` after `MENU_COLUMN`/`MENU_COL` in `Properties.cpp` and fixed `symbol.bullet` / `symbol.checkmark` writing into `chevron` in `ContextMenu.cpp`.
+
 ## [0.2.2] - 2026-12-31
 
 ### Fixed
