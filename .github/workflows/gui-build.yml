@@ -173,11 +173,23 @@ jobs:
               lines.append("")
 
           exes = sorted(p for p in pathlib.Path("release-assets").glob("*.exe") if p.is_file())
+          # GitHub Releases rewrites spaces in uploaded asset filenames to dots ('.').
+          # Rename locally before computing links and checksums so both match the live asset names.
+          normalized = []
+          for p in exes:
+              if " " in p.name:
+                  target = p.with_name(p.name.replace(" ", "."))
+                  p.rename(target)
+                  normalized.append(target)
+              else:
+                  normalized.append(p)
+          exes = sorted(normalized)
+
           if exes:
               lines.append("### Direct Downloads")
               lines.append("")
               for p in exes:
-                  encoded = urllib.parse.quote(p.name, safe="")
+                  encoded = urllib.parse.quote(p.name, safe=".")
                   url = f"https://github.com/{repo}/releases/download/{tag_for_url}/{encoded}"
                   lower = p.name.lower()
                   arch = "Windows ARM64" if ("arm64" in lower or "aarch64" in lower) else "Windows x64"
