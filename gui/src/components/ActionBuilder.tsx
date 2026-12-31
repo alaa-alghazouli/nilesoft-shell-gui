@@ -665,6 +665,23 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                       <option key={w} value={w}>window={w}</option>
                     ))}
                   </select>
+                  <select
+                    value={step.verb ?? 'null'}
+                    onChange={(e) => patchStep(idx, { verb: e.target.value })}
+                    className="gui-input w-auto py-0.5 text-[11px]"
+                  >
+                    {['null', 'open', 'openas', 'runas', 'edit', 'explore', 'properties', 'print', 'find'].map((v) => (
+                      <option key={v} value={v}>verb={v}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={String(step.invoke ?? 0)}
+                    onChange={(e) => patchStep(idx, { invoke: Number(e.target.value) === 1 ? 1 : null })}
+                    className="gui-input w-auto py-0.5 text-[11px]"
+                  >
+                    <option value="0">invoke=single</option>
+                    <option value="1">invoke=multiple</option>
+                  </select>
                 </div>
               </div>
             );

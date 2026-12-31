@@ -35,7 +35,7 @@ const nssStreamMode = StreamLanguage.define({
     if (stream.match(/\$[a-zA-Z_][\w.-]*/)) return 'variableName';
     if (stream.match(/@[a-zA-Z_][\w.-]*/)) return 'special';
     if (stream.match(/\\u[0-9a-fA-F]{4}/)) return 'escape';
-    if (stream.match(/\b(settings|theme|modify|remove|set|update|change|menu|item|sep|separator|import|lang|loc|if|else|for|foreach|while|true|false|auto|null|inherit|cmd)\b/)) {
+    if (stream.match(/\b(settings|theme|modify|remove|set|update|change|menu|item|sep|separator|import|lang|loc|if|else|for|foreach|true|false|auto|null|inherit|cmd)\b/)) {
       return 'keyword';
     }
     if (stream.match(/\b\d+(?:\.\d+)?\b/)) return 'number';

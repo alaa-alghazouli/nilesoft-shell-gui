@@ -34,7 +34,6 @@ const VALID_TOP_LEVEL: &[&str] = &[
     "loc",
     "for",
     "foreach",
-    "while",
     "if",
     "else",
 ];

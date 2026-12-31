@@ -446,6 +446,8 @@ pub struct CleanupRule {
     #[serde(default)]
     pub types: Vec<String>,
     #[serde(default)]
+    pub exclude_types: Vec<String>,
+    #[serde(default)]
     pub mode: Option<String>,
     #[serde(default)]
     pub custom_where: Option<String>,
@@ -464,6 +466,8 @@ pub struct CleanupRule {
     #[serde(default)]
     pub image: Option<IconRef>,
     #[serde(default)]
+    pub image_select: Option<IconRef>,
+    #[serde(default)]
     pub expanded: Option<bool>,
     #[serde(default)]
     pub keys: Option<String>,
@@ -473,6 +477,8 @@ pub struct CleanupRule {
     pub col: Option<u32>,
     #[serde(default)]
     pub checked: Option<u8>,
+    #[serde(default)]
+    pub invoke: Option<u8>,
     #[serde(default)]
     pub is_default: Option<bool>,
 }
@@ -535,6 +541,10 @@ pub struct MultiCommandStep {
     pub wait: bool,
     #[serde(default)]
     pub window: Option<String>,
+    #[serde(default)]
+    pub verb: Option<String>,
+    #[serde(default)]
+    pub invoke: Option<u8>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -556,6 +566,8 @@ pub struct MenuNodeData {
     pub title_expr: Option<String>,
     #[serde(default)]
     pub image: Option<IconRef>,
+    #[serde(default)]
+    pub image_select: Option<IconRef>,
     #[serde(default)]
     pub keys: Option<String>,
     #[serde(default)]
@@ -594,6 +606,8 @@ pub struct ItemNodeData {
     pub title_expr: Option<String>,
     #[serde(default)]
     pub image: Option<IconRef>,
+    #[serde(default)]
+    pub image_select: Option<IconRef>,
     #[serde(default)]
     pub keys: Option<String>,
     #[serde(default)]

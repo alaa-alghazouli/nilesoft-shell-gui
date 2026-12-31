@@ -143,11 +143,14 @@ describe('No-code ActionBuilder helpers', () => {
         label: 'Test rule',
         targetIds: ['id.open_with'],
         types: ['file'],
+        excludeTypes: ['desktop'],
         visibility: 'keep',
         col: 2,
         expanded: true,
         checked: 1,
+        invoke: 1,
         image: { kind: 'glyph', value: 'E100' },
+        imageSelect: { kind: 'builtin', value: 'copy' },
       },
     ];
     cfg.menus = [
@@ -155,16 +158,27 @@ describe('No-code ActionBuilder helpers', () => {
         id: 'i1',
         checked: 1,
         image: { kind: 'glyph', value: 'E100' },
-        cmdType: 'expr',
-        cmd: 'command.refresh',
+        imageSelect: { kind: 'builtin', value: 'edit' },
+        cmdType: 'multi',
+        cmd: '',
+        multiCommands: [
+          { cmdType: 'cmd', cmd: 'notepad.exe', verb: 'edit', invoke: 1, admin: false, wait: false },
+        ],
       }),
     ];
     const out = compileConfigTs(cfg);
-    expect(out.files['imports/gui/modify.nss']).toContain('col=2');
-    expect(out.files['imports/gui/modify.nss']).toContain('expanded=true');
+    // Properties.cpp::parse_modify_properties rejects col= and expanded= inside modify().
+    expect(out.files['imports/gui/modify.nss']).not.toContain('col=2');
+    expect(out.files['imports/gui/modify.nss']).not.toContain('expanded=true');
+    expect(out.files['imports/gui/modify.nss']).toContain('type="file|~desktop"');
+    expect(out.files['imports/gui/modify.nss']).toContain('invoke="multiple"');
+    expect(out.files['imports/gui/modify.nss']).toContain('image.select=icon.copy');
     expect(out.files['imports/gui/modify.nss']).toContain('checked=1');
     expect(out.files['imports/gui/modify.nss']).not.toContain('image=\\uE100');
     expect(out.files['imports/gui/menus.nss']).not.toContain('image=\\uE100');
-    expect(out.warnings.length).toBeGreaterThanOrEqual(2);
+    expect(out.files['imports/gui/menus.nss']).toContain('image.select=icon.edit');
+    expect(out.files['imports/gui/menus.nss']).toContain('verb=\'edit\'');
+    expect(out.files['imports/gui/menus.nss']).toContain('invoke="multiple"');
+    expect(out.warnings.length).toBeGreaterThanOrEqual(4);
   });
 });

@@ -68,17 +68,34 @@ pub(super) fn compile_modify(rules: &[CleanupRule], warnings: &mut Vec<String>) 
                 action_props.push(format!("image={expr}"));
             }
         }
+        if let Some(img_sel) = &rule.image_select {
+            if let Some(expr) = format_icon_ref(img_sel) {
+                action_props.push(format!("image.select={expr}"));
+            }
+        }
         if let Some(keys) = rule.keys.as_deref().filter(|s| !s.trim().is_empty()) {
             action_props.push(format!("keys={}", quote_smart(keys)));
         }
         if let Some(tip) = rule.tip.as_deref().filter(|s| !s.trim().is_empty()) {
             action_props.push(format!("tip={}", quote_smart(tip)));
         }
-        if let Some(col) = rule.col {
-            action_props.push(format!("col={col}"));
+        // Per Properties.cpp::parse_modify_properties, col= and expanded= are rejected inside modify().
+        if rule.col.is_some() {
+            warnings.push(format!(
+                "Cleanup rule '{}' omitted col= because modify() does not support col (Properties.cpp).",
+                rule.label
+            ));
         }
         if rule.expanded == Some(true) {
-            action_props.push("expanded=true".to_string());
+            warnings.push(format!(
+                "Cleanup rule '{}' omitted expanded= because modify() does not support expanded (Properties.cpp).",
+                rule.label
+            ));
+        }
+        if let Some(inv) = rule.invoke {
+            if inv > 0 {
+                action_props.push("invoke=\"multiple\"".to_string());
+            }
         }
         if let Some(checked) = rule.checked {
             if checked > 0 && rule.image.as_ref().is_some_and(|i| i.kind != "none") {
@@ -95,7 +112,7 @@ pub(super) fn compile_modify(rules: &[CleanupRule], warnings: &mut Vec<String>) 
         }
 
         let mut props: Vec<String> = Vec::new();
-        if let Some(fso) = format_fso_pipe(&rule.types, &[]) {
+        if let Some(fso) = format_fso_pipe(&rule.types, &rule.exclude_types) {
             props.push(format!("type=\"{fso}\""));
         }
         if let Some(mode) = rule.mode.as_deref().filter(|s| !s.is_empty() && *s != "none") {
@@ -245,18 +262,17 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                 props.push(format!("title={}", quote_smart(&m.title)));
             }
             if let Some(img) = &m.image {
-                let has_checked = m.checked.unwrap_or(0) > 0;
-                if has_checked && img.kind != "none" {
-                    warnings.push(format!(
-                        "Menu '{}' omitted image= because checked and image cannot combine (Properties.cpp).",
-                        m.id
-                    ));
-                } else if let Some(e) = format_icon_ref(img) {
+                if let Some(e) = format_icon_ref(img) {
                     if e == "cmd" {
                         props.push("image".to_string());
                     } else {
                         props.push(format!("image={e}"));
                     }
+                }
+            }
+            if let Some(img_sel) = &m.image_select {
+                if let Some(e) = format_icon_ref(img_sel) {
+                    props.push(format!("image.select={e}"));
                 }
             }
             if m.title.trim().is_empty()
@@ -295,13 +311,12 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
             if m.expanded {
                 props.push("expanded=true".to_string());
             }
-            if let Some(checked) = m.checked {
-                if checked > 0 {
-                    props.push(format!("checked={checked}"));
-                }
-            }
-            if m.is_default {
-                props.push("default=true".to_string());
+            // Per Verification.cpp:253, checked= is restricted to item() and modify(), not menu().
+            if m.checked.unwrap_or(0) > 0 {
+                warnings.push(format!(
+                    "Menu '{}' omitted checked= because checked is only supported on items (Verification.cpp).",
+                    m.id
+                ));
             }
             out.push_str(&format!("{ind}menu({})\n{ind}{{\n", props.join(" ")));
             for child in &m.children {
@@ -334,6 +349,11 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                     } else {
                         props.push(format!("image={e}"));
                     }
+                }
+            }
+            if let Some(img_sel) = &it.image_select {
+                if let Some(e) = format_icon_ref(img_sel) {
+                    props.push(format!("image.select={e}"));
                 }
             }
             if let Some(keys) = it.keys.as_deref().filter(|s| !s.trim().is_empty()) {
@@ -369,9 +389,6 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                 if checked > 0 {
                     props.push(format!("checked={checked}"));
                 }
-            }
-            if it.is_default {
-                props.push("default=true".to_string());
             }
             if let Some(ae) = it.admin_expr.as_deref().filter(|s| !s.trim().is_empty()) {
                 props.push(format!("admin={ae}"));
@@ -471,8 +488,16 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                     if step.wait {
                         sp.push("wait".to_string());
                     }
+                    if let Some(inv) = step.invoke {
+                        if inv > 0 {
+                            sp.push("invoke=\"multiple\"".to_string());
+                        }
+                    }
                     if let Some(w) = step.window.as_deref().filter(|s| !s.is_empty() && *s != "show") {
                         sp.push(format!("window={w}"));
+                    }
+                    if let Some(v) = step.verb.as_deref().filter(|s| !s.is_empty() && *s != "null") {
+                        sp.push(format!("verb={}", quote_single(v)));
                     }
                     let comma = if i + 1 < it.multi_commands.len() { "," } else { "" };
                     out.push_str(&format!("{ind}\t{}{comma}\n", sp.join(" ")));

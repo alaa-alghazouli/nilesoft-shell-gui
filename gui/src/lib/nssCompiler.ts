@@ -431,10 +431,20 @@ function compileModify(rules: CleanupRule[], warnings: string[]): string {
       const expr = formatIconRef(rule.image);
       if (expr) actionProps.push(`image=${expr}`);
     }
+    if (rule.imageSelect) {
+      const expr = formatIconRef(rule.imageSelect);
+      if (expr) actionProps.push(`image.select=${expr}`);
+    }
     if (rule.keys?.trim()) actionProps.push(`keys=${quoteSmart(rule.keys)}`);
     if (rule.tip?.trim()) actionProps.push(`tip=${quoteSmart(rule.tip)}`);
-    if (rule.col != null) actionProps.push(`col=${rule.col}`);
-    if (rule.expanded) actionProps.push('expanded=true');
+    // Per Properties.cpp::parse_modify_properties, col= and expanded= are rejected inside modify().
+    if (rule.col != null) {
+      warnings.push(`Cleanup rule '${rule.label}' omitted col= because modify() does not support col (Properties.cpp).`);
+    }
+    if (rule.expanded) {
+      warnings.push(`Cleanup rule '${rule.label}' omitted expanded= because modify() does not support expanded (Properties.cpp).`);
+    }
+    if (rule.invoke && rule.invoke > 0) actionProps.push('invoke="multiple"');
     if (rule.checked != null) {
       if (rule.checked > 0 && rule.image && rule.image.kind !== 'none') {
         warnings.push(`Cleanup rule '${rule.label}' omitted image= because checked and image cannot combine (Properties.cpp).`);
@@ -446,7 +456,7 @@ function compileModify(rules: CleanupRule[], warnings: string[]): string {
     if (actionProps.length === 0) continue;
 
     const props: string[] = [];
-    const fso = formatFsoPipe(rule.types, []);
+    const fso = formatFsoPipe(rule.types, rule.excludeTypes ?? []);
     if (fso) props.push(`type="${fso}"`);
     if (rule.mode && rule.mode !== 'none') props.push(`mode=mode.${rule.mode}`);
     if (rule.clsid?.trim()) props.push(`clsid=${quoteDouble(rule.clsid)}`);
@@ -542,14 +552,20 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
   else if (node.title.trim()) props.push(`title=${quoteSmart(node.title)}`);
 
   if (node.image) {
-    const hasChecked = Boolean(node.checked && node.checked > 0) || (node.kind === 'item' && Boolean(node.checkedExpr?.trim()));
+    const hasChecked =
+      node.kind === 'item' &&
+      (Boolean(node.checked && node.checked > 0) || Boolean(node.checkedExpr?.trim()));
     if (hasChecked && node.image.kind !== 'none') {
-      warnings.push(`${node.kind === 'menu' ? 'Menu' : 'Item'} '${node.id}' omitted image= because checked and image cannot combine (Properties.cpp).`);
+      warnings.push(`Item '${node.id}' omitted image= because checked and image cannot combine (Properties.cpp).`);
     } else {
       const expr = formatIconRef(node.image);
       if (expr === 'cmd') props.push('image');
       else if (expr) props.push(`image=${expr}`);
     }
+  }
+  if (node.imageSelect) {
+    const expr = formatIconRef(node.imageSelect);
+    if (expr) props.push(`image.select=${expr}`);
   }
   if (!node.title.trim() && !node.titleExpr?.trim() && (!node.image || node.image.kind === 'none')) {
     warnings.push(`${node.kind === 'menu' ? 'Menu' : 'Item'} '${node.id}' has neither title nor icon.`);
@@ -566,8 +582,9 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
 
   if (node.kind === 'menu') {
     if (node.expanded) props.push('expanded=true');
-    if (node.checked && node.checked > 0) props.push(`checked=${node.checked}`);
-    if (node.isDefault) props.push('default=true');
+    if (node.checked && node.checked > 0) {
+      warnings.push(`Menu '${node.id}' omitted checked= because checked is only supported on items (Verification.cpp).`);
+    }
     let out = `${ind}menu(${props.join(' ')})\n${ind}{\n`;
     for (const c of node.children) out += compileNode(c, depth + 1, warnings);
     out += `${ind}}\n`;
@@ -576,7 +593,6 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
 
   if (node.checkedExpr?.trim()) props.push(`checked=${node.checkedExpr.trim()}`);
   else if (node.checked && node.checked > 0) props.push(`checked=${node.checked}`);
-  if (node.isDefault) props.push('default=true');
   if (node.adminExpr?.trim()) props.push(`admin=${node.adminExpr.trim()}`);
   else if (node.admin) props.push('admin');
   if (node.wait) props.push('wait');
@@ -626,7 +642,9 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
     if (step.dir?.trim()) sp.push(`dir=${quoteBacktick(step.dir)}`);
     if (step.admin) sp.push('admin');
     if (step.wait) sp.push('wait');
+    if (step.invoke && step.invoke > 0) sp.push('invoke="multiple"');
     if (step.window && step.window !== 'show') sp.push(`window=${step.window}`);
+    if (step.verb && step.verb !== 'null') sp.push(`verb=${quoteSingle(step.verb)}`);
     const comma = idx + 1 < node.multiCommands.length ? ',' : '';
     out += `${ind}\t${sp.join(' ')}${comma}\n`;
   });

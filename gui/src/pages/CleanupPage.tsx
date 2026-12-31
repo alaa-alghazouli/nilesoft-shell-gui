@@ -30,7 +30,7 @@ const MATCH_MODES: Array<{ id: FindMatchMode; label: string; preview: string }> 
 
 export function CleanupPage() {
   const { config, updateConfig } = useGui();
-  const [iconTargetRuleId, setIconTargetRuleId] = useState<string | null>(null);
+  const [iconTarget, setIconTarget] = useState<{ ruleId: string; field: 'image' | 'imageSelect' } | null>(null);
   const [expandedRuleId, setExpandedRuleId] = useState<string | null>(null);
   const [newLabel, setNewLabel] = useState('');
   const [newFind, setNewFind] = useState('');
@@ -49,10 +49,19 @@ export function CleanupPage() {
   };
 
   const toggleRuleType = (rule: CleanupRule, fsoValue: string) => {
-    const has = rule.types.includes(fsoValue);
-    patchRule(rule.id, {
-      types: has ? rule.types.filter((t) => t !== fsoValue) : [...rule.types, fsoValue],
-    });
+    const exc = rule.excludeTypes ?? [];
+    const isInc = rule.types.includes(fsoValue);
+    const isExc = exc.includes(fsoValue);
+    if (!isInc && !isExc) {
+      patchRule(rule.id, { types: [...rule.types, fsoValue] });
+    } else if (isInc) {
+      patchRule(rule.id, {
+        types: rule.types.filter((t) => t !== fsoValue),
+        excludeTypes: [...exc, fsoValue],
+      });
+    } else {
+      patchRule(rule.id, { excludeTypes: exc.filter((t) => t !== fsoValue) });
+    }
   };
 
   const renderAdvancedFields = (rule: CleanupRule) => (
@@ -79,16 +88,15 @@ export function CleanupPage() {
           />
         </label>
         <label className="space-y-1">
-          <span style={{ color: 'var(--text-muted)' }}>Column (<code>col</code>)</span>
-          <input
-            type="number"
-            min={1}
-            max={8}
-            value={rule.col ?? ''}
-            onChange={(e) => patchRule(rule.id, { col: e.target.value ? Number(e.target.value) : null })}
-            placeholder="default"
+          <span style={{ color: 'var(--text-muted)' }}>Invoke (<code>invoke</code>)</span>
+          <select
+            value={String(rule.invoke ?? 0)}
+            onChange={(e) => patchRule(rule.id, { invoke: Number(e.target.value) === 1 ? 1 : null })}
             className="gui-input py-1 text-xs"
-          />
+          >
+            <option value="0">Single (default)</option>
+            <option value="1">Multiple</option>
+          </select>
         </label>
         <label className="space-y-1">
           <span style={{ color: 'var(--text-muted)' }}>Check Style (<code>checked</code>)</span>
@@ -118,15 +126,15 @@ export function CleanupPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        <label className="inline-flex cursor-pointer items-center gap-1.5">
-          <input
-            type="checkbox"
-            checked={Boolean(rule.expanded)}
-            onChange={(e) => patchRule(rule.id, { expanded: e.target.checked })}
-            className="accent-[var(--accent)]"
-          />
-          <span>Flatten submenu into parent (<code>expanded</code>)</span>
-        </label>
+        <button
+          type="button"
+          className="gui-btn px-2.5 py-1 text-xs"
+          onClick={() => setIconTarget({ ruleId: rule.id, field: 'imageSelect' })}
+          title="Icon shown when row is highlighted/selected (image.select)"
+        >
+          <IconGlyph icon={rule.imageSelect} size={14} palette={config.theme.image.colors} isDark={resolveIsDark(config.theme.dark)} />
+          <span>Selected Icon (<code>image.select</code>)</span>
+        </button>
         {(rule.checked ?? 0) > 0 && rule.image && rule.image.kind !== 'none' && (
           <span className="text-[11px]" style={{ color: 'var(--status-warn)' }}>
             Note: <code>checked</code> and <code>image</code> cannot combine on the same rule.
@@ -137,31 +145,74 @@ export function CleanupPage() {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <span style={{ color: 'var(--text-muted)' }}>
-            Limit to specific menu contexts (<code>type</code> — empty means all)
+            Menu contexts (<code>type</code> — click once = include, twice = exclude <code>~</code>)
           </span>
-          {rule.types.length > 0 && (
-            <button type="button" className="underline" style={{ color: 'var(--accent)' }} onClick={() => patchRule(rule.id, { types: [] })}>
+          {(rule.types.length > 0 || (rule.excludeTypes?.length ?? 0) > 0) && (
+            <button type="button" className="underline" style={{ color: 'var(--accent)' }} onClick={() => patchRule(rule.id, { types: [], excludeTypes: [] })}>
               Clear
             </button>
           )}
         </div>
         <div className="flex flex-wrap gap-1">
+          <button
+            type="button"
+            aria-pressed={
+              rule.types.length === 1 &&
+              rule.types[0] === 'back' &&
+              /\b(?:window|wnd)\.is_desktop\b/i.test(rule.customWhere ?? '')
+            }
+            onClick={() =>
+              patchRule(rule.id, {
+                types: ['back'],
+                customWhere: 'window.is_desktop',
+              })
+            }
+            className="rounded border px-1.5 py-0.5 text-[10px] font-medium"
+            style={{
+              borderColor:
+                rule.types.length === 1 &&
+                rule.types[0] === 'back' &&
+                /\b(?:window|wnd)\.is_desktop\b/i.test(rule.customWhere ?? '')
+                  ? 'var(--accent)'
+                  : 'var(--border-color)',
+              background:
+                rule.types.length === 1 &&
+                rule.types[0] === 'back' &&
+                /\b(?:window|wnd)\.is_desktop\b/i.test(rule.customWhere ?? '')
+                  ? 'var(--accent-soft)'
+                  : 'var(--surface-panel)',
+              color:
+                rule.types.length === 1 &&
+                rule.types[0] === 'back' &&
+                /\b(?:window|wnd)\.is_desktop\b/i.test(rule.customWhere ?? '')
+                  ? 'var(--accent)'
+                  : 'var(--text-muted)',
+            }}
+            title="Match empty space on the Desktop (type=&quot;back&quot; where=window.is_desktop)"
+          >
+            back.desktop
+          </button>
           {fsoCatalog.map((f) => {
-            const active = rule.types.includes(f.value);
+            const isInc = rule.types.includes(f.value);
+            const isExc = (rule.excludeTypes ?? []).includes(f.value);
             return (
               <button
                 key={f.enumName}
                 type="button"
-                aria-pressed={active}
+                aria-pressed={isInc || isExc}
                 onClick={() => toggleRuleType(rule, f.value)}
                 className="rounded border px-1.5 py-0.5 text-[10px] font-medium"
                 style={{
-                  borderColor: active ? 'var(--accent)' : 'var(--border-color)',
-                  background: active ? 'var(--accent-soft)' : 'var(--surface-panel)',
-                  color: active ? 'var(--accent)' : 'var(--text-muted)',
+                  borderColor: isInc ? 'var(--accent)' : isExc ? 'var(--status-err)' : 'var(--border-color)',
+                  background: isInc
+                    ? 'var(--accent-soft)'
+                    : isExc
+                    ? 'color-mix(in oklab, var(--status-err) 12%, transparent)'
+                    : 'var(--surface-panel)',
+                  color: isInc ? 'var(--accent)' : isExc ? 'var(--status-err)' : 'var(--text-muted)',
                 }}
               >
-                {f.value}
+                {isExc ? `~${f.value}` : f.value}
               </button>
             );
           })}
@@ -219,7 +270,7 @@ export function CleanupPage() {
     setNewFind('');
   };
 
-  const activeIconRule = config.cleanupRules.find((r) => r.id === iconTargetRuleId);
+  const activeIconRule = config.cleanupRules.find((r) => r.id === iconTarget?.ruleId);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -311,7 +362,7 @@ export function CleanupPage() {
                     <button
                       type="button"
                       className="gui-btn px-2 py-1 text-xs"
-                      onClick={() => setIconTargetRuleId(rule.id)}
+                      onClick={() => setIconTarget({ ruleId: rule.id, field: 'image' })}
                       title="Change icon"
                     >
                       <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={resolveIsDark(config.theme.dark)} />
@@ -448,7 +499,7 @@ export function CleanupPage() {
                     <button
                       type="button"
                       className="gui-btn px-2.5 py-1 text-xs"
-                      onClick={() => setIconTargetRuleId(rule.id)}
+                      onClick={() => setIconTarget({ ruleId: rule.id, field: 'image' })}
                       title="Change icon"
                     >
                       <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={resolveIsDark(config.theme.dark)} />
@@ -545,11 +596,13 @@ export function CleanupPage() {
       </datalist>
 
       <IconPickerDialog
-        open={iconTargetRuleId !== null}
-        onClose={() => setIconTargetRuleId(null)}
-        value={activeIconRule?.image}
+        open={iconTarget !== null}
+        onClose={() => setIconTarget(null)}
+        value={iconTarget?.field === 'imageSelect' ? activeIconRule?.imageSelect : activeIconRule?.image}
         onSelect={(icon: IconRef) => {
-          if (iconTargetRuleId) patchRule(iconTargetRuleId, { image: icon });
+          if (!iconTarget) return;
+          if (iconTarget.field === 'imageSelect') patchRule(iconTarget.ruleId, { imageSelect: icon });
+          else patchRule(iconTarget.ruleId, { image: icon });
         }}
       />
     </div>

@@ -17,7 +17,6 @@ const VALID_TOP_LEVEL = new Set([
   'loc',
   'for',
   'foreach',
-  'while',
   'if',
   'else',
 ]);

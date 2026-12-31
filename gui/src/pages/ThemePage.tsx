@@ -448,6 +448,48 @@ export function ThemePage() {
                       </button>
                     ))}
                   </div>
+                  {/* Gradient coordinates */}
+                  {t.background.gradient.mode === 'linear' ? (
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
+                      {(['x1', 'y1', 'x2', 'y2'] as const).map((axis, idx) => (
+                        <label key={axis} className="space-y-1">
+                          <span style={{ color: 'var(--text-muted)' }}>Linear <code>{axis}</code></span>
+                          <input
+                            type="number"
+                            step={0.1}
+                            value={t.background.gradient?.linear[idx] ?? 0}
+                            onChange={(e) => {
+                              const g = ensureGradient();
+                              const next = [...g.linear] as [number, number, number, number];
+                              next[idx] = Number(e.target.value) || 0;
+                              setTheme((p) => ({ ...p, background: { ...p.background, gradient: { ...g, linear: next } } }));
+                            }}
+                            className="gui-input py-1 font-mono text-xs"
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 text-xs">
+                      {(['cx', 'cy', 'r', 'fx', 'fy'] as const).map((axis, idx) => (
+                        <label key={axis} className="space-y-1">
+                          <span style={{ color: 'var(--text-muted)' }}>Radial <code>{axis}</code></span>
+                          <input
+                            type="number"
+                            step={0.1}
+                            value={t.background.gradient?.radial[idx] ?? 0}
+                            onChange={(e) => {
+                              const g = ensureGradient();
+                              const next = [...g.radial] as [number, number, number, number, number];
+                              next[idx] = Number(e.target.value) || 0;
+                              setTheme((p) => ({ ...p, background: { ...p.background, gradient: { ...g, radial: next } } }));
+                            }}
+                            className="gui-input py-1 font-mono text-xs"
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  )}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span style={{ color: 'var(--text-muted)' }}>Color Stops</span>
@@ -810,16 +852,98 @@ export function ThemePage() {
                 </label>
               </div>
               {t.tipOverride && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-                  <label className="space-y-1">
-                    <span style={{ color: 'var(--text-muted)' }}>Opacity %</span>
-                    <input type="range" min={0} max={100} value={t.tipOverride.opacity} onChange={(e) => setTheme((p) => ({ ...p, tipOverride: p.tipOverride ? { ...p.tipOverride, opacity: Number(e.target.value) } : null }))} className="w-full accent-[var(--accent)]" />
-                  </label>
-                  <label className="space-y-1">
-                    <span style={{ color: 'var(--text-muted)' }}>Radius</span>
-                    <input type="range" min={0} max={3} value={t.tipOverride.radius} onChange={(e) => setTheme((p) => ({ ...p, tipOverride: p.tipOverride ? { ...p.tipOverride, radius: Number(e.target.value) } : null }))} className="w-full accent-[var(--accent)]" />
-                  </label>
-                  <ColorField label="Border" value={t.tipOverride.border} onChange={(v) => setTheme((p) => ({ ...p, tipOverride: p.tipOverride ? { ...p.tipOverride, border: v } : null }))} />
+                <div className="space-y-4 text-xs">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={t.tipOverride.enabled}
+                        onChange={(e) =>
+                          setTheme((p) => ({
+                            ...p,
+                            tipOverride: p.tipOverride ? { ...p.tipOverride, enabled: e.target.checked } : null,
+                          }))
+                        }
+                        className="accent-[var(--accent)]"
+                      />
+                      <span>Tooltips Enabled</span>
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                    <label className="space-y-1">
+                      <span style={{ color: 'var(--text-muted)' }}>Max Width</span>
+                      <input
+                        type="number"
+                        min={200}
+                        max={2000}
+                        value={t.tipOverride.width}
+                        onChange={(e) => setTheme((p) => ({ ...p, tipOverride: p.tipOverride ? { ...p.tipOverride, width: Math.min(2000, Math.max(200, Number(e.target.value) || 200)) } : null }))}
+                        className="gui-input py-1 text-xs"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span style={{ color: 'var(--text-muted)' }}>Duration (s)</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={10}
+                        step={0.5}
+                        value={t.tipOverride.time}
+                        onChange={(e) => setTheme((p) => ({ ...p, tipOverride: p.tipOverride ? { ...p.tipOverride, time: Math.min(10, Math.max(0, Number(e.target.value) || 0)) } : null }))}
+                        className="gui-input py-1 text-xs"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span style={{ color: 'var(--text-muted)' }}>Opacity ({t.tipOverride.opacity}%)</span>
+                      <input type="range" min={0} max={100} value={t.tipOverride.opacity} onChange={(e) => setTheme((p) => ({ ...p, tipOverride: p.tipOverride ? { ...p.tipOverride, opacity: Number(e.target.value) } : null }))} className="w-full accent-[var(--accent)]" />
+                    </label>
+                    <label className="space-y-1">
+                      <span style={{ color: 'var(--text-muted)' }}>Radius ({t.tipOverride.radius})</span>
+                      <input type="range" min={0} max={3} value={t.tipOverride.radius} onChange={(e) => setTheme((p) => ({ ...p, tipOverride: p.tipOverride ? { ...p.tipOverride, radius: Number(e.target.value) } : null }))} className="w-full accent-[var(--accent)]" />
+                    </label>
+                    <ColorField label="Border" value={t.tipOverride.border} onChange={(v) => setTheme((p) => ({ ...p, tipOverride: p.tipOverride ? { ...p.tipOverride, border: v } : null }))} />
+                  </div>
+                  <BoxEditor
+                    label="Tooltip Padding"
+                    value={t.tipOverride.padding}
+                    onChange={(next) => setTheme((p) => ({ ...p, tipOverride: p.tipOverride ? { ...p.tipOverride, padding: next } : null }))}
+                  />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {(['default', 'primary', 'info', 'success', 'warning', 'danger'] as const).map((styleKey) => {
+                      const pair = t.tipOverride?.colors[styleKey] ?? ['#1e293b', '#f8fafc'];
+                      return (
+                        <div key={styleKey} className="rounded-lg border p-2.5 space-y-2" style={{ borderColor: 'var(--border-color)', background: 'var(--surface-panel)' }}>
+                          <div className="text-[11px] font-semibold capitalize">{styleKey}</div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <ColorField
+                              label="BG"
+                              value={pair[0]}
+                              onChange={(v) =>
+                                setTheme((p) => {
+                                  if (!p.tipOverride) return p;
+                                  const nextColors = { ...p.tipOverride.colors };
+                                  nextColors[styleKey] = v ? [v, pair[1]] : null;
+                                  return { ...p, tipOverride: { ...p.tipOverride, colors: nextColors } };
+                                })
+                              }
+                            />
+                            <ColorField
+                              label="Text"
+                              value={pair[1]}
+                              onChange={(v) =>
+                                setTheme((p) => {
+                                  if (!p.tipOverride) return p;
+                                  const nextColors = { ...p.tipOverride.colors };
+                                  nextColors[styleKey] = v ? [pair[0], v] : null;
+                                  return { ...p, tipOverride: { ...p.tipOverride, colors: nextColors } };
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>

@@ -236,6 +236,7 @@ export interface CleanupRule {
   inMenu?: string | null;
   clsid?: string | null;
   types: string[];
+  excludeTypes?: string[];
   mode?: string | null;
   customWhere?: string | null;
   visibility: 'keep' | 'remove' | 'hidden' | 'disable' | 'normal' | 'static' | 'label';
@@ -244,11 +245,13 @@ export interface CleanupRule {
   position?: string | null;
   separator?: string | null;
   image?: IconRef | null;
+  imageSelect?: IconRef | null;
   expanded?: boolean | null;
   keys?: string | null;
   tip?: string | null;
   col?: number | null;
   checked?: number | null;
+  invoke?: number | null;
   isDefault?: boolean | null;
 }
 
@@ -282,6 +285,8 @@ export interface MultiCommandStep {
   admin: boolean;
   wait: boolean;
   window?: string | null;
+  verb?: string | null;
+  invoke?: number | null;
 }
 
 export interface MenuNodeData {
@@ -291,6 +296,7 @@ export interface MenuNodeData {
   title: string;
   titleExpr?: string | null;
   image?: IconRef | null;
+  imageSelect?: IconRef | null;
   keys?: string | null;
   tip?: TipValue | null;
   vis?: string | null;
@@ -313,6 +319,7 @@ export interface ItemNodeData {
   title: string;
   titleExpr?: string | null;
   image?: IconRef | null;
+  imageSelect?: IconRef | null;
   keys?: string | null;
   tip?: TipValue | null;
   vis?: string | null;

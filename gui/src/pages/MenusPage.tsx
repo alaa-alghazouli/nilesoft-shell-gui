@@ -231,7 +231,7 @@ function TreeList(props: TreeListProps) {
 export function MenusPage() {
   const { config, updateConfig, notify } = useGui();
   const [selectedId, setSelectedId] = useState<string | null>(config.menus[0]?.id ?? null);
-  const [iconPickerOpen, setIconPickerOpen] = useState(false);
+  const [iconPickerTarget, setIconPickerTarget] = useState<'image' | 'imageSelect' | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
   const sensors = useSensors(
@@ -576,10 +576,21 @@ export function MenusPage() {
                         className="gui-input py-1.5"
                       />
                     </label>
-                    <button type="button" className="gui-btn py-1.5 text-xs" onClick={() => setIconPickerOpen(true)}>
-                      <IconGlyph icon={selectedNode.image} size={15} palette={config.theme.image.colors} isDark={isDark} />
-                      <span>Choose Icon</span>
-                    </button>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button type="button" className="gui-btn py-1.5 text-xs" onClick={() => setIconPickerTarget('image')}>
+                        <IconGlyph icon={selectedNode.image} size={15} palette={config.theme.image.colors} isDark={isDark} />
+                        <span>Icon</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="gui-btn py-1.5 text-xs"
+                        title="Icon shown when highlighted/selected (image.select)"
+                        onClick={() => setIconPickerTarget('imageSelect')}
+                      >
+                        <IconGlyph icon={selectedNode.imageSelect} size={15} palette={config.theme.image.colors} isDark={isDark} />
+                        <span>Selected</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Quick properties grid */}
@@ -665,18 +676,20 @@ export function MenusPage() {
 
                   {/* Layout toggles */}
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-                    <label className="space-y-1">
-                      <span style={{ color: 'var(--text-muted)' }}>Check Style (<code>checked</code>)</span>
-                      <select
-                        value={String(selectedNode.checked ?? 0)}
-                        onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, checked: Number(e.target.value) } : n))}
-                        className="gui-input py-1 text-xs"
-                      >
-                        <option value="0">None</option>
-                        <option value="1">Checkmark (1)</option>
-                        <option value="2">Radio Bullet (2)</option>
-                      </select>
-                    </label>
+                    {selectedNode.kind === 'item' && (
+                      <label className="space-y-1">
+                        <span style={{ color: 'var(--text-muted)' }}>Check Style (<code>checked</code>)</span>
+                        <select
+                          value={String(selectedNode.checked ?? 0)}
+                          onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, checked: Number(e.target.value) } : n))}
+                          className="gui-input py-1 text-xs"
+                        >
+                          <option value="0">None</option>
+                          <option value="1">Checkmark (1)</option>
+                          <option value="2">Radio Bullet (2)</option>
+                        </select>
+                      </label>
+                    )}
                     <label className="space-y-1">
                       <span style={{ color: 'var(--text-muted)' }}>Column (<code>col</code>)</span>
                       <input
@@ -690,14 +703,14 @@ export function MenusPage() {
                       />
                     </label>
                     <div className="flex flex-wrap items-end gap-4 pb-1.5">
-                      <label className="inline-flex items-center gap-1.5">
+                      <label className="inline-flex items-center gap-1.5" title="Bold emphasis in preview (not parsed as default= in shell.dll)">
                         <input
                           type="checkbox"
                           checked={selectedNode.isDefault}
                           onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, isDefault: e.target.checked } : n))}
                           className="accent-[var(--accent)]"
                         />
-                        <span>Bold (default)</span>
+                        <span>Bold (preview only)</span>
                       </label>
                       {selectedNode.kind === 'menu' && (
                         <label className="inline-flex items-center gap-1.5">
@@ -860,11 +873,23 @@ export function MenusPage() {
       </datalist>
 
       <IconPickerDialog
-        open={iconPickerOpen}
-        onClose={() => setIconPickerOpen(false)}
-        value={selectedNode && (selectedNode.kind === 'menu' || selectedNode.kind === 'item') ? selectedNode.image : undefined}
+        open={iconPickerTarget !== null}
+        onClose={() => setIconPickerTarget(null)}
+        value={
+          selectedNode && (selectedNode.kind === 'menu' || selectedNode.kind === 'item')
+            ? iconPickerTarget === 'imageSelect'
+              ? selectedNode.imageSelect
+              : selectedNode.image
+            : undefined
+        }
         onSelect={(icon: IconRef) =>
-          patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, image: icon } : n))
+          patchSelected((n) =>
+            n.kind === 'menu' || n.kind === 'item'
+              ? iconPickerTarget === 'imageSelect'
+                ? { ...n, imageSelect: icon }
+                : { ...n, image: icon }
+              : n,
+          )
         }
       />
     </div>
