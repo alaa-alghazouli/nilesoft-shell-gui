@@ -253,8 +253,7 @@ jobs:
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           tag_name: latest
-          target_commitish: ${{ github.sha }}
-          name: Nilesoft Shell GUI (Latest Build #${{ github.run_number }})
+          name: "Nilesoft Shell GUI (Latest Build #${{ github.run_number }})"
           prerelease: true
           make_latest: "false"
           overwrite_files: true
