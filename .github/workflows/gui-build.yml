@@ -19,8 +19,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: gui-build-${{ github.ref }}
-  cancel-in-progress: false
+  # Share one build group across main pushes and v* tags so pushing a commit + tag
+  # never spawns duplicate Windows runners; cancel superseded runs automatically.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'release-build' }}
+  cancel-in-progress: true
 
 jobs:
   frontend-check:
@@ -43,6 +45,7 @@ jobs:
 
   windows-unified-installer:
     name: Build Nilesoft Shell GUI (${{ matrix.shell_platform }})
+    if: github.event_name != 'pull_request'
     needs: frontend-check
     runs-on: windows-latest
     strategy:
