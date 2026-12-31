@@ -65,7 +65,7 @@ Var IsAppUpdate
   ; Ensure user-editable config directories exist
   CreateDirectory "$INSTDIR\imports\gui"
   CreateDirectory "$INSTDIR\imports\custom"
-  CreateDirectory "$INSTDIR\.studio"
+  CreateDirectory "$INSTDIR\.gui"
   CreateDirectory "$INSTDIR\.backups"
 
   ; Grant BUILTIN\Users (*S-1-5-32-545) Modify access ONLY on config files/folders
@@ -79,7 +79,7 @@ Var IsAppUpdate
   nss_acl_log_done:
   nsExec::ExecToLog 'icacls "$INSTDIR\imports\gui" /grant *S-1-5-32-545:(OI)(CI)M /T /C /L'
   nsExec::ExecToLog 'icacls "$INSTDIR\imports\custom" /grant *S-1-5-32-545:(OI)(CI)M /T /C /L'
-  nsExec::ExecToLog 'icacls "$INSTDIR\.studio" /grant *S-1-5-32-545:(OI)(CI)M /T /C /L'
+  nsExec::ExecToLog 'icacls "$INSTDIR\.gui" /grant *S-1-5-32-545:(OI)(CI)M /T /C /L'
   nsExec::ExecToLog 'icacls "$INSTDIR\.backups" /grant *S-1-5-32-545:(OI)(CI)M /T /C /L'
 
   ; Reflect completed update wording when upgrading an existing install

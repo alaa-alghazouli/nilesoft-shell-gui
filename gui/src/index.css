@@ -468,7 +468,7 @@
 }
 
 @layer components {
-  .studio-preview-rail {
+  .gui-preview-rail {
     background: var(--surface-sidebar);
     border-color: var(--border-color);
     backdrop-filter: blur(26px) saturate(1.5);
@@ -476,7 +476,7 @@
     box-shadow: inset -1px 0 0 var(--glass-highlight);
   }
 
-  .studio-top-nav-item {
+  .gui-top-nav-item {
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
@@ -492,19 +492,19 @@
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
 
-  .studio-top-nav-item:hover:not([aria-current="page"]) {
+  .gui-top-nav-item:hover:not([aria-current="page"]) {
     background: var(--surface-subtle);
     color: var(--text-primary);
   }
 
-  .studio-top-nav-item[aria-current="page"] {
+  .gui-top-nav-item[aria-current="page"] {
     background: linear-gradient(135deg var(--in-oklab), var(--accent-soft), color-mix(in oklab, var(--accent) 8%, transparent));
     border-color: color-mix(in oklab, var(--accent) 34%, var(--border-color));
     color: var(--accent);
     box-shadow: inset 0 1px 0 var(--glass-highlight), 0 4px 16px color-mix(in oklab, var(--accent) 16%, transparent);
   }
 
-  .studio-top-nav-item[aria-current="page"]::after {
+  .gui-top-nav-item[aria-current="page"]::after {
     content: "";
     position: absolute;
     left: 22%;
@@ -516,7 +516,7 @@
     box-shadow: 0 0 8px var(--accent);
   }
 
-  .studio-header {
+  .gui-header {
     background: var(--surface-header);
     border-color: var(--border-color);
     backdrop-filter: blur(22px) saturate(1.45);
@@ -524,7 +524,7 @@
     box-shadow: inset 0 -1px 0 var(--border-color);
   }
 
-  .studio-update-banner {
+  .gui-update-banner {
     background: linear-gradient(
       90deg var(--in-oklab),
       color-mix(in oklab, var(--accent) 13%, var(--surface-header)),
@@ -535,26 +535,26 @@
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
   }
 
-  .studio-dialog {
+  .gui-dialog {
     background: transparent;
     border: none;
     color: var(--text-primary);
   }
 
-  .studio-dialog::backdrop {
+  .gui-dialog::backdrop {
     background: rgba(2, 6, 23, 0.56);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
 
-  .studio-card {
+  .gui-card {
     background: var(--surface-panel);
     border: 1px solid var(--border-color);
     border-radius: 16px;
     box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
   }
 
-  .studio-subcard {
+  .gui-subcard {
     background: var(--surface-elevated);
     border: 1px solid var(--border-color);
     border-radius: 12px;
@@ -562,7 +562,7 @@
     transition: border-color 160ms ease, background-color 160ms ease;
   }
 
-  .studio-input {
+  .gui-input {
     background: var(--surface-input);
     border: 1px solid var(--border-strong);
     border-radius: 10px;
@@ -575,17 +575,17 @@
     transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
 
-  .studio-input:hover:not(:disabled) {
+  .gui-input:hover:not(:disabled) {
     border-color: color-mix(in oklab, var(--accent) 65%, var(--border-strong));
   }
 
-  .studio-input:focus {
+  .gui-input:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
   }
 
-  .studio-btn {
+  .gui-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -601,22 +601,22 @@
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 110ms ease;
   }
 
-  .studio-btn:hover:not(:disabled) {
+  .gui-btn:hover:not(:disabled) {
     background: var(--surface-subtle);
     border-color: var(--border-strong);
     box-shadow: inset 0 1px 0 var(--glass-highlight), 0 4px 14px rgba(0, 0, 0, 0.14);
   }
 
-  .studio-btn:active:not(:disabled) {
+  .gui-btn:active:not(:disabled) {
     transform: scale(0.982);
   }
 
-  .studio-btn:disabled {
+  .gui-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
   }
 
-  .studio-btn-primary {
+  .gui-btn-primary {
     background: var(--accent-grad);
     border-color: color-mix(in oklab, var(--accent) 45%, white 18%);
     color: var(--accent-text);
@@ -626,7 +626,7 @@
       0 6px 20px color-mix(in oklab, var(--accent) 30%, transparent);
   }
 
-  .studio-btn-primary:hover:not(:disabled) {
+  .gui-btn-primary:hover:not(:disabled) {
     background: var(--accent-grad);
     border-color: color-mix(in oklab, var(--accent) 65%, white 28%);
     filter: brightness(1.06);
@@ -635,18 +635,18 @@
       0 8px 26px color-mix(in oklab, var(--accent) 42%, transparent);
   }
 
-  .studio-btn-danger {
+  .gui-btn-danger {
     color: var(--status-err);
     border-color: color-mix(in oklab, var(--status-err) 36%, var(--border-color));
     background: color-mix(in oklab, var(--status-err) 8%, var(--surface-elevated));
   }
 
-  .studio-btn-danger:hover:not(:disabled) {
+  .gui-btn-danger:hover:not(:disabled) {
     background: color-mix(in oklab, var(--status-err) 16%, transparent);
     border-color: color-mix(in oklab, var(--status-err) 55%, var(--border-color));
   }
 
-  .studio-action-tile {
+  .gui-action-tile {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -662,33 +662,33 @@
     transition: border-color 150ms ease, background-color 150ms ease, box-shadow 160ms ease, transform 110ms ease;
   }
 
-  .studio-action-tile:hover:not(:disabled) {
+  .gui-action-tile:hover:not(:disabled) {
     border-color: color-mix(in oklab, var(--accent) 55%, var(--border-strong));
     background: var(--surface-subtle);
     box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 22px rgba(0, 0, 0, 0.16);
     transform: translateY(-1px);
   }
 
-  .studio-action-tile:active:not(:disabled) {
+  .gui-action-tile:active:not(:disabled) {
     transform: translateY(0) scale(0.99);
   }
 
-  .studio-action-tile:disabled {
+  .gui-action-tile:disabled {
     opacity: 0.48;
     cursor: not-allowed;
   }
 
-  .studio-action-tile-primary {
+  .gui-action-tile-primary {
     background: linear-gradient(135deg var(--in-oklab), color-mix(in oklab, var(--accent) 26%, var(--surface-elevated)), color-mix(in oklab, #1465ff 22%, var(--surface-elevated)));
     border-color: color-mix(in oklab, var(--accent) 48%, var(--border-color));
   }
 
-  .studio-action-tile-danger {
+  .gui-action-tile-danger {
     background: color-mix(in oklab, var(--status-err) 9%, var(--surface-elevated));
     border-color: color-mix(in oklab, var(--status-err) 32%, var(--border-color));
   }
 
-  .studio-nav-item {
+  .gui-nav-item {
     position: relative;
     display: flex;
     flex-shrink: 0;
@@ -702,18 +702,18 @@
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
   }
 
-  .studio-nav-item:hover:not([aria-current="page"]) {
+  .gui-nav-item:hover:not([aria-current="page"]) {
     background: var(--surface-subtle);
   }
 
-  .studio-nav-item[aria-current="page"] {
+  .gui-nav-item[aria-current="page"] {
     background: linear-gradient(135deg var(--in-oklab), var(--accent-soft), color-mix(in oklab, var(--accent) 6%, transparent));
     border-color: color-mix(in oklab, var(--accent) 32%, var(--border-color));
     color: var(--accent);
     box-shadow: inset 0 1px 0 var(--glass-highlight);
   }
 
-  .studio-nav-item[aria-current="page"]::before {
+  .gui-nav-item[aria-current="page"]::before {
     content: "";
     position: absolute;
     left: 0;
@@ -726,12 +726,12 @@
   }
 
   @media (max-width: 767px) {
-    .studio-nav-item[aria-current="page"]::before {
+    .gui-nav-item[aria-current="page"]::before {
       display: none;
     }
   }
 
-  .studio-pill {
+  .gui-pill {
     display: inline-flex;
     align-items: center;
     gap: 0.32rem;
@@ -803,7 +803,7 @@
 }
 
 /* Native <dialog> modal styling & scroll containment */
-dialog.studio-dialog {
+dialog.gui-dialog {
   background: var(--surface-panel-solid);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
@@ -817,20 +817,20 @@ dialog.studio-dialog {
   overflow: hidden;
 }
 
-dialog.studio-dialog.studio-dialog-compact {
+dialog.gui-dialog.gui-dialog-compact {
   max-width: min(92vw, 32rem);
 }
 
-dialog.studio-dialog[open] {
+dialog.gui-dialog[open] {
   display: flex;
   flex-direction: column;
 }
 
-dialog.studio-dialog:modal {
+dialog.gui-dialog:modal {
   overscroll-behavior: contain;
 }
 
-dialog.studio-dialog::backdrop {
+dialog.gui-dialog::backdrop {
   background: rgba(5, 8, 16, 0.62);
   backdrop-filter: blur(8px);
   overflow: hidden;
@@ -897,11 +897,11 @@ dialog.studio-dialog::backdrop {
 }
 
 @media (forced-colors: active) {
-  .studio-card,
-  .studio-subcard,
-  .studio-btn,
-  .studio-input,
-  .studio-action-tile,
+  .gui-card,
+  .gui-subcard,
+  .gui-btn,
+  .gui-input,
+  .gui-action-tile,
   .info-hint-popover {
     border-color: ButtonText;
   }

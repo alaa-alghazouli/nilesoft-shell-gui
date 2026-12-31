@@ -42,12 +42,12 @@ export function ColorField({ label, value, onChange, allowAuto = true, placehold
           value={value ?? ''}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value.trim() ? e.target.value : null)}
-          className="studio-input py-1 font-mono text-xs"
+          className="gui-input py-1 font-mono text-xs"
         />
         {allowAuto && value && (
           <button
             type="button"
-            className="studio-btn px-2 py-1 text-[11px]"
+            className="gui-btn px-2 py-1 text-[11px]"
             onClick={() => onChange(null)}
             title="Reset to auto"
           >

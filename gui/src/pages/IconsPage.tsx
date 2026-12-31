@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Copy, Plus, Search, Trash2, Upload } from 'lucide-react';
-import { useStudio } from '../state/store';
+import { useGui } from '../state/store';
 import { glyphsCatalog, imagesCatalog, recolorSvg } from '../lib/catalogs';
 import { backend } from '../lib/backend';
 import { uid } from '../lib/defaults';
@@ -14,7 +14,7 @@ const ICON_TABS: readonly IconTab[] = ['svg', 'glyph', 'assets'];
 const GLYPHS_PAGE_SIZE = 120;
 
 export function IconsPage() {
-  const { config, updateConfig, notify } = useStudio();
+  const { config, updateConfig, notify } = useGui();
   const [tab, setTab] = useState<IconTab>('svg');
   const [query, setQuery] = useState('');
   const [glyphColor, setGlyphColor] = useState('#60a5fa');
@@ -112,7 +112,7 @@ export function IconsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={tab === 'svg' ? 'Filter SVGs by alias…' : 'Filter glyphs by hex (e.g. E14A)…'}
-              className="studio-input pl-9"
+              className="gui-input pl-9"
             />
           </div>
           {tab === 'glyph' && (
@@ -139,7 +139,7 @@ export function IconsPage() {
                 key={img.name}
                 type="button"
                 onClick={() => copySnippet(`icon.${img.name}`)}
-                className="studio-card flex flex-col items-center gap-2 p-3 text-center transition-colors hover:border-[var(--accent)]"
+                className="gui-card flex flex-col items-center gap-2 p-3 text-center transition-colors hover:border-[var(--accent)]"
                 title={`Click to copy icon.${img.name} (${img.aliases.join(', ')})`}
               >
                 <img src={src} alt="" width={28} height={28} aria-hidden="true" />
@@ -158,7 +158,7 @@ export function IconsPage() {
                 key={g.codepoint}
                 type="button"
                 onClick={() => copySnippet(`image.glyph(${g.escape}, ${glyphColor})`)}
-                className="studio-card flex flex-col items-center gap-1 p-2.5 hover:border-[var(--accent)]"
+                className="gui-card flex flex-col items-center gap-1 p-2.5 hover:border-[var(--accent)]"
                 title={`Click to copy ${g.escape}`}
               >
                 <span className="font-shell-glyph text-2xl" style={{ color: glyphColor }} aria-hidden="true">
@@ -174,7 +174,7 @@ export function IconsPage() {
             <div className="flex justify-center">
               <button
                 type="button"
-                className="studio-btn text-xs"
+                className="gui-btn text-xs"
                 onClick={() => setGlyphLimit((prev) => prev + GLYPHS_PAGE_SIZE)}
               >
                 Show more symbols ({visibleGlyphs.length} of {filteredGlyphs.length})
@@ -186,14 +186,14 @@ export function IconsPage() {
 
       {tab === 'assets' && (
         <div role="tabpanel" id="icons-page-panel-assets" aria-labelledby="icons-page-tab-assets" className="space-y-4">
-          <label className="studio-card flex cursor-pointer flex-col items-center justify-center gap-2 border-dashed p-8 text-center">
+          <label className="gui-card flex cursor-pointer flex-col items-center justify-center gap-2 border-dashed p-8 text-center">
             <Upload size={24} style={{ color: 'var(--accent)' }} aria-hidden="true" />
             <span className="text-sm font-medium">Import .ico, .png, .bmp, or .svg into assets/</span>
             <input type="file" accept=".ico,.png,.bmp,.svg,.webp" className="visually-hidden" onChange={handleUploadAsset} />
           </label>
 
           <form
-            className="studio-card grid grid-cols-1 items-end gap-3 p-4 sm:grid-cols-[160px_130px_minmax(0,1fr)_auto]"
+            className="gui-card grid grid-cols-1 items-end gap-3 p-4 sm:grid-cols-[160px_130px_minmax(0,1fr)_auto]"
             onSubmit={(e) => {
               e.preventDefault();
               if (!aliasName.trim() || !aliasValue.trim()) return;
@@ -216,11 +216,11 @@ export function IconsPage() {
           >
             <label className="space-y-1 text-xs">
               <span style={{ color: 'var(--text-muted)' }}>Alias (<code>@name</code>)</span>
-              <input type="text" value={aliasName} onChange={(e) => setAliasName(e.target.value)} placeholder="my_tool" className="studio-input py-1.5 font-mono text-xs" />
+              <input type="text" value={aliasName} onChange={(e) => setAliasName(e.target.value)} placeholder="my_tool" className="gui-input py-1.5 font-mono text-xs" />
             </label>
             <label className="space-y-1 text-xs">
               <span style={{ color: 'var(--text-muted)' }}>Kind</span>
-              <select value={aliasKind} onChange={(e) => setAliasKind(e.target.value as AssetDef['kind'])} className="studio-input py-1.5 text-xs">
+              <select value={aliasKind} onChange={(e) => setAliasKind(e.target.value as AssetDef['kind'])} className="gui-input py-1.5 text-xs">
                 <option value="glyph">Glyph</option>
                 <option value="svg">Raw SVG</option>
                 <option value="file">File path</option>
@@ -230,9 +230,9 @@ export function IconsPage() {
             </label>
             <label className="space-y-1 text-xs">
               <span style={{ color: 'var(--text-muted)' }}>Value</span>
-              <input type="text" value={aliasValue} onChange={(e) => setAliasValue(e.target.value)} placeholder="E10A or assets/logo.svg" className="studio-input py-1.5 font-mono text-xs" />
+              <input type="text" value={aliasValue} onChange={(e) => setAliasValue(e.target.value)} placeholder="E10A or assets/logo.svg" className="gui-input py-1.5 font-mono text-xs" />
             </label>
-            <button type="submit" className="studio-btn studio-btn-primary py-1.5 text-xs">
+            <button type="submit" className="gui-btn gui-btn-primary py-1.5 text-xs">
               <Plus size={14} /> Add Alias
             </button>
           </form>
@@ -240,7 +240,7 @@ export function IconsPage() {
           {config.assets.length > 0 && (
             <div className="space-y-2">
               {config.assets.map((asset) => (
-                <div key={asset.id} className="studio-card flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                <div key={asset.id} className="gui-card flex items-center justify-between gap-3 px-4 py-3 text-xs">
                   <div className="min-w-0">
                     <code className="font-semibold" style={{ color: 'var(--accent)' }}>@{asset.alias}</code>
                     <span className="ml-2 rounded px-1.5 py-0.5 uppercase" style={{ background: 'var(--surface-elevated)', color: 'var(--text-muted)' }}>{asset.kind}</span>
@@ -249,12 +249,12 @@ export function IconsPage() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <button type="button" className="studio-btn px-2 py-1 text-xs" onClick={() => copySnippet(`icon.${asset.alias}`)}>
+                    <button type="button" className="gui-btn px-2 py-1 text-xs" onClick={() => copySnippet(`icon.${asset.alias}`)}>
                       <Copy size={12} /> Copy
                     </button>
                     <button
                       type="button"
-                      className="studio-btn studio-btn-danger px-2 py-1 text-xs"
+                      className="gui-btn gui-btn-danger px-2 py-1 text-xs"
                       onClick={() => updateConfig((p) => ({ ...p, assets: p.assets.filter((a) => a.id !== asset.id) }))}
                     >
                       <Trash2 size={12} />

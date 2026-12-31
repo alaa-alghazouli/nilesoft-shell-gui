@@ -20,12 +20,12 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="./screenshots/studio/home.png" alt="Nilesoft Shell GUI Home screen" width="440" /><br><sub>Home &amp; Quick Controls</sub></td>
-    <td align="center"><img src="./screenshots/studio/appearance.png" alt="Nilesoft Shell GUI Appearance editor" width="440" /><br><sub>Appearance &amp; Live Preview</sub></td>
+    <td align="center"><img src="./screenshots/gui/home.png" alt="Nilesoft Shell GUI Home screen" width="440" /><br><sub>Home &amp; Quick Controls</sub></td>
+    <td align="center"><img src="./screenshots/gui/appearance.png" alt="Nilesoft Shell GUI Appearance editor" width="440" /><br><sub>Appearance &amp; Live Preview</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="./screenshots/studio/menus.png" alt="Nilesoft Shell GUI Menu builder" width="440" /><br><sub>Menu Builder</sub></td>
-    <td align="center"><img src="./screenshots/studio/cleanup.png" alt="Nilesoft Shell GUI Clean Up page" width="440" /><br><sub>Clean Up Windows Menu</sub></td>
+    <td align="center"><img src="./screenshots/gui/menus.png" alt="Nilesoft Shell GUI Menu builder" width="440" /><br><sub>Menu Builder</sub></td>
+    <td align="center"><img src="./screenshots/gui/cleanup.png" alt="Nilesoft Shell GUI Clean Up page" width="440" /><br><sub>Clean Up Windows Menu</sub></td>
   </tr>
 </table>
 
@@ -59,10 +59,10 @@
 Editing `.nss` scripts by hand and parsing them back into forms breaks easily, so the app writes one way:
 
 ```text
-GUI settings -> .studio/config.json -> Rust NSS compiler -> shell.nss + imports/gui/*.nss
+GUI settings -> .gui/config.json -> Rust NSS compiler -> shell.nss + imports/gui/*.nss
 ```
 
-Files inside `imports/custom/` are never overwritten. Only `shell.nss`, `imports\gui`, `imports\custom`, `.studio`, and `.backups` grant Modify access to standard users, so **Save & Apply** works without admin prompts while `shell.dll` and `shell.exe` stay protected.
+Files inside `imports/custom/` are never overwritten. Only `shell.nss`, `imports\gui`, `imports\custom`, `.gui`, and `.backups` grant Modify access to standard users, so **Save & Apply** works without admin prompts while `shell.dll` and `shell.exe` stay protected.
 
 Catalog data in `gui/src/catalog/` is generated straight from `docs/`, `src/`, and `templates/` with [gui/scripts/generate_catalogs.py](./gui/scripts/generate_catalogs.py).
 

@@ -16,7 +16,7 @@ import {
 import { validateNssTs } from '../src/lib/nssValidator';
 import { createDefaultConfig, emptyConditions, STARTER_PACKS } from '../src/lib/defaults';
 import { fsoCatalog, languagesCatalog, themePresetsCatalog } from '../src/lib/catalogs';
-import type { CleanupRule, StudioConfig, ThemeConfig } from '../src/types/schema';
+import type { CleanupRule, GuiConfig, ThemeConfig } from '../src/types/schema';
 
 function expectAllFilesValid(out: ReturnType<typeof compileConfigTs>) {
   for (const [file, content] of Object.entries(out.files)) {
@@ -443,7 +443,7 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
   });
 
   it('compiles all 5 starter packs + variables + assets + all external module slots validly', () => {
-    const cfg: StudioConfig = createDefaultConfig();
+    const cfg: GuiConfig = createDefaultConfig();
     cfg.menus = STARTER_PACKS.flatMap((p) => p.createNodes());
     cfg.variables = [{ id: 'v1', name: 'is_admin', expression: 'key.shift()', comment: 'Check shift' }];
     cfg.assets = [

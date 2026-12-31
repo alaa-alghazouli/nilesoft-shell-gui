@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, Filter, Plus, Trash2 } from 'lucide-react';
-import { useStudio } from '../state/store';
+import { useGui } from '../state/store';
 import { fsoCatalog, idsCatalog } from '../lib/catalogs';
 import { uid } from '../lib/defaults';
 import { IconGlyph } from '../components/IconGlyph';
@@ -29,7 +29,7 @@ const MATCH_MODES: Array<{ id: FindMatchMode; label: string; preview: string }> 
 ];
 
 export function CleanupPage() {
-  const { config, updateConfig } = useStudio();
+  const { config, updateConfig } = useGui();
   const [iconTargetRuleId, setIconTargetRuleId] = useState<string | null>(null);
   const [expandedRuleId, setExpandedRuleId] = useState<string | null>(null);
   const [newLabel, setNewLabel] = useState('');
@@ -65,7 +65,7 @@ export function CleanupPage() {
             value={rule.keys ?? ''}
             onChange={(e) => patchRule(rule.id, { keys: e.target.value || null })}
             placeholder="e.g. Ctrl+Shift+C"
-            className="studio-input py-1 text-xs"
+            className="gui-input py-1 text-xs"
           />
         </label>
         <label className="space-y-1">
@@ -75,7 +75,7 @@ export function CleanupPage() {
             value={rule.tip ?? ''}
             onChange={(e) => patchRule(rule.id, { tip: e.target.value || null })}
             placeholder="Hover hint text"
-            className="studio-input py-1 text-xs"
+            className="gui-input py-1 text-xs"
           />
         </label>
         <label className="space-y-1">
@@ -87,7 +87,7 @@ export function CleanupPage() {
             value={rule.col ?? ''}
             onChange={(e) => patchRule(rule.id, { col: e.target.value ? Number(e.target.value) : null })}
             placeholder="default"
-            className="studio-input py-1 text-xs"
+            className="gui-input py-1 text-xs"
           />
         </label>
         <label className="space-y-1">
@@ -95,7 +95,7 @@ export function CleanupPage() {
           <select
             value={rule.checked == null ? '' : String(rule.checked)}
             onChange={(e) => patchRule(rule.id, { checked: e.target.value === '' ? null : Number(e.target.value) })}
-            className="studio-input py-1 text-xs"
+            className="gui-input py-1 text-xs"
           >
             <option value="">Unchanged</option>
             <option value="0">Unchecked (0)</option>
@@ -108,7 +108,7 @@ export function CleanupPage() {
           <select
             value={rule.mode ?? 'none'}
             onChange={(e) => patchRule(rule.id, { mode: e.target.value === 'none' ? null : e.target.value })}
-            className="studio-input py-1 text-xs"
+            className="gui-input py-1 text-xs"
           >
             {RULE_MODES.map((m) => (
               <option key={m.id} value={m.id}>{m.label}</option>
@@ -176,7 +176,7 @@ export function CleanupPage() {
             value={rule.clsid ?? ''}
             onChange={(e) => patchRule(rule.id, { clsid: e.target.value || null })}
             placeholder="{...}"
-            className="studio-input py-1 font-mono text-xs"
+            className="gui-input py-1 font-mono text-xs"
           />
         </label>
         <label className="space-y-1">
@@ -186,7 +186,7 @@ export function CleanupPage() {
             value={rule.customWhere ?? ''}
             onChange={(e) => patchRule(rule.id, { customWhere: e.target.value || null })}
             placeholder="window.is_desktop"
-            className="studio-input py-1 font-mono text-xs"
+            className="gui-input py-1 font-mono text-xs"
           />
         </label>
       </div>
@@ -230,13 +230,13 @@ export function CleanupPage() {
             Declutter built-in Windows options by removing, hiding, renaming, or tucking them into a neat submenu.
           </p>
         </div>
-        <span className="studio-pill" style={{ color: 'var(--accent)', borderColor: 'color-mix(in oklab, var(--accent) 35%, var(--border-color))', background: 'var(--accent-soft)' }}>
+        <span className="gui-pill" style={{ color: 'var(--accent)', borderColor: 'color-mix(in oklab, var(--accent) 35%, var(--border-color))', background: 'var(--accent-soft)' }}>
           {activeCount} active rule{activeCount === 1 ? '' : 's'}
         </span>
       </div>
 
       {/* Curated Windows Clutter Board */}
-      <section className="studio-card space-y-4 p-5">
+      <section className="gui-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Filter size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
@@ -252,7 +252,7 @@ export function CleanupPage() {
             const open = expandedRuleId === rule.id;
             const showKeepFields = rule.visibility === 'keep';
             return (
-              <div key={rule.id} className="studio-subcard space-y-3 p-3">
+              <div key={rule.id} className="gui-subcard space-y-3 p-3">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <label className="flex min-w-[200px] flex-1 cursor-pointer items-start gap-2.5">
                     <input
@@ -275,7 +275,7 @@ export function CleanupPage() {
                     aria-label={`Action for ${rule.label}`}
                     value={rule.visibility}
                     onChange={(e) => patchRule(rule.id, { visibility: e.target.value as CleanupRule['visibility'] })}
-                    className="studio-input w-36 shrink-0 py-1 text-xs"
+                    className="gui-input w-36 shrink-0 py-1 text-xs"
                   >
                     <option value="keep">Keep / Modify</option>
                     <option value="remove">Remove</option>
@@ -293,7 +293,7 @@ export function CleanupPage() {
                         value={rule.moveTo ?? ''}
                         onChange={(e) => patchRule(rule.id, { moveTo: e.target.value || null })}
                         placeholder="Move to submenu…"
-                        className="studio-input w-40 shrink-0 py-1 text-xs"
+                        className="gui-input w-40 shrink-0 py-1 text-xs"
                       />
 
                       <input
@@ -302,7 +302,7 @@ export function CleanupPage() {
                         value={rule.rename ?? ''}
                         onChange={(e) => patchRule(rule.id, { rename: e.target.value || null })}
                         placeholder="Rename title…"
-                        className="studio-input w-36 shrink-0 py-1 text-xs"
+                        className="gui-input w-36 shrink-0 py-1 text-xs"
                       />
                     </>
                   )}
@@ -310,7 +310,7 @@ export function CleanupPage() {
                   <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
-                      className="studio-btn px-2 py-1 text-xs"
+                      className="gui-btn px-2 py-1 text-xs"
                       onClick={() => setIconTargetRuleId(rule.id)}
                       title="Change icon"
                     >
@@ -321,7 +321,7 @@ export function CleanupPage() {
                       type="button"
                       aria-expanded={open}
                       aria-label={`${open ? 'Collapse' : 'Expand'} options for ${rule.label}`}
-                      className="studio-btn px-2 py-1 text-xs"
+                      className="gui-btn px-2 py-1 text-xs"
                       onClick={() => setExpandedRuleId(open ? null : rule.id)}
                       title="More options (position, separator, shortcut, tooltip, context types, CLSID)"
                     >
@@ -339,7 +339,7 @@ export function CleanupPage() {
                           value={rule.inMenu ?? ''}
                           onChange={(e) => patchRule(rule.id, { inMenu: e.target.value || null })}
                           placeholder="e.g. New, Sort By"
-                          className="studio-input py-1 text-xs"
+                          className="gui-input py-1 text-xs"
                         />
                       </label>
                       <label className="space-y-1">
@@ -349,7 +349,7 @@ export function CleanupPage() {
                           value={rule.position ?? ''}
                           onChange={(e) => patchRule(rule.id, { position: e.target.value || null })}
                           placeholder="top / bottom / 1"
-                          className="studio-input py-1 text-xs"
+                          className="gui-input py-1 text-xs"
                         />
                       </label>
                       <label className="space-y-1">
@@ -357,7 +357,7 @@ export function CleanupPage() {
                         <select
                           value={rule.separator ?? 'none'}
                           onChange={(e) => patchRule(rule.id, { separator: e.target.value })}
-                          className="studio-input py-1 text-xs"
+                          className="gui-input py-1 text-xs"
                         >
                           <option value="none">None</option>
                           <option value="top">Top</option>
@@ -376,21 +376,21 @@ export function CleanupPage() {
       </section>
 
       {/* Custom Modify Rule Builder */}
-      <section className="studio-card space-y-4 p-5">
+      <section className="gui-card space-y-4 p-5">
         <div className="flex items-center gap-1.5">
           <h2 className="text-sm font-semibold">Custom Modify Rule Builder</h2>
           <InfoHint label="About Custom Rules">
             Create rules for third-party app items (like Dropbox, 7-Zip, or Adobe) by matching the text shown in the Windows right-click menu.
           </InfoHint>
         </div>
-        <form onSubmit={addCustomRule} className="studio-subcard grid grid-cols-1 items-end gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_190px_130px_auto]">
+        <form onSubmit={addCustomRule} className="gui-subcard grid grid-cols-1 items-end gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_190px_130px_auto]">
           <label className="space-y-1 text-xs">
             <span style={{ color: 'var(--text-muted)' }}>Rule Label</span>
-            <input type="text" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="e.g. Hide Dropbox" className="studio-input py-1.5 text-xs" />
+            <input type="text" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="e.g. Hide Dropbox" className="gui-input py-1.5 text-xs" />
           </label>
           <label className="space-y-1 text-xs">
             <span style={{ color: 'var(--text-muted)' }}>Item name contains</span>
-            <input type="text" value={newFind} onChange={(e) => setNewFind(e.target.value)} placeholder="e.g. Dropbox" className="studio-input py-1.5 text-xs" />
+            <input type="text" value={newFind} onChange={(e) => setNewFind(e.target.value)} placeholder="e.g. Dropbox" className="gui-input py-1.5 text-xs" />
           </label>
           <label className="space-y-1 text-xs">
             <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
@@ -399,7 +399,7 @@ export function CleanupPage() {
                 Choose how strictly to match menu item text — e.g. <em>Contains</em> matches anywhere, <em>Whole word</em> avoids partial matches, and <em>!</em> modes exclude matching items.
               </InfoHint>
             </span>
-            <select value={newMode} onChange={(e) => setNewMode(e.target.value as FindMatchMode)} className="studio-input py-1.5 text-xs">
+            <select value={newMode} onChange={(e) => setNewMode(e.target.value as FindMatchMode)} className="gui-input py-1.5 text-xs">
               {MATCH_MODES.map((m) => (
                 <option key={m.id} value={m.id}>{m.label} ({m.preview})</option>
               ))}
@@ -407,14 +407,14 @@ export function CleanupPage() {
           </label>
           <label className="space-y-1 text-xs">
             <span style={{ color: 'var(--text-muted)' }}>Action</span>
-            <select value={newVis} onChange={(e) => setNewVis(e.target.value as CleanupRule['visibility'])} className="studio-input py-1.5 text-xs">
+            <select value={newVis} onChange={(e) => setNewVis(e.target.value as CleanupRule['visibility'])} className="gui-input py-1.5 text-xs">
               <option value="remove">Remove</option>
               <option value="hidden">Hide</option>
               <option value="disable">Disable</option>
               <option value="keep">Keep / Move</option>
             </select>
           </label>
-          <button type="submit" className="studio-btn studio-btn-primary py-1.5 text-xs">
+          <button type="submit" className="gui-btn gui-btn-primary py-1.5 text-xs">
             <Plus size={14} /> Add Rule
           </button>
         </form>
@@ -426,7 +426,7 @@ export function CleanupPage() {
         ) : (
           <div className="space-y-3">
             {custom.map((rule) => (
-              <div key={rule.id} className="studio-subcard space-y-3 p-4">
+              <div key={rule.id} className="gui-subcard space-y-3 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-2 text-sm font-semibold">
                     <input
@@ -441,20 +441,20 @@ export function CleanupPage() {
                       aria-label={`Label for custom rule ${rule.label}`}
                       value={rule.label}
                       onChange={(e) => patchRule(rule.id, { label: e.target.value })}
-                      className="studio-input w-56 py-1 text-xs font-semibold"
+                      className="gui-input w-56 py-1 text-xs font-semibold"
                     />
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      className="studio-btn px-2.5 py-1 text-xs"
+                      className="gui-btn px-2.5 py-1 text-xs"
                       onClick={() => setIconTargetRuleId(rule.id)}
                       title="Change icon"
                     >
                       <IconGlyph icon={rule.image} size={14} palette={config.theme.image.colors} isDark={resolveIsDark(config.theme.dark)} />
                       <span>Icon</span>
                     </button>
-                    <button type="button" className="studio-btn studio-btn-danger px-2.5 py-1 text-xs" onClick={() => removeRule(rule.id)}>
+                    <button type="button" className="gui-btn gui-btn-danger px-2.5 py-1 text-xs" onClick={() => removeRule(rule.id)}>
                       <Trash2 size={13} /> Delete
                     </button>
                   </div>
@@ -463,11 +463,11 @@ export function CleanupPage() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Find Text</span>
-                    <input type="text" value={rule.findText ?? ''} onChange={(e) => patchRule(rule.id, { findText: e.target.value || null })} className="studio-input py-1 text-xs" />
+                    <input type="text" value={rule.findText ?? ''} onChange={(e) => patchRule(rule.id, { findText: e.target.value || null })} className="gui-input py-1 text-xs" />
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Match Mode</span>
-                    <select value={rule.findMode ?? 'contains'} onChange={(e) => patchRule(rule.id, { findMode: e.target.value as FindMatchMode })} className="studio-input py-1 text-xs">
+                    <select value={rule.findMode ?? 'contains'} onChange={(e) => patchRule(rule.id, { findMode: e.target.value as FindMatchMode })} className="gui-input py-1 text-xs">
                       {MATCH_MODES.map((m) => (
                         <option key={m.id} value={m.id}>{m.label} ({m.preview})</option>
                       ))}
@@ -475,7 +475,7 @@ export function CleanupPage() {
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Target Submenu (<code>in</code>)</span>
-                    <input type="text" value={rule.inMenu ?? ''} onChange={(e) => patchRule(rule.id, { inMenu: e.target.value || null })} placeholder='e.g. New, Sort By' className="studio-input py-1 text-xs" />
+                    <input type="text" value={rule.inMenu ?? ''} onChange={(e) => patchRule(rule.id, { inMenu: e.target.value || null })} placeholder='e.g. New, Sort By' className="gui-input py-1 text-xs" />
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Built-in ID(s) (<code>id.*</code>)</span>
@@ -492,7 +492,7 @@ export function CleanupPage() {
                         })
                       }
                       placeholder="id.open_with, id.share"
-                      className="studio-input py-1 font-mono text-xs"
+                      className="gui-input py-1 font-mono text-xs"
                     />
                   </label>
                 </div>
@@ -500,7 +500,7 @@ export function CleanupPage() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Visibility</span>
-                    <select value={rule.visibility} onChange={(e) => patchRule(rule.id, { visibility: e.target.value as CleanupRule['visibility'] })} className="studio-input py-1 text-xs">
+                    <select value={rule.visibility} onChange={(e) => patchRule(rule.id, { visibility: e.target.value as CleanupRule['visibility'] })} className="gui-input py-1 text-xs">
                       <option value="keep">Keep</option>
                       <option value="remove">Remove</option>
                       <option value="hidden">Hidden</option>
@@ -512,19 +512,19 @@ export function CleanupPage() {
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Rename (<code>title</code>)</span>
-                    <input type="text" value={rule.rename ?? ''} onChange={(e) => patchRule(rule.id, { rename: e.target.value || null })} className="studio-input py-1 text-xs" />
+                    <input type="text" value={rule.rename ?? ''} onChange={(e) => patchRule(rule.id, { rename: e.target.value || null })} className="gui-input py-1 text-xs" />
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Move to (<code>menu</code>)</span>
-                    <input type="text" value={rule.moveTo ?? ''} onChange={(e) => patchRule(rule.id, { moveTo: e.target.value || null })} className="studio-input py-1 text-xs" />
+                    <input type="text" value={rule.moveTo ?? ''} onChange={(e) => patchRule(rule.id, { moveTo: e.target.value || null })} className="gui-input py-1 text-xs" />
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Position (<code>pos</code>)</span>
-                    <input type="text" value={rule.position ?? ''} onChange={(e) => patchRule(rule.id, { position: e.target.value || null })} placeholder="top / bottom / 1" className="studio-input py-1 text-xs" />
+                    <input type="text" value={rule.position ?? ''} onChange={(e) => patchRule(rule.id, { position: e.target.value || null })} placeholder="top / bottom / 1" className="gui-input py-1 text-xs" />
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Separator (<code>sep</code>)</span>
-                    <select value={rule.separator ?? 'none'} onChange={(e) => patchRule(rule.id, { separator: e.target.value })} className="studio-input py-1 text-xs">
+                    <select value={rule.separator ?? 'none'} onChange={(e) => patchRule(rule.id, { separator: e.target.value })} className="gui-input py-1 text-xs">
                       <option value="none">None</option>
                       <option value="top">Top</option>
                       <option value="bottom">Bottom</option>

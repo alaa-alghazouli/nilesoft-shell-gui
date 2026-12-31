@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    nilesoft_shell_studio_lib::run()
+    nilesoft_shell_gui_lib::run()
 }

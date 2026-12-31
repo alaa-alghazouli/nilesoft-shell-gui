@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Download, Plus, Trash2, Upload } from 'lucide-react';
-import { useStudio } from '../state/store';
+import { useGui } from '../state/store';
 import { themePresetsCatalog, type ThemePreset } from '../lib/catalogs';
 import { createDefaultTheme } from '../lib/defaults';
 import { handleTabListKeyDown } from '../lib/tabKeyboard';
@@ -32,7 +32,7 @@ function isDarkPreset(preset: ThemePreset): boolean {
 }
 
 export function ThemePage() {
-  const { config, updateConfig, systemFonts, exportConfigJson, importConfigJson } = useStudio();
+  const { config, updateConfig, systemFonts, exportConfigJson, importConfigJson } = useGui();
   const [section, setSection] = useState<ThemeSection>('presets');
   const [presetFilter, setPresetFilter] = useState<PresetFilter>('all');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -128,10 +128,10 @@ export function ThemePage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="studio-btn text-xs" onClick={() => exportConfigJson('theme')}>
+          <button type="button" className="gui-btn text-xs" onClick={() => exportConfigJson('theme')}>
             <Download size={14} /> Export Theme
           </button>
-          <button type="button" className="studio-btn text-xs" onClick={() => fileRef.current?.click()}>
+          <button type="button" className="gui-btn text-xs" onClick={() => fileRef.current?.click()}>
             <Upload size={14} /> Import Theme
           </button>
           <input
@@ -174,7 +174,7 @@ export function ThemePage() {
         ))}
       </div>
 
-      <div className="studio-card p-5">
+      <div className="gui-card p-5">
         {section === 'presets' && (
           <div role="tabpanel" id="theme-panel-presets" aria-labelledby="theme-tab-presets" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -298,7 +298,7 @@ export function ThemePage() {
                     Selects the built-in foundation style (<em>modern</em> for rounded Windows 11 menus, <em>classic</em> for sharp Win32 menus, or <em>white/black</em>).
                   </InfoHint>
                 </span>
-                <select value={t.name} onChange={(e) => setTheme((p) => ({ ...p, name: e.target.value }))} className="studio-input">
+                <select value={t.name} onChange={(e) => setTheme((p) => ({ ...p, name: e.target.value }))} className="gui-input">
                   {['modern', 'classic', 'white', 'black', 'auto'].map((n) => (
                     <option key={n} value={n}>{n}</option>
                   ))}
@@ -314,7 +314,7 @@ export function ThemePage() {
                 <select
                   value={t.dark === 'auto' ? 'auto' : String(t.dark)}
                   onChange={(e) => setTheme((p) => ({ ...p, dark: e.target.value === 'auto' ? 'auto' : e.target.value === 'true' }))}
-                  className="studio-input"
+                  className="gui-input"
                 >
                   <option value="auto">Auto (follow Windows)</option>
                   <option value="true">Dark</option>
@@ -328,7 +328,7 @@ export function ThemePage() {
                     Adjusts row spacing and height across every menu — <em>compact</em> fits more items, <em>large/wide</em> gives extra breathing room.
                   </InfoHint>
                 </span>
-                <select value={t.view} onChange={(e) => setTheme((p) => ({ ...p, view: e.target.value }))} className="studio-input">
+                <select value={t.view} onChange={(e) => setTheme((p) => ({ ...p, view: e.target.value }))} className="gui-input">
                   {['auto', 'compact', 'small', 'medium', 'large', 'wide'].map((v) => (
                     <option key={v} value={v}>{v}</option>
                   ))}
@@ -378,7 +378,7 @@ export function ThemePage() {
                 <select
                   value={String(t.background.effect)}
                   onChange={(e) => setTheme((p) => ({ ...p, background: { ...p.background, effect: e.target.value === 'auto' ? 'auto' : Number(e.target.value) } }))}
-                  className="studio-input py-1.5 text-xs"
+                  className="gui-input py-1.5 text-xs"
                 >
                   <option value="auto">Auto</option>
                   <option value="0">0 — Solid (disable)</option>
@@ -398,12 +398,12 @@ export function ThemePage() {
                 value={t.background.image ?? ''}
                 onChange={(e) => setTheme((p) => ({ ...p, background: { ...p.background, image: e.target.value || null } }))}
                 placeholder="assets/texture.png"
-                className="studio-input py-1.5 font-mono text-xs"
+                className="gui-input py-1.5 font-mono text-xs"
               />
             </label>
 
             {/* Gradient editor */}
-            <div className="studio-subcard space-y-3 p-4">
+            <div className="gui-subcard space-y-3 p-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Background Gradient</h3>
                 <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
@@ -438,7 +438,7 @@ export function ThemePage() {
                             background: { ...p.background, gradient: { ...ensureGradient(), mode: m } },
                           }))
                         }
-                        className="studio-btn py-1 text-xs capitalize"
+                        className="gui-btn py-1 text-xs capitalize"
                         style={{
                           borderColor: t.background.gradient?.mode === m ? 'var(--accent)' : undefined,
                           background: t.background.gradient?.mode === m ? 'var(--accent-soft)' : undefined,
@@ -453,7 +453,7 @@ export function ThemePage() {
                       <span style={{ color: 'var(--text-muted)' }}>Color Stops</span>
                       <button
                         type="button"
-                        className="studio-btn px-2 py-1 text-[11px]"
+                        className="gui-btn px-2 py-1 text-[11px]"
                         onClick={() => {
                           const g = ensureGradient();
                           setTheme((p) => ({
@@ -479,15 +479,15 @@ export function ThemePage() {
                           <ColorField label={`Stop ${idx + 1}`} allowAuto={false} value={st.color} onChange={(v) => updateStop({ color: v || '#000000' })} />
                           <label className="space-y-1 text-[11px]">
                             <span style={{ color: 'var(--text-muted)' }}>Offset (0-1)</span>
-                            <input type="number" min={0} max={1} step={0.05} value={st.offset} onChange={(e) => updateStop({ offset: Number(e.target.value) })} className="studio-input py-1 text-xs" />
+                            <input type="number" min={0} max={1} step={0.05} value={st.offset} onChange={(e) => updateStop({ offset: Number(e.target.value) })} className="gui-input py-1 text-xs" />
                           </label>
                           <label className="space-y-1 text-[11px]">
                             <span style={{ color: 'var(--text-muted)' }}>Opacity %</span>
-                            <input type="number" min={0} max={100} value={st.opacity} onChange={(e) => updateStop({ opacity: Number(e.target.value) })} className="studio-input py-1 text-xs" />
+                            <input type="number" min={0} max={100} value={st.opacity} onChange={(e) => updateStop({ opacity: Number(e.target.value) })} className="gui-input py-1 text-xs" />
                           </label>
                           <button
                             type="button"
-                            className="studio-btn p-2"
+                            className="gui-btn p-2"
                             aria-label={`Remove stop ${idx + 1}`}
                             disabled={t.background.gradient!.stops.length <= 2}
                             onClick={() => {
@@ -523,7 +523,7 @@ export function ThemePage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span style={{ color: 'var(--text-muted)' }}>Access Key Prefix</span>
-                <select value={t.item.prefix ?? 'auto'} onChange={(e) => setTheme((p) => ({ ...p, item: { ...p.item, prefix: e.target.value } }))} className="studio-input py-1 text-xs">
+                <select value={t.item.prefix ?? 'auto'} onChange={(e) => setTheme((p) => ({ ...p, item: { ...p.item, prefix: e.target.value } }))} className="gui-input py-1 text-xs">
                   <option value="auto">Auto</option>
                   <option value="0">0 — Hide</option>
                   <option value="1">1 — Show</option>
@@ -532,7 +532,7 @@ export function ThemePage() {
               </label>
               <label className="space-y-1 text-xs">
                 <span style={{ color: 'var(--text-muted)' }}>Text Align</span>
-                <select value={t.item.text.align ?? 'auto'} onChange={(e) => setTheme((p) => ({ ...p, item: { ...p.item, text: { ...p.item.text, align: e.target.value } } }))} className="studio-input py-1 text-xs">
+                <select value={t.item.text.align ?? 'auto'} onChange={(e) => setTheme((p) => ({ ...p, item: { ...p.item, text: { ...p.item.text, align: e.target.value } } }))} className="gui-input py-1 text-xs">
                   <option value="auto">Auto</option>
                   <option value="left">Left</option>
                   <option value="center">Center</option>
@@ -543,7 +543,7 @@ export function ThemePage() {
 
             <div className="space-y-4">
               {(['text', 'back', 'border'] as const).map((group) => (
-                <div key={group} className="studio-subcard space-y-3 p-4">
+                <div key={group} className="gui-subcard space-y-3 p-4">
                   <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
                     Item {group} colors
                   </h3>
@@ -574,7 +574,7 @@ export function ThemePage() {
 
         {section === 'frame' && (
           <div role="tabpanel" aria-labelledby="theme-tab-frame" className="space-y-5">
-            <div className="studio-subcard space-y-3 p-4">
+            <div className="gui-subcard space-y-3 p-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Outer Border</h3>
                 <label className="inline-flex items-center gap-2 text-xs">
@@ -600,7 +600,7 @@ export function ThemePage() {
               <BoxEditor label="Border Padding" value={t.border.padding ?? [4, 4, 4, 4]} onChange={(next) => setTheme((p) => ({ ...p, border: { ...p.border, padding: next } }))} />
             </div>
 
-            <div className="studio-subcard space-y-3 p-4">
+            <div className="gui-subcard space-y-3 p-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Shadow</h3>
                 <label className="inline-flex items-center gap-2 text-xs">
@@ -626,11 +626,11 @@ export function ThemePage() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="studio-subcard space-y-3 p-4">
+              <div className="gui-subcard space-y-3 p-4">
                 <h3 className="text-sm font-semibold">Typography</h3>
                 <label className="block space-y-1 text-xs">
                   <span style={{ color: 'var(--text-muted)' }}>Font Family</span>
-                  <select value={t.font.name ?? ''} onChange={(e) => setTheme((p) => ({ ...p, font: { ...p.font, name: e.target.value || null } }))} className="studio-input py-1.5 text-xs">
+                  <select value={t.font.name ?? ''} onChange={(e) => setTheme((p) => ({ ...p, font: { ...p.font, name: e.target.value || null } }))} className="gui-input py-1.5 text-xs">
                     <option value="">System Default</option>
                     {systemFonts.map((f) => <option key={f} value={f}>{f}</option>)}
                   </select>
@@ -638,11 +638,11 @@ export function ThemePage() {
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Size (≥6)</span>
-                    <input type="number" min={6} max={36} value={t.font.size ?? 13} onChange={(e) => setTheme((p) => ({ ...p, font: { ...p.font, size: Number(e.target.value) } }))} className="studio-input py-1 text-xs" />
+                    <input type="number" min={6} max={36} value={t.font.size ?? 13} onChange={(e) => setTheme((p) => ({ ...p, font: { ...p.font, size: Number(e.target.value) } }))} className="gui-input py-1 text-xs" />
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Weight (1-9)</span>
-                    <input type="number" min={1} max={9} value={t.font.weight ?? 4} onChange={(e) => setTheme((p) => ({ ...p, font: { ...p.font, weight: Number(e.target.value) } }))} className="studio-input py-1 text-xs" />
+                    <input type="number" min={1} max={9} value={t.font.weight ?? 4} onChange={(e) => setTheme((p) => ({ ...p, font: { ...p.font, weight: Number(e.target.value) } }))} className="gui-input py-1 text-xs" />
                   </label>
                   <label className="flex items-end gap-2 pb-1.5">
                     <input type="checkbox" checked={Boolean(t.font.italic)} onChange={(e) => setTheme((p) => ({ ...p, font: { ...p.font, italic: e.target.checked } }))} className="accent-[var(--accent)]" />
@@ -651,16 +651,16 @@ export function ThemePage() {
                 </div>
               </div>
 
-              <div className="studio-subcard space-y-3 p-4">
+              <div className="gui-subcard space-y-3 p-4">
                 <h3 className="text-sm font-semibold">Separator</h3>
                 <div className="grid grid-cols-3 gap-2">
                   <label className="space-y-1 text-xs">
                     <span style={{ color: 'var(--text-muted)' }}>Thickness</span>
-                    <input type="number" min={0} max={40} value={t.separator.size ?? 1} onChange={(e) => setTheme((p) => ({ ...p, separator: { ...p.separator, size: Number(e.target.value) } }))} className="studio-input py-1 text-xs" />
+                    <input type="number" min={0} max={40} value={t.separator.size ?? 1} onChange={(e) => setTheme((p) => ({ ...p, separator: { ...p.separator, size: Number(e.target.value) } }))} className="gui-input py-1 text-xs" />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span style={{ color: 'var(--text-muted)' }}>Opacity %</span>
-                    <input type="number" min={0} max={100} value={t.separator.opacity ?? 100} onChange={(e) => setTheme((p) => ({ ...p, separator: { ...p.separator, opacity: Number(e.target.value) } }))} className="studio-input py-1 text-xs" />
+                    <input type="number" min={0} max={100} value={t.separator.opacity ?? 100} onChange={(e) => setTheme((p) => ({ ...p, separator: { ...p.separator, opacity: Number(e.target.value) } }))} className="gui-input py-1 text-xs" />
                   </label>
                   <ColorField label="Color" value={t.separator.color} onChange={(v) => setTheme((p) => ({ ...p, separator: { ...p.separator, color: v } }))} />
                 </div>
@@ -672,7 +672,7 @@ export function ThemePage() {
 
         {section === 'symbols' && (
           <div role="tabpanel" aria-labelledby="theme-tab-symbols" className="space-y-5">
-            <div className="studio-subcard space-y-3 p-4">
+            <div className="gui-subcard space-y-3 p-4">
               <h3 className="text-sm font-semibold">Icons &amp; SVG Colors</h3>
               <div className="flex flex-wrap gap-4 text-xs">
                 <label className="inline-flex items-center gap-2">
@@ -702,7 +702,7 @@ export function ThemePage() {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
                 <label className="space-y-1">
                   <span style={{ color: 'var(--text-muted)' }}>Display / Align</span>
-                  <select value={t.image.align} onChange={(e) => setTheme((p) => ({ ...p, image: { ...p.image, align: Number(e.target.value) } }))} className="studio-input py-1 text-xs">
+                  <select value={t.image.align} onChange={(e) => setTheme((p) => ({ ...p, image: { ...p.image, align: Number(e.target.value) } }))} className="gui-input py-1 text-xs">
                     <option value={0}>0 — Check only</option>
                     <option value={1}>1 — Image only</option>
                     <option value={2}>2 — Both</option>
@@ -710,20 +710,20 @@ export function ThemePage() {
                 </label>
                 <label className="space-y-1">
                   <span style={{ color: 'var(--text-muted)' }}>Size (px)</span>
-                  <input type="number" min={10} max={64} value={t.image.size ?? 16} onChange={(e) => setTheme((p) => ({ ...p, image: { ...p.image, size: Number(e.target.value) } }))} className="studio-input py-1 text-xs" />
+                  <input type="number" min={10} max={64} value={t.image.size ?? 16} onChange={(e) => setTheme((p) => ({ ...p, image: { ...p.image, size: Number(e.target.value) } }))} className="gui-input py-1 text-xs" />
                 </label>
                 <label className="space-y-1">
                   <span style={{ color: 'var(--text-muted)' }}>Gap (px)</span>
-                  <input type="number" min={0} max={32} value={t.image.gap ?? 10} onChange={(e) => setTheme((p) => ({ ...p, image: { ...p.image, gap: Number(e.target.value) } }))} className="studio-input py-1 text-xs" />
+                  <input type="number" min={0} max={32} value={t.image.gap ?? 10} onChange={(e) => setTheme((p) => ({ ...p, image: { ...p.image, gap: Number(e.target.value) } }))} className="gui-input py-1 text-xs" />
                 </label>
                 <label className="space-y-1">
                   <span style={{ color: 'var(--text-muted)' }}>Glyph Font</span>
-                  <input type="text" value={t.image.glyph ?? ''} placeholder="Segoe Fluent Icons" onChange={(e) => setTheme((p) => ({ ...p, image: { ...p.image, glyph: e.target.value || null } }))} className="studio-input py-1 text-xs" />
+                  <input type="text" value={t.image.glyph ?? ''} placeholder="Segoe Fluent Icons" onChange={(e) => setTheme((p) => ({ ...p, image: { ...p.image, glyph: e.target.value || null } }))} className="gui-input py-1 text-xs" />
                 </label>
               </div>
             </div>
 
-            <div className="studio-subcard space-y-3 p-4">
+            <div className="gui-subcard space-y-3 p-4">
               <h3 className="text-sm font-semibold">Global Symbol Colors</h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <ColorField label="Normal" value={t.symbol.normal} onChange={(v) => setTheme((p) => ({ ...p, symbol: { ...p.symbol, normal: v } }))} />
@@ -734,7 +734,7 @@ export function ThemePage() {
             </div>
 
             {(['chevron', 'checkmark', 'bullet'] as const).map((sym) => (
-              <div key={sym} className="studio-subcard space-y-3 p-4">
+              <div key={sym} className="gui-subcard space-y-3 p-4">
                 <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
                   Override: {sym}
                 </h3>
@@ -761,7 +761,7 @@ export function ThemePage() {
                   value={t.layout.width ?? ''}
                   placeholder="auto"
                   onChange={(e) => setTheme((p) => ({ ...p, layout: { ...p.layout, width: e.target.value ? Number(e.target.value) : null } }))}
-                  className="studio-input py-1.5 text-xs"
+                  className="gui-input py-1.5 text-xs"
                 />
               </label>
               <label className="space-y-1 text-xs">
@@ -786,7 +786,7 @@ export function ThemePage() {
               </label>
             </div>
 
-            <div className="studio-subcard space-y-3 p-4">
+            <div className="gui-subcard space-y-3 p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-semibold">Custom Tooltip Style for This Theme</h3>

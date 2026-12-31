@@ -19,7 +19,7 @@ import {
   Upload,
   XCircle,
 } from 'lucide-react';
-import { useStudio } from '../state/store';
+import { useGui } from '../state/store';
 import { backend } from '../lib/backend';
 import { InfoHint } from '../components/InfoHint';
 
@@ -38,7 +38,7 @@ export function DashboardPage() {
     exportConfigJson,
     importConfigJson,
     notify,
-  } = useStudio();
+  } = useGui();
 
   const [silent, setSilent] = useState(true);
   const [newProfileName, setNewProfileName] = useState('');
@@ -116,7 +116,7 @@ export function DashboardPage() {
       {systemStatus && !systemStatus.shellDllExists && (
         <div
           role="alert"
-          className="studio-card flex items-start gap-3 border p-4 text-xs"
+          className="gui-card flex items-start gap-3 border p-4 text-xs"
           style={{
             borderColor: 'color-mix(in oklab, var(--status-warn) 45%, var(--border-color))',
             background: 'color-mix(in oklab, var(--status-warn) 10%, var(--surface-panel))',
@@ -134,7 +134,7 @@ export function DashboardPage() {
       )}
 
       {/* Combined Status + Quick Controls (eliminating duplicate toggle rows) */}
-      <section className="studio-card space-y-4 p-5">
+      <section className="gui-card space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold">
@@ -144,7 +144,7 @@ export function DashboardPage() {
               {comCards.map((card) => (
                 <span
                   key={card.label}
-                  className="studio-pill"
+                  className="gui-pill"
                   title={card.desc}
                   style={{
                     color: card.ok ? 'var(--status-ok)' : 'var(--text-muted)',
@@ -178,7 +178,7 @@ export function DashboardPage() {
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             <button
               type="button"
-              className="studio-action-tile studio-action-tile-primary h-full w-full"
+              className="gui-action-tile gui-action-tile-primary h-full w-full"
               disabled={busyAction !== null}
               onClick={() => void runAction('Turn On Shell', ['-register', '-treat'])}
             >
@@ -193,7 +193,7 @@ export function DashboardPage() {
 
             <button
               type="button"
-              className="studio-action-tile studio-action-tile-danger h-full w-full"
+              className="gui-action-tile gui-action-tile-danger h-full w-full"
               disabled={busyAction !== null}
               onClick={() => void runAction('Turn Off Shell', ['-unregister'])}
             >
@@ -208,7 +208,7 @@ export function DashboardPage() {
 
             <button
               type="button"
-              className="studio-action-tile h-full w-full"
+              className="gui-action-tile h-full w-full"
               disabled={busyAction !== null}
               onClick={() => void runAction('Toggle Win11 Full Menu', ['-treat'])}
             >
@@ -236,7 +236,7 @@ export function DashboardPage() {
 
             <button
               type="button"
-              className="studio-action-tile h-full w-full"
+              className="gui-action-tile h-full w-full"
               disabled={busyAction !== null}
               onClick={() => void runAction('Drive Menu Support', ['-force'])}
             >
@@ -264,7 +264,7 @@ export function DashboardPage() {
 
             <button
               type="button"
-              className="studio-action-tile h-full w-full"
+              className="gui-action-tile h-full w-full"
               disabled={busyAction !== null}
               onClick={() => void runAction('Restart Explorer', ['-restart'], false)}
             >
@@ -279,7 +279,7 @@ export function DashboardPage() {
 
             <button
               type="button"
-              className="studio-action-tile h-full w-full"
+              className="gui-action-tile h-full w-full"
               disabled={!systemStatus?.shellDir}
               onClick={async () => {
                 if (!systemStatus?.shellDir) {
@@ -319,7 +319,7 @@ export function DashboardPage() {
 
       {/* Install Info + Profiles + Backups */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <section className="studio-card space-y-3 p-5">
+        <section className="gui-card space-y-3 p-5">
           <h2 className="text-sm font-semibold">About Your Install</h2>
           <dl className="grid grid-cols-[88px_minmax(0,1fr)] gap-y-2 text-xs">
             <dt style={{ color: 'var(--text-muted)' }}>Status</dt>
@@ -358,17 +358,17 @@ export function DashboardPage() {
             )}
           </dl>
           <div className="flex flex-wrap gap-2 pt-2">
-            <button type="button" className="studio-btn text-xs" onClick={() => exportConfigJson('full')}>
+            <button type="button" className="gui-btn text-xs" onClick={() => exportConfigJson('full')}>
               <Download size={14} /> Export Setup
             </button>
-            <button type="button" className="studio-btn text-xs" onClick={() => fileInputRef.current?.click()}>
+            <button type="button" className="gui-btn text-xs" onClick={() => fileInputRef.current?.click()}>
               <Upload size={14} /> Import Setup
             </button>
             <input ref={fileInputRef} type="file" accept=".json" className="visually-hidden" onChange={handleImport} />
           </div>
         </section>
 
-        <section className="studio-card space-y-4 p-5">
+        <section className="gui-card space-y-4 p-5">
           <div className="flex items-center gap-1.5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <Layers size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
@@ -426,15 +426,15 @@ export function DashboardPage() {
               onChange={(e) => setNewProfileName(e.target.value)}
               placeholder="New setup name (e.g. Work)…"
               aria-label="New profile name"
-              className="studio-input py-1.5 text-xs"
+              className="gui-input py-1.5 text-xs"
             />
-            <button type="submit" className="studio-btn shrink-0 text-xs">
+            <button type="submit" className="gui-btn shrink-0 text-xs">
               <Plus size={14} /> Add
             </button>
           </form>
         </section>
 
-        <section className="studio-card space-y-4 p-5">
+        <section className="gui-card space-y-4 p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <h2 className="flex items-center gap-2 text-sm font-semibold">
@@ -445,7 +445,7 @@ export function DashboardPage() {
                 Nilesoft Shell GUI automatically snapshots your previous <code>shell.nss</code> before every Save &amp; Apply. Click <strong>Restore</strong> to roll back anytime.
               </InfoHint>
             </div>
-            <button type="button" className="studio-btn px-2.5 py-1 text-xs" onClick={() => void createBackupNow('manual')}>
+            <button type="button" className="gui-btn px-2.5 py-1 text-xs" onClick={() => void createBackupNow('manual')}>
               Snapshot
             </button>
           </div>
@@ -456,7 +456,7 @@ export function DashboardPage() {
               </p>
             ) : (
               backups.map((bk) => (
-                <div key={bk.id} className="studio-subcard flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                <div key={bk.id} className="gui-subcard flex items-center justify-between gap-2 px-3 py-2 text-xs">
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{bk.label}</div>
                     <div className="truncate font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
@@ -465,7 +465,7 @@ export function DashboardPage() {
                   </div>
                   <button
                     type="button"
-                    className="studio-btn shrink-0 px-2.5 py-1 text-[11px]"
+                    className="gui-btn shrink-0 px-2.5 py-1 text-[11px]"
                     onClick={() => void restoreBackupNow(bk.id)}
                   >
                     <RotateCcw size={12} /> Restore

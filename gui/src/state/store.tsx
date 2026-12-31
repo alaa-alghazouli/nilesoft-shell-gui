@@ -4,7 +4,7 @@ import type {
   CompiledOutput,
   PageId,
   ProfileEntry,
-  StudioConfig,
+  GuiConfig,
   SystemStatus,
   UpdateCheckResult,
   UpdateProgressEvent,
@@ -41,9 +41,8 @@ const DEFAULT_UPDATE_SETTINGS: UpdateSettings = {
 
 const MAX_HISTORY = 40;
 const UI_THEME_STORAGE_KEY = 'nilesoft-shell-gui.ui-theme';
-const LEGACY_UI_THEME_STORAGE_KEY = 'nilesoft-studio.ui-theme';
 
-function isValidProfileShape(parsed: unknown): parsed is StudioConfig {
+function isValidProfileShape(parsed: unknown): parsed is GuiConfig {
   if (!parsed || typeof parsed !== 'object') return false;
   const obj = parsed as Record<string, unknown>;
   return (
@@ -84,13 +83,13 @@ interface UpdateContextValue {
   skipUpdateVersion: (version: string) => Promise<void>;
 }
 
-interface StudioContextValue extends ToastContextValue, UpdateContextValue {
+interface GuiContextValue extends ToastContextValue, UpdateContextValue {
   ready: boolean;
-  config: StudioConfig;
+  config: GuiConfig;
   activePage: PageId;
   setActivePage: (page: PageId) => void;
-  updateConfig: (updater: (prev: StudioConfig) => StudioConfig, recordHistory?: boolean) => void;
-  replaceConfig: (next: StudioConfig, recordHistory?: boolean) => void;
+  updateConfig: (updater: (prev: GuiConfig) => GuiConfig, recordHistory?: boolean) => void;
+  replaceConfig: (next: GuiConfig, recordHistory?: boolean) => void;
   canUndo: boolean;
   canRedo: boolean;
   undo: () => void;
@@ -119,13 +118,13 @@ interface StudioContextValue extends ToastContextValue, UpdateContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 const UpdateContext = createContext<UpdateContextValue | null>(null);
-const StudioContext = createContext<StudioContextValue | null>(null);
+const GuiContext = createContext<GuiContextValue | null>(null);
 
-export function StudioProvider({ children }: { children: React.ReactNode }) {
+export function GuiProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [config, setConfig] = useState<StudioConfig>(() => createDefaultConfig());
-  const [past, setPast] = useState<StudioConfig[]>([]);
-  const [future, setFuture] = useState<StudioConfig[]>([]);
+  const [config, setConfig] = useState<GuiConfig>(() => createDefaultConfig());
+  const [past, setPast] = useState<GuiConfig[]>([]);
+  const [future, setFuture] = useState<GuiConfig[]>([]);
   const [activePage, setActivePage] = useState<PageId>('dashboard');
   const [dirty, setDirty] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -138,9 +137,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [uiTheme, setUiTheme] = useState<UiThemeId>(() => {
     try {
-      const s =
-        localStorage.getItem(UI_THEME_STORAGE_KEY) ??
-        localStorage.getItem(LEGACY_UI_THEME_STORAGE_KEY);
+      const s = localStorage.getItem(UI_THEME_STORAGE_KEY);
       if (s && VALID_UI_THEME_IDS.has(s)) return s as UiThemeId;
     } catch {
       // ignore
@@ -157,9 +154,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   });
 
   // Refs keep history/dirty/save operations pure outside React state updaters (StrictMode-safe).
-  const configRef = useRef<StudioConfig>(config);
-  const pastRef = useRef<StudioConfig[]>(past);
-  const futureRef = useRef<StudioConfig[]>(future);
+  const configRef = useRef<GuiConfig>(config);
+  const pastRef = useRef<GuiConfig[]>(past);
+  const futureRef = useRef<GuiConfig[]>(future);
   const dirtyRef = useRef<boolean>(dirty);
   const savedJsonRef = useRef<string | null>(null);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
@@ -177,7 +174,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     [config.updates],
   );
 
-  const enqueueConfigSave = useCallback((cfg: StudioConfig) => {
+  const enqueueConfigSave = useCallback((cfg: GuiConfig) => {
     saveQueueRef.current = saveQueueRef.current
       .then(() => backend.saveConfig(cfg, cfg.shellInstallDir))
       .catch(() => {
@@ -296,10 +293,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, [config, ready]);
 
-  const computeDirty = (next: StudioConfig) =>
+  const computeDirty = (next: GuiConfig) =>
     savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current;
 
-  const updateConfig = useCallback((updater: (prev: StudioConfig) => StudioConfig, recordHistory = true) => {
+  const updateConfig = useCallback((updater: (prev: GuiConfig) => GuiConfig, recordHistory = true) => {
     const prev = configRef.current;
     const next = updater(prev);
     if (next === prev) return;
@@ -317,7 +314,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     setDirty(nextDirty);
   }, []);
 
-  const replaceConfig = useCallback((next: StudioConfig, recordHistory = true) => {
+  const replaceConfig = useCallback((next: GuiConfig, recordHistory = true) => {
     const prev = configRef.current;
     configRef.current = next;
     setConfig(next);
@@ -528,7 +525,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const setUpdatePreferences = useCallback(async (patch: Partial<UpdateSettings>) => {
     const current = configRef.current;
     const merged: UpdateSettings = { ...DEFAULT_UPDATE_SETTINGS, ...(current.updates ?? {}), ...patch };
-    const nextConfig: StudioConfig = { ...current, updates: merged };
+    const nextConfig: GuiConfig = { ...current, updates: merged };
     configRef.current = nextConfig;
     setConfig(nextConfig);
     if (savedJsonRef.current !== null && !dirtyRef.current) {
@@ -723,7 +720,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
-  const value = useMemo<StudioContextValue>(() => ({
+  const value = useMemo<GuiContextValue>(() => ({
     ready,
     config,
     activePage,
@@ -767,7 +764,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={toastValue}>
       <UpdateContext.Provider value={updateValue}>
-        <StudioContext.Provider value={value}>{children}</StudioContext.Provider>
+        <GuiContext.Provider value={value}>{children}</GuiContext.Provider>
       </UpdateContext.Provider>
     </ToastContext.Provider>
   );
@@ -775,18 +772,18 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
 export function useToasts(): ToastContextValue {
   const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error('useToasts must be used inside StudioProvider');
+  if (!ctx) throw new Error('useToasts must be used inside GuiProvider');
   return ctx;
 }
 
 export function useUpdater(): UpdateContextValue {
   const ctx = useContext(UpdateContext);
-  if (!ctx) throw new Error('useUpdater must be used inside StudioProvider');
+  if (!ctx) throw new Error('useUpdater must be used inside GuiProvider');
   return ctx;
 }
 
-export function useStudio(): StudioContextValue {
-  const ctx = useContext(StudioContext);
-  if (!ctx) throw new Error('useStudio must be used inside StudioProvider');
+export function useGui(): GuiContextValue {
+  const ctx = useContext(GuiContext);
+  if (!ctx) throw new Error('useGui must be used inside GuiProvider');
   return ctx;
 }

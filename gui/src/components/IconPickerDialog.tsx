@@ -6,7 +6,7 @@ import { backend, isTauriRuntime } from '../lib/backend';
 import { getRecoloredSvgDataUrl } from '../lib/svgUtils';
 import { resolveIsDark } from '../lib/themeUtils';
 import { handleTabListKeyDown } from '../lib/tabKeyboard';
-import { useStudio } from '../state/store';
+import { useGui } from '../state/store';
 
 interface IconPickerDialogProps {
   open: boolean;
@@ -19,7 +19,7 @@ type TabKey = 'svg' | 'glyph' | 'custom' | 'extract';
 const PICKER_TABS: readonly TabKey[] = ['svg', 'glyph', 'custom', 'extract'];
 
 export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerDialogProps) {
-  const { config, notify } = useStudio();
+  const { config, notify } = useGui();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [tab, setTab] = useState<TabKey>('svg');
@@ -121,7 +121,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
       onClick={(e) => {
         if (e.target === dialogRef.current) onClose();
       }}
-      className="studio-dialog"
+      className="gui-dialog"
     >
       <div className="flex items-center justify-between border-b px-5 py-3.5" style={{ borderColor: 'var(--border-color)' }}>
         <h2 id={titleId} className="text-base font-semibold">
@@ -130,7 +130,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="studio-btn px-2.5 py-1 text-xs"
+            className="gui-btn px-2.5 py-1 text-xs"
             onClick={() => {
               onSelect({ kind: 'inherit', value: '' });
               onClose();
@@ -140,7 +140,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
           </button>
           <button
             type="button"
-            className="studio-btn px-2.5 py-1 text-xs"
+            className="gui-btn px-2.5 py-1 text-xs"
             onClick={() => {
               onSelect({ kind: 'cmd', value: '' });
               onClose();
@@ -150,7 +150,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
           </button>
           <button
             type="button"
-            className="studio-btn px-2.5 py-1 text-xs"
+            className="gui-btn px-2.5 py-1 text-xs"
             onClick={() => {
               onSelect({ kind: 'none', value: '' });
               onClose();
@@ -158,7 +158,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
           >
             None
           </button>
-          <button type="button" className="studio-btn p-1.5" aria-label="Close icon picker" onClick={onClose}>
+          <button type="button" className="gui-btn p-1.5" aria-label="Close icon picker" onClick={onClose}>
             <X size={16} />
           </button>
         </div>
@@ -196,7 +196,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={tab === 'svg' ? 'Search e.g. copy, terminal, folder...' : 'Search hex e.g. E10A, E253...'}
-                className="studio-input pl-9"
+                className="gui-input pl-9"
               />
             </div>
             {tab === 'glyph' && (
@@ -210,7 +210,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
                   style={{ borderColor: 'var(--border-strong)' }}
                 />
                 {glyphColor && (
-                  <button type="button" className="studio-btn px-2 py-1 text-xs" onClick={() => setGlyphColor('')}>
+                  <button type="button" className="gui-btn px-2 py-1 text-xs" onClick={() => setGlyphColor('')}>
                     Clear
                   </button>
                 )}
@@ -284,7 +284,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
 
         {tab === 'custom' && (
           <div role="tabpanel" aria-labelledby="icon-tab-custom" className="space-y-4">
-            <label className="studio-subcard flex cursor-pointer flex-col items-center justify-center gap-2 border-dashed p-8 text-center">
+            <label className="gui-subcard flex cursor-pointer flex-col items-center justify-center gap-2 border-dashed p-8 text-center">
               <Upload size={26} style={{ color: 'var(--accent)' }} aria-hidden="true" />
               <span className="text-sm font-medium">Upload .ico, .png, .bmp, or .svg</span>
               <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -302,11 +302,11 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="assets/custom.ico or @my_alias"
-                  className="studio-input font-mono text-xs"
+                  className="gui-input font-mono text-xs"
                 />
                 <button
                   type="button"
-                  className="studio-btn studio-btn-primary"
+                  className="gui-btn gui-btn-primary"
                   disabled={!query.trim()}
                   onClick={() => {
                     const v = query.trim();
@@ -332,10 +332,10 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
                   type="text"
                   value={dllPath}
                   onChange={(e) => setDllPath(e.target.value)}
-                  className="studio-input font-mono text-xs"
+                  className="gui-input font-mono text-xs"
                 />
               </label>
-              <button type="button" className="studio-btn studio-btn-primary" onClick={() => void handleExtract()} disabled={extracting}>
+              <button type="button" className="gui-btn gui-btn-primary" onClick={() => void handleExtract()} disabled={extracting}>
                 <Cpu size={15} />
                 {extracting ? 'Scanning…' : 'Scan Icons'}
               </button>
@@ -355,12 +355,12 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
                   min={0}
                   value={manualIndex}
                   onChange={(e) => setManualIndex(Math.max(0, Number(e.target.value) || 0))}
-                  className="studio-input w-24 font-mono text-xs"
+                  className="gui-input w-24 font-mono text-xs"
                 />
               </label>
               <button
                 type="button"
-                className="studio-btn"
+                className="gui-btn"
                 onClick={() => {
                   onSelect({ kind: 'file', value: dllPath, index: manualIndex });
                   onClose();

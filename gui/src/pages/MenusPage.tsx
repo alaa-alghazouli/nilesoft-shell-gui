@@ -9,7 +9,6 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
@@ -27,7 +26,7 @@ import {
   Repeat,
   Trash2,
 } from 'lucide-react';
-import { useStudio } from '../state/store';
+import { useGui } from '../state/store';
 import { emptyConditions, STARTER_PACKS, uid } from '../lib/defaults';
 import { commandsCatalog } from '../lib/catalogs';
 import { IconGlyph } from '../components/IconGlyph';
@@ -43,69 +42,14 @@ import type {
   MenuTreeNode,
 } from '../types/schema';
 
-function findNodeById(nodes: MenuTreeNode[], id: string): MenuTreeNode | null {
-  for (const n of nodes) {
-    if (n.id === id) return n;
-    if (n.kind === 'menu' || n.kind === 'loop') {
-      const hit = findNodeById(n.children, id);
-      if (hit) return hit;
-    }
-  }
-  return null;
-}
-
-function updateNodeById(
-  nodes: MenuTreeNode[],
-  id: string,
-  updater: (node: MenuTreeNode) => MenuTreeNode,
-): MenuTreeNode[] {
-  return nodes.map((n) => {
-    if (n.id === id) return updater(n);
-    if (n.kind === 'menu' || n.kind === 'loop') {
-      return { ...n, children: updateNodeById(n.children, id, updater) };
-    }
-    return n;
-  });
-}
-
-function deleteNodeById(nodes: MenuTreeNode[], id: string): MenuTreeNode[] {
-  return nodes
-    .filter((n) => n.id !== id)
-    .map((n) => {
-      if (n.kind === 'menu' || n.kind === 'loop') {
-        return { ...n, children: deleteNodeById(n.children, id) };
-      }
-      return n;
-    });
-}
-
-function reorderInParent(nodes: MenuTreeNode[], parentId: string | null, fromIdx: number, toIdx: number): MenuTreeNode[] {
-  if (parentId === null) {
-    return arrayMove(nodes, fromIdx, toIdx);
-  }
-  return nodes.map((n) => {
-    if (n.id === parentId && (n.kind === 'menu' || n.kind === 'loop')) {
-      return { ...n, children: arrayMove(n.children, fromIdx, toIdx) };
-    }
-    if (n.kind === 'menu' || n.kind === 'loop') {
-      return { ...n, children: reorderInParent(n.children, parentId, fromIdx, toIdx) };
-    }
-    return n;
-  });
-}
-
-function appendToParent(nodes: MenuTreeNode[], parentId: string | null, child: MenuTreeNode): MenuTreeNode[] {
-  if (parentId === null) return [...nodes, child];
-  return nodes.map((n) => {
-    if (n.id === parentId && (n.kind === 'menu' || n.kind === 'loop')) {
-      return { ...n, children: [...n.children, child] };
-    }
-    if (n.kind === 'menu' || n.kind === 'loop') {
-      return { ...n, children: appendToParent(n.children, parentId, child) };
-    }
-    return n;
-  });
-}
+import {
+  appendToParent,
+  deleteNodeById,
+  findNodeById,
+  findParentAndIndex,
+  reorderInParent,
+  updateNodeById,
+} from '../lib/menuTree';
 
 interface SortableRowProps {
   node: MenuTreeNode;
@@ -284,20 +228,8 @@ function TreeList(props: TreeListProps) {
   );
 }
 
-function findParentAndIndex(nodes: MenuTreeNode[], targetId: string, parentId: string | null = null): { parentId: string | null; index: number; siblings: MenuTreeNode[] } | null {
-  const idx = nodes.findIndex((n) => n.id === targetId);
-  if (idx !== -1) return { parentId, index: idx, siblings: nodes };
-  for (const n of nodes) {
-    if (n.kind === 'menu' || n.kind === 'loop') {
-      const hit = findParentAndIndex(n.children, targetId, n.id);
-      if (hit) return hit;
-    }
-  }
-  return null;
-}
-
 export function MenusPage() {
-  const { config, updateConfig, notify } = useStudio();
+  const { config, updateConfig, notify } = useGui();
   const [selectedId, setSelectedId] = useState<string | null>(config.menus[0]?.id ?? null);
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
@@ -456,18 +388,18 @@ export function MenusPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="studio-btn studio-btn-primary text-xs" onClick={() => addNode('item')}>
+          <button type="button" className="gui-btn gui-btn-primary text-xs" onClick={() => addNode('item')}>
             <Plus size={14} /> Add Item
           </button>
-          <button type="button" className="studio-btn text-xs" onClick={() => addNode('menu')}>
+          <button type="button" className="gui-btn text-xs" onClick={() => addNode('menu')}>
             <FolderPlus size={14} /> Add Submenu
           </button>
-          <button type="button" className="studio-btn text-xs" onClick={() => addNode('separator')}>
+          <button type="button" className="gui-btn text-xs" onClick={() => addNode('separator')}>
             <Minus size={14} /> Separator
           </button>
           <button
             type="button"
-            className="studio-btn text-xs"
+            className="gui-btn text-xs"
             onClick={() => addNode('loop')}
             title="Add a for or foreach loop block to generate dynamic menu items"
           >
@@ -477,7 +409,7 @@ export function MenusPage() {
       </div>
 
       {/* Starter Packs strip */}
-      <section className="studio-card p-4">
+      <section className="gui-card p-4">
         <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
           <span>Ready-to-Use Menu Packs</span>
           <InfoHint label="About Starter Menu Packs">
@@ -516,7 +448,7 @@ export function MenusPage() {
       {/* Split Tree + Inspector */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
         {/* Tree Panel */}
-        <section className="studio-card scroller max-h-[68vh] space-y-3 overflow-y-auto p-4">
+        <section className="gui-card scroller max-h-[68vh] space-y-3 overflow-y-auto p-4">
           <div className="flex items-center justify-between text-xs" style={{ color: 'var(--text-muted)' }}>
             <span>Menu Tree ({config.menus.length} root)</span>
             {targetContainerId && (
@@ -560,7 +492,7 @@ export function MenusPage() {
         </section>
 
         {/* Node Inspector */}
-        <section className="studio-card space-y-5 p-5">
+        <section className="gui-card space-y-5 p-5">
           {!selectedNode ? (
             <div className="py-16 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
               Select any menu, item, separator, or loop on the left to edit its properties and conditions.
@@ -572,12 +504,12 @@ export function MenusPage() {
                   Editing {selectedNode.kind}
                 </h2>
                 <div className="flex gap-2">
-                  <button type="button" className="studio-btn px-2.5 py-1 text-xs" onClick={duplicateSelected}>
+                  <button type="button" className="gui-btn px-2.5 py-1 text-xs" onClick={duplicateSelected}>
                     <Copy size={13} /> Duplicate
                   </button>
                   <button
                     type="button"
-                    className="studio-btn studio-btn-danger px-2.5 py-1 text-xs"
+                    className="gui-btn gui-btn-danger px-2.5 py-1 text-xs"
                     onClick={() => {
                       if (
                         (selectedNode.kind === 'menu' || selectedNode.kind === 'loop') &&
@@ -603,7 +535,7 @@ export function MenusPage() {
                       <select
                         value={selectedNode.loopKind}
                         onChange={(e) => patchSelected((n) => (n.kind === 'loop' ? { ...n, loopKind: e.target.value as 'for' | 'foreach' } : n))}
-                        className="studio-input py-1.5 text-xs"
+                        className="gui-input py-1.5 text-xs"
                       >
                         <option value="for">for</option>
                         <option value="foreach">foreach</option>
@@ -615,7 +547,7 @@ export function MenusPage() {
                         type="text"
                         value={selectedNode.header}
                         onChange={(e) => patchSelected((n) => (n.kind === 'loop' ? { ...n, header: e.target.value } : n))}
-                        className="studio-input py-1.5 font-mono text-xs"
+                        className="gui-input py-1.5 font-mono text-xs"
                       />
                     </label>
                   </div>
@@ -625,7 +557,7 @@ export function MenusPage() {
                       type="text"
                       value={selectedNode.comment ?? ''}
                       onChange={(e) => patchSelected((n) => (n.kind === 'loop' ? { ...n, comment: e.target.value || null } : n))}
-                      className="studio-input py-1.5 text-xs"
+                      className="gui-input py-1.5 text-xs"
                     />
                   </label>
                 </div>
@@ -641,10 +573,10 @@ export function MenusPage() {
                         type="text"
                         value={selectedNode.title}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, title: e.target.value } : n))}
-                        className="studio-input py-1.5"
+                        className="gui-input py-1.5"
                       />
                     </label>
-                    <button type="button" className="studio-btn py-1.5 text-xs" onClick={() => setIconPickerOpen(true)}>
+                    <button type="button" className="gui-btn py-1.5 text-xs" onClick={() => setIconPickerOpen(true)}>
                       <IconGlyph icon={selectedNode.image} size={15} palette={config.theme.image.colors} isDark={isDark} />
                       <span>Choose Icon</span>
                     </button>
@@ -664,7 +596,7 @@ export function MenusPage() {
                         value={selectedNode.keys ?? ''}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, keys: e.target.value || null } : n))}
                         placeholder="Ctrl+T"
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       />
                     </label>
                     <label className="space-y-1">
@@ -677,7 +609,7 @@ export function MenusPage() {
                       <select
                         value={selectedNode.vis ?? 'normal'}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, vis: e.target.value } : n))}
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       >
                         <option value="normal">Normal</option>
                         <option value="hidden">Hidden</option>
@@ -691,7 +623,7 @@ export function MenusPage() {
                       <select
                         value={selectedNode.sep ?? 'none'}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, sep: e.target.value } : n))}
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       >
                         <option value="none">None</option>
                         <option value="top">Top / Before</option>
@@ -711,7 +643,7 @@ export function MenusPage() {
                         value={selectedNode.pos ?? ''}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, pos: e.target.value || null } : n))}
                         placeholder="auto / top / 1"
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       />
                     </label>
                     <label className="col-span-2 space-y-1 sm:col-span-4">
@@ -726,7 +658,7 @@ export function MenusPage() {
                         value={selectedNode.parent ?? ''}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, parent: e.target.value || null } : n))}
                         placeholder="Optional target submenu title"
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       />
                     </label>
                   </div>
@@ -738,7 +670,7 @@ export function MenusPage() {
                       <select
                         value={String(selectedNode.checked ?? 0)}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, checked: Number(e.target.value) } : n))}
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       >
                         <option value="0">None</option>
                         <option value="1">Checkmark (1)</option>
@@ -754,7 +686,7 @@ export function MenusPage() {
                         value={selectedNode.col ?? ''}
                         placeholder="default"
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, col: e.target.value ? Number(e.target.value) : null } : n))}
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       />
                     </label>
                     <div className="flex flex-wrap items-end gap-4 pb-1.5">
@@ -796,7 +728,7 @@ export function MenusPage() {
                           )
                         }
                         placeholder="Helpful description shown on hover"
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       />
                     </label>
                     <label className="space-y-1">
@@ -810,7 +742,7 @@ export function MenusPage() {
                               : n,
                           )
                         }
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       >
                         {['default', 'primary', 'info', 'success', 'warning', 'danger'].map((st) => (
                           <option key={st} value={st}>{st}</option>
@@ -833,7 +765,7 @@ export function MenusPage() {
                               : n,
                           )
                         }
-                        className="studio-input py-1 text-xs"
+                        className="gui-input py-1 text-xs"
                       />
                     </label>
                   </div>
@@ -867,7 +799,7 @@ export function MenusPage() {
                           value={selectedNode.titleExpr ?? ''}
                           onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, titleExpr: e.target.value || null } : n))}
                           placeholder="'Files: ' + sel.count"
-                          className="studio-input py-1 font-mono text-xs"
+                          className="gui-input py-1 font-mono text-xs"
                         />
                       </label>
                       {selectedNode.kind === 'item' && (
@@ -879,7 +811,7 @@ export function MenusPage() {
                               value={selectedNode.checkedExpr ?? ''}
                               onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, checkedExpr: e.target.value || null } : n))}
                               placeholder="io.attribute.hidden(sel.path)"
-                              className="studio-input py-1 font-mono text-xs"
+                              className="gui-input py-1 font-mono text-xs"
                             />
                           </label>
                           <label className="space-y-1 sm:col-span-2">
@@ -889,7 +821,7 @@ export function MenusPage() {
                               value={selectedNode.adminExpr ?? ''}
                               onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, adminExpr: e.target.value || null } : n))}
                               placeholder="key.shift()"
-                              className="studio-input py-1 font-mono text-xs"
+                              className="gui-input py-1 font-mono text-xs"
                             />
                           </label>
                         </>

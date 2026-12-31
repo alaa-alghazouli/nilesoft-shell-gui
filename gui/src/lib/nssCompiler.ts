@@ -7,7 +7,7 @@ import type {
   FindMatchMode,
   IconRef,
   MenuTreeNode,
-  StudioConfig,
+  GuiConfig,
   TipSettings,
   TipValue,
   VariableDef,
@@ -124,7 +124,7 @@ function formatExternalImport(ext: ExternalModule): string {
   return cond ? `${prefix}if(${cond}, ${pathLit}, '')\n` : `${prefix}${pathLit}\n`;
 }
 
-function compileEntry(config: StudioConfig): string {
+function compileEntry(config: GuiConfig): string {
   let out = header('Entry Point');
   out += "import 'imports/gui/settings.nss'\n\n";
   out += '// Localization\n';
@@ -192,7 +192,7 @@ function emitTipBlock(tip: TipSettings, indent: string): string {
   return out;
 }
 
-function compileSettings(config: StudioConfig): string {
+function compileSettings(config: GuiConfig): string {
   const s = config.settings;
   let out = header('Global Settings');
   out += 'settings\n{\n';
@@ -255,7 +255,7 @@ function pushMatrix(
   if (mat.selectDisabled?.trim()) lines.push(`\t\t${prefix}.select.disabled = ${formatColor(mat.selectDisabled)}`);
 }
 
-function compileTheme(config: StudioConfig): string {
+function compileTheme(config: GuiConfig): string {
   const t = config.theme;
   let out = header('Theme Configuration');
   out += 'theme\n{\n';
@@ -634,7 +634,7 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
   return out;
 }
 
-export function compileConfigTs(config: StudioConfig): CompiledOutput {
+export function compileConfigTs(config: GuiConfig): CompiledOutput {
   const files: Record<string, string> = {};
   const warnings: string[] = [];
 

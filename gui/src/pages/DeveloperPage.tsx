@@ -12,7 +12,7 @@ import {
   Trash2,
   Wrench,
 } from 'lucide-react';
-import { useStudio } from '../state/store';
+import { useGui } from '../state/store';
 import { backend } from '../lib/backend';
 import { DEV_TEMPLATES, emptyConditions, uid } from '../lib/defaults';
 import { validateNssTs } from '../lib/nssValidator';
@@ -46,7 +46,7 @@ function parseCliArgs(input: string): string[] {
 }
 
 export function DeveloperPage() {
-  const { config, updateConfig, compiled, existingFiles, notify } = useStudio();
+  const { config, updateConfig, compiled, existingFiles, notify } = useGui();
   const [tab, setTab] = useState<DevTab>('preview');
   const fileNames = useMemo(() => Object.keys(compiled.files).sort(), [compiled.files]);
   const [selectedFile, setSelectedFile] = useState(fileNames[0] ?? 'shell.nss');
@@ -219,7 +219,7 @@ export function DeveloperPage() {
           )}
 
           {showDiff ? (
-            <div className="studio-card scroller max-h-[520px] overflow-auto p-3 font-mono text-xs">
+            <div className="gui-card scroller max-h-[520px] overflow-auto p-3 font-mono text-xs">
               {diffLines.map((ln, idx) => (
                 <div
                   key={idx}
@@ -239,7 +239,7 @@ export function DeveloperPage() {
               ))}
             </div>
           ) : (
-            <div className="studio-card p-3">
+            <div className="gui-card p-3">
               <Suspense fallback={<div className="p-6 text-xs">Loading CodeMirror editor…</div>}>
                 <NssCodeEditor value={activeFileContent} readOnly height="480px" />
               </Suspense>
@@ -250,7 +250,7 @@ export function DeveloperPage() {
 
       {/* Expression Builder */}
       {tab === 'expression' && (
-        <div role="tabpanel" aria-labelledby="dev-tab-expression" className="studio-card p-5">
+        <div role="tabpanel" aria-labelledby="dev-tab-expression" className="gui-card p-5">
           <ExpressionBuilder
             value={exprDraft}
             onChange={setExprDraft}
@@ -261,7 +261,7 @@ export function DeveloperPage() {
 
       {/* Variables */}
       {tab === 'variables' && (
-        <div role="tabpanel" aria-labelledby="dev-tab-variables" className="studio-card space-y-4 p-5">
+        <div role="tabpanel" aria-labelledby="dev-tab-variables" className="gui-card space-y-4 p-5">
           <form
             className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[180px_minmax(0,1fr)_auto]"
             onSubmit={(e) => {
@@ -280,13 +280,13 @@ export function DeveloperPage() {
           >
             <label className="space-y-1 text-xs">
               <span style={{ color: 'var(--text-muted)' }}>Variable Name (<code>$name</code>)</span>
-              <input type="text" value={varName} onChange={(e) => setVarName(e.target.value)} placeholder="has_admin" className="studio-input py-1.5 font-mono text-xs" />
+              <input type="text" value={varName} onChange={(e) => setVarName(e.target.value)} placeholder="has_admin" className="gui-input py-1.5 font-mono text-xs" />
             </label>
             <label className="space-y-1 text-xs">
               <span style={{ color: 'var(--text-muted)' }}>Expression</span>
-              <input type="text" value={varExpr} onChange={(e) => setVarExpr(e.target.value)} placeholder="key.shift() or key.rbutton()" className="studio-input py-1.5 font-mono text-xs" />
+              <input type="text" value={varExpr} onChange={(e) => setVarExpr(e.target.value)} placeholder="key.shift() or key.rbutton()" className="gui-input py-1.5 font-mono text-xs" />
             </label>
-            <button type="submit" className="studio-btn studio-btn-primary py-1.5 text-xs">
+            <button type="submit" className="gui-btn gui-btn-primary py-1.5 text-xs">
               <Plus size={14} /> Add Variable
             </button>
           </form>
@@ -298,13 +298,13 @@ export function DeveloperPage() {
           ) : (
             <div className="space-y-2">
               {config.variables.map((v) => (
-                <div key={v.id} className="studio-subcard flex items-center justify-between gap-3 px-3.5 py-2 font-mono text-xs">
+                <div key={v.id} className="gui-subcard flex items-center justify-between gap-3 px-3.5 py-2 font-mono text-xs">
                   <span className="truncate">
                     <strong style={{ color: 'var(--accent)' }}>${v.name}</strong> = {v.expression}
                   </span>
                   <button
                     type="button"
-                    className="studio-btn studio-btn-danger p-1.5"
+                    className="gui-btn gui-btn-danger p-1.5"
                     aria-label={`Delete variable ${v.name}`}
                     onClick={() => updateConfig((p) => ({ ...p, variables: p.variables.filter((x) => x.id !== v.id) }))}
                   >
@@ -321,7 +321,7 @@ export function DeveloperPage() {
             </h2>
             <div className="flex flex-wrap gap-2">
               {DEV_TEMPLATES.map((tpl) => (
-                <button key={tpl.label} type="button" className="studio-btn text-xs" onClick={() => addDevTemplate(tpl)}>
+                <button key={tpl.label} type="button" className="gui-btn text-xs" onClick={() => addDevTemplate(tpl)}>
                   + {tpl.label}
                 </button>
               ))}
@@ -333,10 +333,10 @@ export function DeveloperPage() {
       {/* Custom Raw Modules */}
       {tab === 'modules' && (
         <div role="tabpanel" aria-labelledby="dev-tab-modules" className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <section className="studio-card space-y-3 p-4">
+          <section className="gui-card space-y-3 p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold">External / Custom</h2>
-              <button type="button" className="studio-btn px-2 py-1 text-xs" onClick={addCustomModule}>
+              <button type="button" className="gui-btn px-2 py-1 text-xs" onClick={addCustomModule}>
                 <Plus size={13} /> New
               </button>
             </div>
@@ -365,7 +365,7 @@ export function DeveloperPage() {
             </div>
           </section>
 
-          <section className="studio-card space-y-3 p-4">
+          <section className="gui-card space-y-3 p-4">
             {!activeModule ? (
               <div className="py-12 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
                 Create or select a custom <code>.nss</code> module to edit with syntax highlighting, autocomplete, and live validation.
@@ -382,7 +382,7 @@ export function DeveloperPage() {
                         ...p,
                         externalModules: p.externalModules.map((m) => (m.id === activeModule.id ? { ...m, path: e.target.value, name: e.target.value.split('/').pop() || m.name } : m)),
                       }))}
-                      className="studio-input py-1 font-mono text-xs"
+                      className="gui-input py-1 font-mono text-xs"
                     />
                   </label>
                   <label className="space-y-1">
@@ -395,7 +395,7 @@ export function DeveloperPage() {
                         externalModules: p.externalModules.map((m) => (m.id === activeModule.id ? { ...m, condition: e.target.value || null } : m)),
                       }))}
                       placeholder="path.exists('...')"
-                      className="studio-input py-1 font-mono text-xs"
+                      className="gui-input py-1 font-mono text-xs"
                     />
                   </label>
                   <label className="space-y-1">
@@ -406,7 +406,7 @@ export function DeveloperPage() {
                         ...p,
                         externalModules: p.externalModules.map((m) => (m.id === activeModule.id ? { ...m, slot: e.target.value as ExternalModule['slot'] } : m)),
                       }))}
-                      className="studio-input py-1 text-xs"
+                      className="gui-input py-1 text-xs"
                     >
                       <option value="settings">After settings</option>
                       <option value="after_theme">After theme</option>
@@ -416,7 +416,7 @@ export function DeveloperPage() {
                   </label>
                   <button
                     type="button"
-                    className="studio-btn studio-btn-danger py-1.5 text-xs"
+                    className="gui-btn gui-btn-danger py-1.5 text-xs"
                     onClick={() => {
                       updateConfig((p) => ({ ...p, externalModules: p.externalModules.filter((m) => m.id !== activeModule.id) }));
                       setSelectedModId(null);
@@ -466,7 +466,7 @@ export function DeveloperPage() {
         <div role="tabpanel" aria-labelledby="dev-tab-diagnostics" className="space-y-5">
           {/* CLI runner & Active window */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <section className="studio-card space-y-3 p-5">
+            <section className="gui-card space-y-3 p-5">
               <h2 className="flex items-center gap-2 text-sm font-semibold">
                 <Terminal size={16} style={{ color: 'var(--accent)' }} /> <code>shell.exe</code> CLI Runner
               </h2>
@@ -475,11 +475,11 @@ export function DeveloperPage() {
                   type="text"
                   value={cliArgs}
                   onChange={(e) => setCliArgs(e.target.value)}
-                  className="studio-input py-1.5 font-mono text-xs"
+                  className="gui-input py-1.5 font-mono text-xs"
                 />
                 <button
                   type="button"
-                  className="studio-btn studio-btn-primary shrink-0 text-xs"
+                  className="gui-btn gui-btn-primary shrink-0 text-xs"
                   onClick={async () => {
                     try {
                       const args = parseCliArgs(cliArgs.trim());
@@ -494,16 +494,16 @@ export function DeveloperPage() {
                 </button>
               </div>
               {cliOut && (
-                <pre className="studio-subcard overflow-x-auto p-3 font-mono text-[11px]">{cliOut}</pre>
+                <pre className="gui-subcard overflow-x-auto p-3 font-mono text-[11px]">{cliOut}</pre>
               )}
             </section>
 
-            <section className="studio-card space-y-3 p-5">
+            <section className="gui-card space-y-3 p-5">
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-sm font-semibold">
                   <Activity size={16} style={{ color: 'var(--accent)' }} /> Active Window Inspector
                 </h2>
-                <button type="button" className="studio-btn px-2 py-1 text-xs" onClick={() => void loadDiagnostics()}>
+                <button type="button" className="gui-btn px-2 py-1 text-xs" onClick={() => void loadDiagnostics()}>
                   <RefreshCw size={12} /> Refresh
                 </button>
               </div>
@@ -520,7 +520,7 @@ export function DeveloperPage() {
           </div>
 
           {/* Registry & COM diagnostics */}
-          <section className="studio-card space-y-3 p-5">
+          <section className="gui-card space-y-3 p-5">
             <h2 className="text-sm font-semibold">COM &amp; Registry Diagnostics</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -561,23 +561,23 @@ export function DeveloperPage() {
           </section>
 
           {/* shell.log Viewer */}
-          <section className="studio-card space-y-3 p-5">
+          <section className="gui-card space-y-3 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold"><code>shell.log</code> Viewer</h2>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <select value={logFilter} onChange={(e) => setLogFilter(e.target.value as typeof logFilter)} className="studio-input w-auto py-1 text-xs">
+                <select value={logFilter} onChange={(e) => setLogFilter(e.target.value as typeof logFilter)} className="gui-input w-auto py-1 text-xs">
                   <option value="all">All levels</option>
                   <option value="error">Errors</option>
                   <option value="warning">Warnings</option>
                   <option value="info">Info</option>
                   <option value="debug">Debug</option>
                 </select>
-                <button type="button" className="studio-btn px-2 py-1 text-xs" onClick={() => void loadDiagnostics()}>
+                <button type="button" className="gui-btn px-2 py-1 text-xs" onClick={() => void loadDiagnostics()}>
                   Refresh
                 </button>
                 <button
                   type="button"
-                  className="studio-btn px-2 py-1 text-xs"
+                  className="gui-btn px-2 py-1 text-xs"
                   onClick={async () => {
                     if (!window.confirm('Clear shell.log?')) return;
                     try {
@@ -593,7 +593,7 @@ export function DeveloperPage() {
                 </button>
               </div>
             </div>
-            <div className="studio-subcard scroller max-h-56 overflow-y-auto p-3 font-mono text-[11px] space-y-1">
+            <div className="gui-subcard scroller max-h-56 overflow-y-auto p-3 font-mono text-[11px] space-y-1">
               {filteredLogs.length === 0 ? (
                 <div style={{ color: 'var(--text-muted)' }}>No matching log lines.</div>
               ) : (
@@ -618,7 +618,7 @@ export function DeveloperPage() {
           </section>
 
           {/* Screenshots */}
-          <section className="studio-card space-y-3 p-5">
+          <section className="gui-card space-y-3 p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <Camera size={16} style={{ color: 'var(--accent)' }} /> Screenshot Debugger Gallery
             </h2>
@@ -629,7 +629,7 @@ export function DeveloperPage() {
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {screenshots.map((sc) => (
-                  <figure key={sc.path} className="studio-subcard overflow-hidden p-2">
+                  <figure key={sc.path} className="gui-subcard overflow-hidden p-2">
                     {sc.dataUrl && <img src={sc.dataUrl} alt={sc.name} className="h-32 w-full rounded object-cover" />}
                     <figcaption className="mt-1 truncate text-[11px] font-mono">{sc.name}</figcaption>
                   </figure>

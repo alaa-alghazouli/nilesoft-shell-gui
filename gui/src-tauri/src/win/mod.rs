@@ -77,7 +77,7 @@ pub fn detect_shell_dir(override_dir: Option<&str>) -> Option<PathBuf> {
     }
     #[cfg(windows)]
     {
-        // Prefer the bundled shell.dll/shell.exe installed right beside Studio
+        // Prefer the bundled shell.dll/shell.exe installed right beside the GUI
         if let Ok(exe) = std::env::current_exe() {
             if let Some(parent) = exe.parent() {
                 if parent.join("shell.dll").exists() || parent.join("shell.exe").exists() {
@@ -87,7 +87,6 @@ pub fn detect_shell_dir(override_dir: Option<&str>) -> Option<PathBuf> {
         }
         let candidates = [
             r"C:\Program Files\Nilesoft Shell GUI",
-            r"C:\Program Files\Nilesoft Shell Studio",
             r"C:\Program Files\Nilesoft Shell",
             r"C:\Program Files (x86)\Nilesoft Shell",
         ];

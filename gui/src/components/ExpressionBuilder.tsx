@@ -52,12 +52,12 @@ export function ExpressionBuilder({ value, onChange, onCopy }: ExpressionBuilder
                 <AlertCircle size={13} /> {validation.diagnostics[0]?.message}
               </span>
             )}
-            <button type="button" className="studio-btn px-2 py-1 text-[11px]" onClick={() => onChange('')}>
+            <button type="button" className="gui-btn px-2 py-1 text-[11px]" onClick={() => onChange('')}>
               Clear
             </button>
             <button
               type="button"
-              className="studio-btn px-2 py-1 text-[11px]"
+              className="gui-btn px-2 py-1 text-[11px]"
               onClick={() => {
                 void navigator.clipboard?.writeText(value);
                 onCopy?.();
@@ -73,7 +73,7 @@ export function ExpressionBuilder({ value, onChange, onCopy }: ExpressionBuilder
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder='e.g. sel.count > 0 && package.exists("WindowsTerminal")'
-          className="studio-input font-mono text-xs"
+          className="gui-input font-mono text-xs"
         />
         <div className="flex flex-wrap gap-1.5">
           {OPERATORS.map((op) => (
@@ -124,7 +124,7 @@ export function ExpressionBuilder({ value, onChange, onCopy }: ExpressionBuilder
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Search ${nsObj.name} or all functions…`}
-              className="studio-input py-1.5 pl-8 text-xs"
+              className="gui-input py-1.5 pl-8 text-xs"
             />
           </div>
           {!query && nsObj.description && (

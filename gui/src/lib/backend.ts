@@ -11,7 +11,7 @@ import type {
   ProfileEntry,
   RegistryDiagItem,
   ScreenshotEntry,
-  StudioConfig,
+  GuiConfig,
   SystemStatus,
   UpdateCheckResult,
   UpdateProgressEvent,
@@ -21,11 +21,11 @@ import { createDefaultConfig } from './defaults';
 import { compileConfigTs } from './nssCompiler';
 import { validateNssTs } from './nssValidator';
 
-const LS_CONFIG_KEY = 'nilesoft-studio.config.v1';
-const LS_PROFILES_KEY = 'nilesoft-studio.profiles.v1';
-const LS_BACKUPS_KEY = 'nilesoft-studio.backups.v1';
-const LS_APPLIED_FILES_KEY = 'nilesoft-studio.applied-files.v1';
-const LS_PREVIEW_COM_KEY = 'nilesoft-studio.preview-com.v1';
+const LS_CONFIG_KEY = 'nilesoft-shell-gui.config.v1';
+const LS_PROFILES_KEY = 'nilesoft-shell-gui.profiles.v1';
+const LS_BACKUPS_KEY = 'nilesoft-shell-gui.backups.v1';
+const LS_APPLIED_FILES_KEY = 'nilesoft-shell-gui.applied-files.v1';
+const LS_PREVIEW_COM_KEY = 'nilesoft-shell-gui.preview-com.v1';
 
 export function isTauriRuntime(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -79,29 +79,29 @@ export const backend = {
     };
   },
 
-  async loadConfig(shellDir?: string | null): Promise<StudioConfig> {
+  async loadConfig(shellDir?: string | null): Promise<GuiConfig> {
     if (isTauriRuntime()) {
-      return invoke<StudioConfig>('load_config', { shellDir: shellDir ?? null });
+      return invoke<GuiConfig>('load_config', { shellDir: shellDir ?? null });
     }
-    const saved = readJson<StudioConfig | null>(LS_CONFIG_KEY, null);
+    const saved = readJson<GuiConfig | null>(LS_CONFIG_KEY, null);
     if (saved && saved.schemaVersion) return saved;
     const def = createDefaultConfig();
     def.onboardingCompleted = false;
     return def;
   },
 
-  async saveConfig(config: StudioConfig, shellDir?: string | null): Promise<void> {
+  async saveConfig(config: GuiConfig, shellDir?: string | null): Promise<void> {
     if (isTauriRuntime()) {
       await invoke('save_config', { shellDir: shellDir ?? null, config });
       return;
     }
     writeJson(LS_CONFIG_KEY, config);
-    const profiles = readJson<Record<string, { config: StudioConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
+    const profiles = readJson<Record<string, { config: GuiConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
     profiles[config.activeProfile] = { config, updatedAt: new Date().toISOString() };
     writeJson(LS_PROFILES_KEY, profiles);
   },
 
-  async compilePreview(config: StudioConfig): Promise<CompiledOutput> {
+  async compilePreview(config: GuiConfig): Promise<CompiledOutput> {
     if (isTauriRuntime()) {
       return invoke<CompiledOutput>('compile_preview', { config });
     }
@@ -120,7 +120,7 @@ export const backend = {
     return out;
   },
 
-  async applyConfig(config: StudioConfig, shellDir?: string | null): Promise<ApplyResult> {
+  async applyConfig(config: GuiConfig, shellDir?: string | null): Promise<ApplyResult> {
     if (isTauriRuntime()) {
       return invoke<ApplyResult>('apply_config', { shellDir: shellDir ?? null, config });
     }
@@ -218,7 +218,7 @@ export const backend = {
     if (isTauriRuntime()) {
       return invoke<ProfileEntry[]>('list_profiles', { shellDir: shellDir ?? null, active });
     }
-    const profiles = readJson<Record<string, { config: StudioConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
+    const profiles = readJson<Record<string, { config: GuiConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
     const keys = new Set(['default', active, ...Object.keys(profiles)]);
     return Array.from(keys)
       .sort()
@@ -230,11 +230,11 @@ export const backend = {
       }));
   },
 
-  async loadProfile(profileId: string, shellDir?: string | null): Promise<StudioConfig | null> {
+  async loadProfile(profileId: string, shellDir?: string | null): Promise<GuiConfig | null> {
     if (isTauriRuntime()) {
-      return invoke<StudioConfig | null>('load_profile', { shellDir: shellDir ?? null, profileId });
+      return invoke<GuiConfig | null>('load_profile', { shellDir: shellDir ?? null, profileId });
     }
-    const profiles = readJson<Record<string, { config: StudioConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
+    const profiles = readJson<Record<string, { config: GuiConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
     return profiles[profileId]?.config ?? null;
   },
 
@@ -244,7 +244,7 @@ export const backend = {
       return;
     }
     if (profileId === 'default') throw new Error('The default profile cannot be deleted.');
-    const profiles = readJson<Record<string, { config: StudioConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
+    const profiles = readJson<Record<string, { config: GuiConfig; updatedAt: string }>>(LS_PROFILES_KEY, {});
     delete profiles[profileId];
     writeJson(LS_PROFILES_KEY, profiles);
   },

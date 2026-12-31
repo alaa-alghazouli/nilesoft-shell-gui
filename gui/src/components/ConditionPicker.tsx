@@ -192,9 +192,9 @@ export function ConditionPicker({ value, onChange, developerMode = false }: Cond
               }
             }}
             placeholder=".png or !.tmp"
-            className="studio-input py-1 font-mono text-xs"
+            className="gui-input py-1 font-mono text-xs"
           />
-          <button type="button" className="studio-btn shrink-0 py-1 text-xs" onClick={addExt}>
+          <button type="button" className="gui-btn shrink-0 py-1 text-xs" onClick={addExt}>
             Add
           </button>
         </div>
@@ -237,7 +237,7 @@ export function ConditionPicker({ value, onChange, developerMode = false }: Cond
             value={value.pathExists ?? ''}
             onChange={(e) => onChange({ ...value, pathExists: e.target.value || null })}
             placeholder="C:\Tools\app.exe"
-            className="studio-input py-1 font-mono text-xs"
+            className="gui-input py-1 font-mono text-xs"
           />
         </label>
         <label className="space-y-1">
@@ -249,7 +249,7 @@ export function ConditionPicker({ value, onChange, developerMode = false }: Cond
             value={value.packageExists ?? ''}
             onChange={(e) => onChange({ ...value, packageExists: e.target.value || null })}
             placeholder="WindowsTerminal"
-            className="studio-input py-1 font-mono text-xs"
+            className="gui-input py-1 font-mono text-xs"
           />
         </label>
       </div>
@@ -263,7 +263,7 @@ export function ConditionPicker({ value, onChange, developerMode = false }: Cond
           value={value.customWhere ?? ''}
           onChange={(e) => onChange({ ...value, customWhere: e.target.value || null })}
           placeholder="sel.count > 0 && !wnd.is_desktop"
-          className="studio-input mt-2 py-1 font-mono text-xs"
+          className="gui-input mt-2 py-1 font-mono text-xs"
         />
       </details>
     </div>

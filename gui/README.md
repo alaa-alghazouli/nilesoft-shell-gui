@@ -5,10 +5,10 @@ Companion desktop GUI for **[Nilesoft Shell](https://github.com/moudey/Shell)** 
 > **License & Attribution:** Distributed under the **MIT License** — see [../LICENSE](../LICENSE) and [../NOTICE.md](../NOTICE.md). This is an independent community fork, not an official Nilesoft release.
 
 ## Architecture
-- **One-way compilation:** GUI controls update `.studio/config.json`, which compiles deterministically to `shell.nss` and `imports/gui/*.nss`.
+- **One-way compilation:** GUI controls update `.gui/config.json`, which compiles deterministically to `shell.nss` and `imports/gui/*.nss`.
 - **Safe coexistence:** Automatic timestamped backups are saved to `.backups/` before every Save & Apply. Hand-written scripts in `imports/custom/` are never overwritten.
 - **Unified Windows installer:** Packages `shell.dll`, `shell.exe`, `shell.nss`, `imports/`, `LICENSE`, and `readme.txt` alongside `Nilesoft Shell GUI.exe` into `C:\Program Files\Nilesoft Shell GUI` (per-machine so users cannot accidentally move or delete registered binaries).
-  - [src-tauri/windows/hooks.nsh](./src-tauri/windows/hooks.nsh) preserves `shell.nss` on upgrade, grants `BUILTIN\Users` Modify access **only** on `shell.nss`, `imports\gui`, `imports\custom`, `.studio`, and `.backups`, leaves Windows Explorer and default context menus untouched on install until the user enables/customizes Shell in Nilesoft Shell GUI, and runs `shell.exe -unregister -silent` on uninstall.
+  - [src-tauri/windows/hooks.nsh](./src-tauri/windows/hooks.nsh) preserves `shell.nss` on upgrade, grants `BUILTIN\Users` Modify access **only** on `shell.nss`, `imports\gui`, `imports\custom`, `.gui`, and `.backups`, leaves Windows Explorer and default context menus untouched on install until the user enables/customizes Shell in Nilesoft Shell GUI, and runs `shell.exe -unregister -silent` on uninstall.
   - Automated Windows `x64` and `arm64` builds run in [../.github/workflows/gui-build.yml](../.github/workflows/gui-build.yml).
 
 ## Directory Layout
@@ -22,7 +22,7 @@ gui/
 │   ├── components/            # ActionBuilder, LiveMenuPreview, InfoHint, IconPickerDialog, ConditionPicker, ExpressionBuilder, NssCodeEditor
 │   ├── lib/                   # Dual-mode backend adapter, actionHelpers, windowsMenus (29 FSO cases), TS compiler/validator mirrors, defaults
 │   ├── pages/                 # Dashboard (Home), Menus, Cleanup, Theme, Icons, Settings, Developer
-│   └── state/                 # StudioContext store (undo/redo, profiles, backups, toasts)
+│   └── state/                 # GuiContext store (undo/redo, profiles, backups, toasts)
 ├── src-tauri/
 │   ├── src/
 │   │   ├── commands/          # Tauri IPC handlers

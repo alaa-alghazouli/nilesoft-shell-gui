@@ -162,7 +162,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
   const isShorthand = CMD_SHORTHAND_SET.has(item.cmdType);
 
   return (
-    <div className="studio-subcard space-y-4 p-4 text-xs">
+    <div className="gui-subcard space-y-4 p-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold">
           Action — What should this item do?
@@ -208,7 +208,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
               value={destFolder}
               onChange={(e) => applyCopyMove(mode, { destination: e.target.value, createDir, overwrite, useNative, perItem })}
               placeholder={mode === 'copyFolder' ? 'D:\\Backups' : 'D:\\Archive'}
-              className="studio-input py-1.5 font-mono text-xs"
+              className="gui-input py-1.5 font-mono text-xs"
             />
           </label>
           <div className="flex flex-wrap gap-4">
@@ -270,7 +270,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                   onPatch(buildCreateFilePatch({ fileName: e.target.value, content: newFileContent, overwrite }));
                 }}
                 placeholder="notes.txt"
-                className="studio-input py-1.5 font-mono text-xs"
+                className="gui-input py-1.5 font-mono text-xs"
               />
             </label>
             <label className="flex items-end pb-2 cursor-pointer gap-1.5">
@@ -296,7 +296,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                 onPatch(buildCreateFilePatch({ fileName: newFileName, content: e.target.value, overwrite }));
               }}
               placeholder="Optional text written into the new file"
-              className="studio-input py-1.5 font-mono text-xs"
+              className="gui-input py-1.5 font-mono text-xs"
             />
           </label>
         </div>
@@ -325,7 +325,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                 value={item.cmd}
                 onChange={(e) => onPatch({ cmdType: 'cmd', cmd: e.target.value })}
                 placeholder="notepad.exe or C:\Tools\app.exe"
-                className="studio-input py-1.5 font-mono text-xs"
+                className="gui-input py-1.5 font-mono text-xs"
               />
             </label>
             <label className="space-y-1">
@@ -335,7 +335,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                 value={item.args ?? ''}
                 onChange={(e) => onPatch({ args: e.target.value || null })}
                 placeholder='"@sel.path"'
-                className="studio-input py-1.5 font-mono text-xs"
+                className="gui-input py-1.5 font-mono text-xs"
               />
             </label>
           </div>
@@ -348,7 +348,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
             <button
               type="button"
               aria-pressed={folderKind === 'special'}
-              className="studio-btn flex-1 py-1 text-xs"
+              className="gui-btn flex-1 py-1 text-xs"
               style={{ borderColor: folderKind === 'special' ? 'var(--accent)' : undefined, background: folderKind === 'special' ? 'var(--accent-soft)' : undefined }}
               onClick={() => {
                 setFolderKind('special');
@@ -360,7 +360,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
             <button
               type="button"
               aria-pressed={folderKind === 'custom'}
-              className="studio-btn flex-1 py-1 text-xs"
+              className="gui-btn flex-1 py-1 text-xs"
               style={{ borderColor: folderKind === 'custom' ? 'var(--accent)' : undefined, background: folderKind === 'custom' ? 'var(--accent-soft)' : undefined }}
               onClick={() => {
                 setFolderKind('custom');
@@ -379,7 +379,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                   setSpecialExpr(e.target.value);
                   onPatch({ cmdType: 'expr', cmd: e.target.value, args: null });
                 }}
-                className="studio-input py-1.5 text-xs"
+                className="gui-input py-1.5 text-xs"
               >
                 {SPECIAL_FOLDERS.map((f) => (
                   <option key={f.expr} value={f.expr}>{f.label} ({f.expr})</option>
@@ -397,7 +397,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                   onPatch({ cmdType: 'cmd', cmd: 'explorer.exe', args: `"${e.target.value}"` });
                 }}
                 placeholder="D:\Projects"
-                className="studio-input py-1.5 font-mono text-xs"
+                className="gui-input py-1.5 font-mono text-xs"
               />
             </label>
           )}
@@ -413,7 +413,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
               value={item.cmd}
               onChange={(e) => onPatch({ cmdType: 'cmd', cmd: e.target.value, args: null })}
               placeholder="https://example.com or ms-settings:taskbar"
-              className="studio-input py-1.5 font-mono text-xs"
+              className="gui-input py-1.5 font-mono text-xs"
             />
           </label>
         </div>
@@ -449,7 +449,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                   setShellType(e.target.value);
                   onPatch(buildTerminalPatch({ shell: e.target.value, command: shellCmd, keepOpen: shellKeepOpen, startInDir: shellStartInDir }));
                 }}
-                className="studio-input py-1.5 text-xs"
+                className="gui-input py-1.5 text-xs"
               >
                 {SHELL_TYPES.map((st) => (
                   <option key={st.id} value={st.id}>{st.label}</option>
@@ -466,7 +466,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                   onPatch(buildTerminalPatch({ shell: shellType, command: e.target.value, keepOpen: shellKeepOpen, startInDir: shellStartInDir }));
                 }}
                 placeholder='git status  or  echo "@sel.path"'
-                className="studio-input py-1.5 font-mono text-xs"
+                className="gui-input py-1.5 font-mono text-xs"
               />
             </label>
           </div>
@@ -510,7 +510,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                 setBuiltinArg('');
                 onPatch(buildBuiltinPatch(e.target.value, ''));
               }}
-              className="studio-input py-1.5 text-xs"
+              className="gui-input py-1.5 text-xs"
             >
               {commandsCatalog.map((c) => (
                 <option key={c.name} value={c.name}>
@@ -530,7 +530,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                   onPatch(buildBuiltinPatch(builtinName, e.target.value));
                 }}
                 placeholder="Parameter value or expression"
-                className="studio-input py-1.5 font-mono text-xs"
+                className="gui-input py-1.5 font-mono text-xs"
               />
             </label>
           )}
@@ -565,7 +565,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                 onPatch({ cmdType: 'expr', cmd: `command.copy(${e.target.value})`, args: null });
               }}
               placeholder="sel.path or 'Hello world'"
-              className="studio-input py-1.5 font-mono text-xs"
+              className="gui-input py-1.5 font-mono text-xs"
             />
           </label>
         </div>
@@ -577,7 +577,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
             <span style={{ color: 'var(--text-muted)' }}>Command Steps ({item.multiCommands.length})</span>
             <button
               type="button"
-              className="studio-btn py-1 px-2 text-[11px]"
+              className="gui-btn py-1 px-2 text-[11px]"
               onClick={() => onPatch({ cmdType: 'multi', multiCommands: [...item.multiCommands, createEmptyStep()] })}
             >
               <Plus size={12} /> Add Step
@@ -586,19 +586,19 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
           {item.multiCommands.map((step, idx) => {
             const stepShort = CMD_SHORTHAND_SET.has(step.cmdType);
             return (
-              <div key={idx} className="studio-subcard space-y-2 p-2.5">
+              <div key={idx} className="gui-subcard space-y-2 p-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-[11px]">Step {idx + 1}</span>
                   <div className="flex items-center gap-1">
-                    <button type="button" className="studio-btn p-1" disabled={idx === 0} onClick={() => moveStep(idx, -1)} aria-label="Move step up">
+                    <button type="button" className="gui-btn p-1" disabled={idx === 0} onClick={() => moveStep(idx, -1)} aria-label="Move step up">
                       <ArrowUp size={11} />
                     </button>
-                    <button type="button" className="studio-btn p-1" disabled={idx === item.multiCommands.length - 1} onClick={() => moveStep(idx, 1)} aria-label="Move step down">
+                    <button type="button" className="gui-btn p-1" disabled={idx === item.multiCommands.length - 1} onClick={() => moveStep(idx, 1)} aria-label="Move step down">
                       <ArrowDown size={11} />
                     </button>
                     <button
                       type="button"
-                      className="studio-btn studio-btn-danger p-1"
+                      className="gui-btn gui-btn-danger p-1"
                       onClick={() => onPatch({ cmdType: 'multi', multiCommands: item.multiCommands.filter((_, i) => i !== idx) })}
                       aria-label="Remove step"
                     >
@@ -610,7 +610,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                   <select
                     value={step.cmdType}
                     onChange={(e) => patchStep(idx, { cmdType: e.target.value })}
-                    className="studio-input py-1 text-[11px]"
+                    className="gui-input py-1 text-[11px]"
                   >
                     <option value="cmd">cmd</option>
                     <option value="cmd-prompt">cmd-prompt</option>
@@ -627,7 +627,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                     value={step.cmd}
                     onChange={(e) => patchStep(idx, { cmd: e.target.value })}
                     placeholder="Command or expression"
-                    className="studio-input py-1 font-mono text-[11px]"
+                    className="gui-input py-1 font-mono text-[11px]"
                   />
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -637,14 +637,14 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                     value={step.args ?? ''}
                     onChange={(e) => patchStep(idx, { args: e.target.value || null })}
                     placeholder={stepShort ? 'Args go in command above' : 'Arguments (optional)'}
-                    className="studio-input py-1 font-mono text-[11px] disabled:opacity-50"
+                    className="gui-input py-1 font-mono text-[11px] disabled:opacity-50"
                   />
                   <input
                     type="text"
                     value={step.dir ?? ''}
                     onChange={(e) => patchStep(idx, { dir: e.target.value || null })}
                     placeholder="Working dir (e.g. @sel.dir)"
-                    className="studio-input py-1 font-mono text-[11px]"
+                    className="gui-input py-1 font-mono text-[11px]"
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-[11px]">
@@ -659,7 +659,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                   <select
                     value={step.window ?? 'show'}
                     onChange={(e) => patchStep(idx, { window: e.target.value })}
-                    className="studio-input w-auto py-0.5 text-[11px]"
+                    className="gui-input w-auto py-0.5 text-[11px]"
                   >
                     {['show', 'hidden', 'visible', 'minimized', 'maximized'].map((w) => (
                       <option key={w} value={w}>window={w}</option>
@@ -693,7 +693,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
               <select
                 value={item.cmdType}
                 onChange={(e) => onPatch({ cmdType: e.target.value })}
-                className="studio-input py-1.5 text-xs"
+                className="gui-input py-1.5 text-xs"
               >
                 <option value="cmd">cmd (app / URI / file)</option>
                 <option value="cmd-prompt">cmd-prompt (CMD)</option>
@@ -715,7 +715,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                 value={item.cmd}
                 onChange={(e) => onPatch({ cmd: e.target.value })}
                 placeholder="notepad.exe or command.copy(sel.path)"
-                className="studio-input py-1.5 font-mono text-xs"
+                className="gui-input py-1.5 font-mono text-xs"
               />
             </label>
           </div>
@@ -735,7 +735,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                 value={item.args ?? ''}
                 onChange={(e) => onPatch({ args: e.target.value || null })}
                 placeholder={isShorthand ? 'Included in Command / Target above' : '"@sel.path"'}
-                className="studio-input py-1 font-mono text-xs disabled:opacity-50"
+                className="gui-input py-1 font-mono text-xs disabled:opacity-50"
               />
             </label>
             <label className="space-y-1">
@@ -745,7 +745,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
                 value={item.dir ?? ''}
                 onChange={(e) => onPatch({ dir: e.target.value || null })}
                 placeholder="@sel.dir"
-                className="studio-input py-1 font-mono text-xs"
+                className="gui-input py-1 font-mono text-xs"
               />
             </label>
           </div>
@@ -782,7 +782,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
           aria-label="Invoke mode"
           value={String(item.invoke ?? 0)}
           onChange={(e) => onPatch({ invoke: Number(e.target.value) })}
-          className="studio-input w-auto py-1 text-xs"
+          className="gui-input w-auto py-1 text-xs"
           title="Run once for the selection, or once per selected item"
         >
           <option value="0">invoke=single</option>
@@ -792,7 +792,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
           aria-label="Window style"
           value={item.window ?? 'show'}
           onChange={(e) => onPatch({ window: e.target.value })}
-          className="studio-input w-auto py-1 text-xs"
+          className="gui-input w-auto py-1 text-xs"
         >
           {['show', 'hidden', 'visible', 'minimized', 'maximized'].map((w) => (
             <option key={w} value={w}>window={w}</option>
@@ -802,7 +802,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
           aria-label="Shell verb"
           value={item.verb ?? 'null'}
           onChange={(e) => onPatch({ verb: e.target.value })}
-          className="studio-input w-auto py-1 text-xs"
+          className="gui-input w-auto py-1 text-xs"
         >
           {['null', 'open', 'openas', 'runas', 'edit', 'explore', 'properties', 'print', 'find'].map((v) => (
             <option key={v} value={v}>verb={v}</option>

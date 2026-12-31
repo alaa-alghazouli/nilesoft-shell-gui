@@ -28,7 +28,7 @@ impl Default for UpdateSettings {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
-pub struct StudioConfig {
+pub struct GuiConfig {
     pub schema_version: u32,
     pub active_profile: String,
     pub developer_mode: bool,
@@ -688,7 +688,7 @@ pub struct CompiledOutput {
     pub warnings: Vec<String>,
 }
 
-impl Default for StudioConfig {
+impl Default for GuiConfig {
     fn default() -> Self {
         Self {
             schema_version: CURRENT_SCHEMA_VERSION,

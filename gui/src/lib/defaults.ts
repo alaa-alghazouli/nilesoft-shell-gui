@@ -3,7 +3,7 @@ import {
   type CleanupRule,
   type ConditionConfig,
   type MenuTreeNode,
-  type StudioConfig,
+  type GuiConfig,
   type ThemeConfig,
 } from '../types/schema';
 
@@ -613,7 +613,7 @@ export const DEV_TEMPLATES = [
   { label: 'Cargo Test', title: 'cargo test', cmdType: 'cmd-line', cmd: '/K cargo test', args: '', glyph: 'E143', color: '#ef4444' },
 ];
 
-export function createDefaultConfig(): StudioConfig {
+export function createDefaultConfig(): GuiConfig {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     activeProfile: 'default',

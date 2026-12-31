@@ -9,6 +9,6 @@ If you discover a security issue in **Nilesoft Shell GUI** (`gui/`), the unified
 
 ## Scope & Transparency
 
-- The unified installer requests Administrator privileges (UAC) solely to install into `C:\Program Files\Nilesoft Shell GUI`, scope Modify permissions on user-editable config directories (`shell.nss`, `imports\gui`, `imports\custom`, `.studio`, `.backups`), and register/unregister Nilesoft Shell COM extensions via `shell.exe`.
+- The unified installer requests Administrator privileges (UAC) solely to install into `C:\Program Files\Nilesoft Shell GUI`, scope Modify permissions on user-editable config directories (`shell.nss`, `imports\gui`, `imports\custom`, `.gui`, `.backups`), and register/unregister Nilesoft Shell COM extensions via `shell.exe`.
 - Nilesoft Shell GUI does **not** perform DLL injection itself or collect telemetry.
 - All release installers are built publicly with SHA256 checksums published in each release's notes.

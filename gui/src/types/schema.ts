@@ -402,7 +402,7 @@ export interface UpdateProgressEvent {
   message: string;
 }
 
-export interface StudioConfig {
+export interface GuiConfig {
   schemaVersion: number;
   activeProfile: string;
   developerMode: boolean;

@@ -28,7 +28,7 @@ export function BoxEditor({ label, value, onChange, min = 0, max = 64 }: BoxEdit
                 next[idx] = Number(e.target.value) || 0;
                 onChange(next);
               }}
-              className="studio-input py-1 text-xs"
+              className="gui-input py-1 text-xs"
             />
           </label>
         ))}

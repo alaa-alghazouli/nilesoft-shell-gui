@@ -489,7 +489,7 @@ fn launch_installer_and_relaunch(
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-    let studio_exe = std::env::current_exe()
+    let gui_exe = std::env::current_exe()
         .map_err(|e| format!("Could not resolve current executable path: {e}"))?;
 
     // Pass all values through environment variables so no string interpolation occurs.
@@ -499,14 +499,14 @@ fn launch_installer_and_relaunch(
         .env("NSS_UPDATER_EXE", installer_path.as_os_str())
         .env("NSS_UPDATER_DIR", installer_path.parent().unwrap_or_else(|| Path::new("")).as_os_str())
         .env("NSS_UPDATER_SHA256", expected_sha256)
-        .env("NSS_STUDIO_EXE", studio_exe.as_os_str())
+        .env("NSS_GUI_EXE", gui_exe.as_os_str())
         .args([
             "-NoProfile",
             "-NonInteractive",
             "-WindowStyle",
             "Hidden",
             "-Command",
-            "Start-Sleep -Milliseconds 600; try { $h = (Get-FileHash -LiteralPath $env:NSS_UPDATER_EXE -Algorithm SHA256).Hash.ToLower(); if ($h -ne $env:NSS_UPDATER_SHA256) { exit 2 }; $p = Start-Process -FilePath $env:NSS_UPDATER_EXE -ArgumentList '/S' -Verb RunAs -Wait -PassThru; if ($p -and $p.ExitCode -eq 0) { Start-Process -FilePath $env:NSS_STUDIO_EXE } } finally { if ($env:NSS_UPDATER_DIR -and (Test-Path -LiteralPath $env:NSS_UPDATER_DIR)) { Remove-Item -LiteralPath $env:NSS_UPDATER_DIR -Recurse -Force -ErrorAction SilentlyContinue } }",
+            "Start-Sleep -Milliseconds 600; try { $h = (Get-FileHash -LiteralPath $env:NSS_UPDATER_EXE -Algorithm SHA256).Hash.ToLower(); if ($h -ne $env:NSS_UPDATER_SHA256) { exit 2 }; $p = Start-Process -FilePath $env:NSS_UPDATER_EXE -ArgumentList '/S' -Verb RunAs -Wait -PassThru; if ($p -and $p.ExitCode -eq 0) { Start-Process -FilePath $env:NSS_GUI_EXE } } finally { if ($env:NSS_UPDATER_DIR -and (Test-Path -LiteralPath $env:NSS_UPDATER_DIR)) { Remove-Item -LiteralPath $env:NSS_UPDATER_DIR -Recurse -Force -ErrorAction SilentlyContinue } }",
         ])
         .spawn()
         .map_err(|e| format!("Failed to launch update installer: {e}"))?;

@@ -99,7 +99,7 @@ export function UpdateBanner({
     <div
       role="region"
       aria-label="Application update available"
-      className="studio-update-banner shrink-0 border-b px-4 py-2"
+      className="gui-update-banner shrink-0 border-b px-4 py-2"
     >
       {installing && progress ? (
         <UpdateProgressBar progress={progress} />
@@ -152,14 +152,14 @@ export function UpdateBanner({
           <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              className="studio-btn px-2.5 py-1 text-xs"
+              className="gui-btn px-2.5 py-1 text-xs"
               onClick={onViewNotes}
             >
               What&apos;s New
             </button>
             <button
               type="button"
-              className="studio-btn studio-btn-primary px-3 py-1 text-xs"
+              className="gui-btn gui-btn-primary px-3 py-1 text-xs"
               disabled={!result.assetUrl || installing}
               onClick={onInstall}
             >
@@ -169,7 +169,7 @@ export function UpdateBanner({
             <button
               type="button"
               aria-label="Dismiss update banner"
-              className="studio-btn p-1"
+              className="gui-btn p-1"
               onClick={onDismiss}
             >
               <X size={13} aria-hidden="true" />
@@ -223,7 +223,7 @@ export function ReleaseNotesDialog({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="studio-dialog studio-dialog-compact"
+      className="gui-dialog gui-dialog-compact"
     >
       <div className="space-y-4 p-5">
         <div className="flex items-start justify-between gap-3">
@@ -245,7 +245,7 @@ export function ReleaseNotesDialog({
               </p>
             </div>
           </div>
-          <button type="button" aria-label="Close release notes" className="studio-btn p-1.5" onClick={onClose}>
+          <button type="button" aria-label="Close release notes" className="gui-btn p-1.5" onClick={onClose}>
             <X size={14} aria-hidden="true" />
           </button>
         </div>
@@ -267,7 +267,7 @@ export function ReleaseNotesDialog({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              className="studio-btn px-2.5 py-1.5 text-xs"
+              className="gui-btn px-2.5 py-1.5 text-xs"
               onClick={() => void backend.openUrl(result.releaseUrl)}
             >
               <ExternalLink size={13} aria-hidden="true" />
@@ -276,7 +276,7 @@ export function ReleaseNotesDialog({
             {!installing && (
               <button
                 type="button"
-                className="studio-btn px-2.5 py-1.5 text-xs"
+                className="gui-btn px-2.5 py-1.5 text-xs"
                 onClick={onSkip}
               >
                 Skip v{result.latestVersion}
@@ -285,7 +285,7 @@ export function ReleaseNotesDialog({
           </div>
           <button
             type="button"
-            className="studio-btn studio-btn-primary px-4 py-1.5 text-xs"
+            className="gui-btn gui-btn-primary px-4 py-1.5 text-xs"
             disabled={!result.assetUrl || installing}
             onClick={onInstall}
           >

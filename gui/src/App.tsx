@@ -16,7 +16,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { StudioProvider, useStudio } from './state/store';
+import { GuiProvider, useGui } from './state/store';
 import { LiveMenuPreview } from './components/LiveMenuPreview';
 import { InfoHint } from './components/InfoHint';
 import { ReleaseNotesDialog, UpdateBanner } from './components/UpdateUi';
@@ -32,7 +32,7 @@ const IconsPage = lazy(() => import('./pages/IconsPage').then((m) => ({ default:
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const DeveloperPage = lazy(() => import('./pages/DeveloperPage').then((m) => ({ default: m.DeveloperPage })));
 
-function StudioShell() {
+function GuiShell() {
   const {
     ready,
     config,
@@ -53,7 +53,7 @@ function StudioShell() {
     dismissUpdateBanner,
     skipUpdateVersion,
     previewMode,
-  } = useStudio();
+  } = useGui();
 
   const [previewContext, setPreviewContext] = useState<string>('file');
   const [customOnlyPreview, setCustomOnlyPreview] = useState(false);
@@ -111,7 +111,7 @@ function StudioShell() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Compact Frosted-Glass Top Header with Primary Navigation */}
-      <header className="studio-header flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2 lg:flex-nowrap">
+      <header className="gui-header flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2 lg:flex-nowrap">
         {/* Brand */}
         <div className="flex shrink-0 items-center gap-2.5">
           <div
@@ -159,7 +159,7 @@ function StudioShell() {
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => setActivePage(item.id)}
-                className="studio-top-nav-item"
+                className="gui-top-nav-item"
               >
                 {item.icon}
                 <span>{item.label}</span>
@@ -174,7 +174,7 @@ function StudioShell() {
             <button
               type="button"
               onClick={() => setActivePage('settings')}
-              className="studio-pill whitespace-nowrap transition-opacity hover:opacity-85"
+              className="gui-pill whitespace-nowrap transition-opacity hover:opacity-85"
               style={{
                 color: 'var(--accent)',
                 borderColor: 'color-mix(in oklab, var(--accent) 42%, var(--border-color))',
@@ -188,7 +188,7 @@ function StudioShell() {
           )}
           {dirty ? (
             <span
-              className="studio-pill hidden whitespace-nowrap sm:inline-flex"
+              className="gui-pill hidden whitespace-nowrap sm:inline-flex"
               style={{
                 color: 'var(--status-warn)',
                 borderColor: 'color-mix(in oklab, var(--status-warn) 35%, var(--border-color))',
@@ -199,7 +199,7 @@ function StudioShell() {
             </span>
           ) : (
             <span
-              className="studio-pill hidden whitespace-nowrap sm:inline-flex"
+              className="gui-pill hidden whitespace-nowrap sm:inline-flex"
               style={{
                 color: 'var(--status-ok)',
                 borderColor: 'color-mix(in oklab, var(--status-ok) 35%, var(--border-color))',
@@ -211,7 +211,7 @@ function StudioShell() {
           )}
           <button
             type="button"
-            className="studio-btn p-1.5"
+            className="gui-btn p-1.5"
             onClick={() => setPreviewOpen((v) => !v)}
             aria-pressed={previewOpen}
             aria-label={previewOpen ? 'Hide live preview panel' : 'Show live preview panel'}
@@ -219,15 +219,15 @@ function StudioShell() {
           >
             {previewOpen ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
           </button>
-          <button type="button" className="studio-btn p-1.5" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
+          <button type="button" className="gui-btn p-1.5" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
             <Undo2 size={14} />
           </button>
-          <button type="button" className="studio-btn p-1.5" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+          <button type="button" className="gui-btn p-1.5" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
             <Redo2 size={14} />
           </button>
           <button
             type="button"
-            className="studio-btn studio-btn-primary whitespace-nowrap px-3 py-1.5 text-xs"
+            className="gui-btn gui-btn-primary whitespace-nowrap px-3 py-1.5 text-xs"
             disabled={applying}
             onClick={() => void applyNow()}
             title="Compile and apply your changes (Ctrl+S)"
@@ -254,7 +254,7 @@ function StudioShell() {
         {previewOpen && (
         <aside
           aria-label="Always-visible context menu preview"
-          className="studio-preview-rail scroller flex shrink-0 flex-col gap-3 overflow-y-auto border-b p-4 md:w-[320px] md:border-r md:border-b-0 xl:w-[356px]"
+          className="gui-preview-rail scroller flex shrink-0 flex-col gap-3 overflow-y-auto border-b p-4 md:w-[320px] md:border-r md:border-b-0 xl:w-[356px]"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
@@ -273,7 +273,7 @@ function StudioShell() {
                 aria-label="Preview context menu case"
                 value={previewContext}
                 onChange={(e) => setPreviewContext(e.target.value)}
-                className="studio-input w-full py-1.5 text-xs font-medium"
+                className="gui-input w-full py-1.5 text-xs font-medium"
               >
                 {PREVIEW_CONTEXT_GROUPS.map((grp) => (
                   <optgroup key={grp.id} label={grp.label}>
@@ -343,27 +343,27 @@ function StudioShell() {
 
           {/* Compact live configuration readout */}
           <dl className="grid grid-cols-2 gap-2 text-[11px]">
-            <div className="studio-subcard px-2.5 py-2">
+            <div className="gui-subcard px-2.5 py-2">
               <dt style={{ color: 'var(--text-muted)' }}>Theme</dt>
               <dd className="mt-0.5 truncate font-semibold capitalize">{config.theme.name}</dd>
             </div>
-            <div className="studio-subcard px-2.5 py-2">
+            <div className="gui-subcard px-2.5 py-2">
               <dt style={{ color: 'var(--text-muted)' }}>Delay</dt>
               <dd className="mt-0.5 font-semibold">{config.settings.showDelay} ms</dd>
             </div>
-            <div className="studio-subcard px-2.5 py-2">
+            <div className="gui-subcard px-2.5 py-2">
               <dt style={{ color: 'var(--text-muted)' }}>Priority</dt>
               <dd className="mt-0.5 font-semibold">{config.settings.priority === 1 ? 'High (1)' : 'Normal (0)'}</dd>
             </div>
-            <div className="studio-subcard px-2.5 py-2">
+            <div className="gui-subcard px-2.5 py-2">
               <dt style={{ color: 'var(--text-muted)' }}>Language</dt>
               <dd className="mt-0.5 truncate font-semibold">{selectedLang ? selectedLang.name : 'Auto'}</dd>
             </div>
-            <div className="studio-subcard px-2.5 py-2">
+            <div className="gui-subcard px-2.5 py-2">
               <dt style={{ color: 'var(--text-muted)' }}>Cleanup Rules</dt>
               <dd className="mt-0.5 font-semibold">{activeCleanupCount} active</dd>
             </div>
-            <div className="studio-subcard px-2.5 py-2">
+            <div className="gui-subcard px-2.5 py-2">
               <dt style={{ color: 'var(--text-muted)' }}>Scope</dt>
               <dd className="mt-0.5 truncate font-semibold">{config.settings.exclude.explorerOnly ? 'Explorer only' : 'All apps'}</dd>
             </div>
@@ -410,7 +410,7 @@ function StudioShell() {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="studio-card pointer-events-auto flex items-start justify-between gap-2 p-3 text-xs"
+            className="gui-card pointer-events-auto flex items-start justify-between gap-2 p-3 text-xs"
             style={{
               borderColor:
                 t.tone === 'error'
@@ -435,9 +435,9 @@ function StudioShell() {
 
 export function App() {
   return (
-    <StudioProvider>
-      <StudioShell />
-    </StudioProvider>
+    <GuiProvider>
+      <GuiShell />
+    </GuiProvider>
   );
 }
 

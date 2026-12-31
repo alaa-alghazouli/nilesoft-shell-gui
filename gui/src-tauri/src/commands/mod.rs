@@ -1,6 +1,6 @@
 use crate::compiler;
 use crate::parser::{self, ValidationResult};
-use crate::state::schema::{CompiledOutput, StudioConfig};
+use crate::state::schema::{CompiledOutput, GuiConfig};
 use crate::state::store::{self, ApplyResult, BackupEntry, ProfileEntry};
 use crate::updater::{self, UpdateCheckResult};
 use crate::watcher::{self, LogEntry, ScreenshotEntry};
@@ -31,7 +31,7 @@ pub async fn get_system_status(shell_dir: Option<String>) -> Result<SystemStatus
 }
 
 #[tauri::command]
-pub async fn load_config(shell_dir: Option<String>) -> Result<StudioConfig, String> {
+pub async fn load_config(shell_dir: Option<String>) -> Result<GuiConfig, String> {
     run_blocking(move || {
         let dir = resolve_dir(shell_dir)?;
         store::load_config(&dir)
@@ -40,7 +40,7 @@ pub async fn load_config(shell_dir: Option<String>) -> Result<StudioConfig, Stri
 }
 
 #[tauri::command]
-pub async fn save_config(shell_dir: Option<String>, config: StudioConfig) -> Result<(), String> {
+pub async fn save_config(shell_dir: Option<String>, config: GuiConfig) -> Result<(), String> {
     run_blocking(move || {
         let dir = resolve_dir(shell_dir)?;
         store::save_config(&dir, &config)
@@ -49,14 +49,14 @@ pub async fn save_config(shell_dir: Option<String>, config: StudioConfig) -> Res
 }
 
 #[tauri::command]
-pub fn compile_preview(config: StudioConfig) -> CompiledOutput {
+pub fn compile_preview(config: GuiConfig) -> CompiledOutput {
     compiler::compile_config(&config)
 }
 
 #[tauri::command]
 pub async fn apply_config(
     shell_dir: Option<String>,
-    config: StudioConfig,
+    config: GuiConfig,
 ) -> Result<ApplyResult, String> {
     run_blocking(move || {
         let dir = resolve_dir(shell_dir)?;
@@ -131,7 +131,7 @@ pub async fn list_profiles(
 pub async fn load_profile(
     shell_dir: Option<String>,
     profile_id: String,
-) -> Result<Option<StudioConfig>, String> {
+) -> Result<Option<GuiConfig>, String> {
     run_blocking(move || {
         let dir = resolve_dir(shell_dir)?;
         store::load_profile(&dir, &profile_id)

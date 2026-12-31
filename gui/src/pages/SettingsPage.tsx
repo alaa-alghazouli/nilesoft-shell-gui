@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { useStudio } from '../state/store';
+import { useGui } from '../state/store';
 import { languagesCatalog } from '../lib/catalogs';
 import { BoxEditor } from '../components/BoxEditor';
 import { ColorField } from '../components/ColorField';
@@ -49,7 +49,7 @@ export function SettingsPage() {
     installAvailableUpdate,
     skipUpdateVersion,
     notify,
-  } = useStudio();
+  } = useGui();
   const [winInput, setWinInput] = useState('');
   const [procInput, setProcInput] = useState('');
   const [overrideKey, setOverrideKey] = useState('');
@@ -73,26 +73,26 @@ export function SettingsPage() {
       <div className="space-y-5">
 
       {/* Software Updates (OTA via GitHub Releases) */}
-      <section aria-label="Software Updates" className="studio-card space-y-4 p-5">
+      <section aria-label="Software Updates" className="gui-card space-y-4 p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <ArrowUpCircle size={20} style={{ color: 'var(--accent)' }} className="mt-0.5 shrink-0" aria-hidden="true" />
             <div>
               <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 <span>Software Updates</span>
-                <span className="studio-pill font-mono text-[10px]">
+                <span className="gui-pill font-mono text-[10px]">
                   v{updateState.result?.currentVersion ?? '0.1.0'} · {systemStatus?.arch ?? 'x64'}
                 </span>
                 {updateState.checking ? (
-                  <span className="studio-pill" style={{ color: 'var(--accent)', borderColor: 'color-mix(in oklab, var(--accent) 35%, var(--border-color))', background: 'var(--accent-soft)' }}>
+                  <span className="gui-pill" style={{ color: 'var(--accent)', borderColor: 'color-mix(in oklab, var(--accent) 35%, var(--border-color))', background: 'var(--accent-soft)' }}>
                     <Loader2 size={11} className="animate-spin" aria-hidden="true" /> Checking…
                   </span>
                 ) : updateState.result?.updateAvailable ? (
-                  <span className="studio-pill" style={{ color: 'var(--status-warn)', borderColor: 'color-mix(in oklab, var(--status-warn) 35%, var(--border-color))', background: 'color-mix(in oklab, var(--status-warn) 12%, transparent)' }}>
+                  <span className="gui-pill" style={{ color: 'var(--status-warn)', borderColor: 'color-mix(in oklab, var(--status-warn) 35%, var(--border-color))', background: 'color-mix(in oklab, var(--status-warn) 12%, transparent)' }}>
                     v{updateState.result.latestVersion} available
                   </span>
                 ) : updateState.result ? (
-                  <span className="studio-pill" style={{ color: 'var(--status-ok)', borderColor: 'color-mix(in oklab, var(--status-ok) 35%, var(--border-color))', background: 'color-mix(in oklab, var(--status-ok) 12%, transparent)' }}>
+                  <span className="gui-pill" style={{ color: 'var(--status-ok)', borderColor: 'color-mix(in oklab, var(--status-ok) 35%, var(--border-color))', background: 'color-mix(in oklab, var(--status-ok) 12%, transparent)' }}>
                     <CheckCircle2 size={11} aria-hidden="true" /> Up to date
                   </span>
                 ) : null}
@@ -106,7 +106,7 @@ export function SettingsPage() {
 
           <button
             type="button"
-            className="studio-btn shrink-0 text-xs"
+            className="gui-btn shrink-0 text-xs"
             disabled={updateState.checking || updateState.installing}
             onClick={() => void checkForUpdates(true)}
           >
@@ -159,7 +159,7 @@ export function SettingsPage() {
                     await setUpdatePreferences({ channel: ch.id, skippedVersion: null });
                     await checkForUpdates(true, ch.id);
                   }}
-                  className="studio-btn flex-1 py-1.5 text-xs"
+                  className="gui-btn flex-1 py-1.5 text-xs"
                   style={{
                     borderColor: updateSettings.channel === ch.id ? 'var(--accent)' : undefined,
                     background: updateSettings.channel === ch.id ? 'var(--accent-soft)' : undefined,
@@ -187,7 +187,7 @@ export function SettingsPage() {
         )}
 
         {updateState.result?.updateAvailable && (
-          <div className="studio-subcard space-y-3 p-4">
+          <div className="gui-subcard space-y-3 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
@@ -207,7 +207,7 @@ export function SettingsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  className="studio-btn px-2.5 py-1.5 text-xs"
+                  className="gui-btn px-2.5 py-1.5 text-xs"
                   onClick={() => void backend.openUrl(updateState.result!.releaseUrl)}
                 >
                   <ExternalLink size={13} aria-hidden="true" /> Notes
@@ -215,7 +215,7 @@ export function SettingsPage() {
                 {!updateState.installing && updateSettings.skippedVersion !== updateState.result.latestVersion && (
                   <button
                     type="button"
-                    className="studio-btn px-2.5 py-1.5 text-xs"
+                    className="gui-btn px-2.5 py-1.5 text-xs"
                     onClick={() => void skipUpdateVersion(updateState.result!.latestVersion)}
                   >
                     Skip
@@ -223,7 +223,7 @@ export function SettingsPage() {
                 )}
                 <button
                   type="button"
-                  className="studio-btn studio-btn-primary px-3.5 py-1.5 text-xs"
+                  className="gui-btn gui-btn-primary px-3.5 py-1.5 text-xs"
                   disabled={!updateState.result.assetUrl || updateState.installing}
                   onClick={() => void installAvailableUpdate()}
                 >
@@ -250,7 +250,7 @@ export function SettingsPage() {
       </section>
 
       {/* GUI Preferences & Developer Mode */}
-      <section className="studio-card space-y-4 p-5">
+      <section className="gui-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Code2 size={20} style={{ color: 'var(--accent)' }} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -349,14 +349,14 @@ export function SettingsPage() {
               onChange={(e) => updateConfig((p) => ({ ...p, shellInstallDir: e.target.value || null }))}
               onBlur={(e) => void refreshSystem(e.target.value || null)}
               placeholder="Auto-detect (C:\Program Files\Nilesoft Shell)"
-              className="studio-input py-1.5 font-mono text-xs"
+              className="gui-input py-1.5 font-mono text-xs"
             />
           </label>
         </div>
       </section>
 
       {/* General & Exclusions */}
-      <section className="studio-card space-y-5 p-5">
+      <section className="gui-card space-y-5 p-5">
         <h2 className="text-sm font-semibold">General & Exclusions</h2>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <fieldset className="space-y-2">
@@ -376,7 +376,7 @@ export function SettingsPage() {
                   type="button"
                   aria-pressed={s.priority === opt.val}
                   onClick={() => setSettings((p) => ({ ...p, priority: opt.val }))}
-                  className="studio-btn flex-1 py-1.5 text-xs"
+                  className="gui-btn flex-1 py-1.5 text-xs"
                   style={{
                     borderColor: s.priority === opt.val ? 'var(--accent)' : undefined,
                     background: s.priority === opt.val ? 'var(--accent-soft)' : undefined,
@@ -450,11 +450,11 @@ export function SettingsPage() {
                   value={winInput}
                   onChange={(e) => setWinInput(e.target.value)}
                   placeholder="e.g. Notepad, CabinetWClass"
-                  className="studio-input py-1 text-xs"
+                  className="gui-input py-1 text-xs"
                 />
                 <button
                   type="button"
-                  className="studio-btn py-1 text-xs"
+                  className="gui-btn py-1 text-xs"
                   onClick={() => {
                     if (!winInput.trim()) return;
                     setSettings((p) => ({ ...p, exclude: { ...p.exclude, windows: [...p.exclude.windows, winInput.trim()] } }));
@@ -489,11 +489,11 @@ export function SettingsPage() {
                   value={procInput}
                   onChange={(e) => setProcInput(e.target.value)}
                   placeholder="e.g. code.exe, chrome.exe"
-                  className="studio-input py-1 text-xs"
+                  className="gui-input py-1 text-xs"
                 />
                 <button
                   type="button"
-                  className="studio-btn py-1 text-xs"
+                  className="gui-btn py-1 text-xs"
                   onClick={() => {
                     if (!procInput.trim()) return;
                     setSettings((p) => ({ ...p, exclude: { ...p.exclude, processes: [...p.exclude.processes, procInput.trim()] } }));
@@ -529,7 +529,7 @@ export function SettingsPage() {
                 value={s.exclude.customWhere ?? ''}
                 onChange={(e) => setSettings((p) => ({ ...p, exclude: { ...p.exclude, customWhere: e.target.value || null } }))}
                 placeholder='process.name == "myapp.exe"'
-                className="studio-input py-1 font-mono text-xs"
+                className="gui-input py-1 font-mono text-xs"
               />
             </label>
           )}
@@ -538,7 +538,7 @@ export function SettingsPage() {
 
       {/* Modify & New Items Rules */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="studio-card space-y-3 p-5">
+        <section className="gui-card space-y-3 p-5">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold">
               Modify Existing Items
@@ -571,7 +571,7 @@ export function SettingsPage() {
                   type="button"
                   aria-pressed={s.modify.image === opt.val}
                   onClick={() => setSettings((p) => ({ ...p, modify: { ...p.modify, image: opt.val } }))}
-                  className="studio-btn flex-1 px-2 py-1 text-xs"
+                  className="gui-btn flex-1 px-2 py-1 text-xs"
                   style={{
                     borderColor: s.modify.image === opt.val ? 'var(--accent)' : undefined,
                     background: s.modify.image === opt.val ? 'var(--accent-soft)' : undefined,
@@ -626,7 +626,7 @@ export function SettingsPage() {
           </div>
         </section>
 
-        <section className="studio-card space-y-4 p-5">
+        <section className="gui-card space-y-4 p-5">
           <h2 className="text-sm font-semibold">New Items & Screenshots</h2>
           <div className="space-y-2 text-xs">
             <label className="flex cursor-pointer items-center gap-2">
@@ -668,7 +668,7 @@ export function SettingsPage() {
                 value={s.screenshot.directory}
                 onChange={(e) => setSettings((p) => ({ ...p, screenshot: { ...p.screenshot, directory: e.target.value } }))}
                 placeholder="C:\Users\You\Pictures\ShellScreenshots"
-                className="studio-input py-1 font-mono text-xs"
+                className="gui-input py-1 font-mono text-xs"
               />
             </div>
           )}
@@ -676,7 +676,7 @@ export function SettingsPage() {
       </div>
 
       {/* Tooltips */}
-      <section className="studio-card space-y-4 p-5">
+      <section className="gui-card space-y-4 p-5">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Info size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
@@ -740,7 +740,7 @@ export function SettingsPage() {
               step={0.5}
               value={s.tip.time}
               onChange={(e) => setSettings((p) => ({ ...p, tip: { ...p.tip, time: Math.min(10, Math.max(0, Number(e.target.value) || 0)) } }))}
-              className="studio-input py-1 text-xs"
+              className="gui-input py-1 text-xs"
             />
           </label>
         </div>
@@ -762,7 +762,7 @@ export function SettingsPage() {
           {TIP_STYLES.map(({ key, label, defaultPair }) => {
             const pair = s.tip.colors[key];
             return (
-              <div key={key} className="studio-subcard space-y-2 p-3">
+              <div key={key} className="gui-subcard space-y-2 p-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold">{label}</span>
                   <button
@@ -818,7 +818,7 @@ export function SettingsPage() {
       </section>
 
       {/* Localization */}
-      <section className="studio-card space-y-4 p-5">
+      <section className="gui-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Globe size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
@@ -841,7 +841,7 @@ export function SettingsPage() {
           <select
             value={config.language.mode}
             onChange={(e) => updateConfig((p) => ({ ...p, language: { ...p.language, mode: e.target.value } }))}
-            className="studio-input"
+            className="gui-input"
           >
             <option value="auto">Auto-detect (sys.lang with English fallback)</option>
             {languagesCatalog.map((lang) => (
@@ -862,18 +862,18 @@ export function SettingsPage() {
               value={overrideKey}
               onChange={(e) => setOverrideKey(e.target.value)}
               placeholder="Key (e.g. file_manage)"
-              className="studio-input py-1 font-mono text-xs"
+              className="gui-input py-1 font-mono text-xs"
             />
             <input
               type="text"
               value={overrideVal}
               onChange={(e) => setOverrideVal(e.target.value)}
               placeholder="Custom display text"
-              className="studio-input py-1 text-xs"
+              className="gui-input py-1 text-xs"
             />
             <button
               type="button"
-              className="studio-btn py-1 text-xs"
+              className="gui-btn py-1 text-xs"
               onClick={() => {
                 if (!overrideKey.trim()) return;
                 updateConfig((p) => ({
@@ -893,14 +893,14 @@ export function SettingsPage() {
           {Object.entries(config.language.overrides).length > 0 && (
             <div className="space-y-1.5">
               {Object.entries(config.language.overrides).map(([k, v]) => (
-                <div key={k} className="studio-subcard flex items-center justify-between gap-2 px-3 py-1.5 text-xs">
+                <div key={k} className="gui-subcard flex items-center justify-between gap-2 px-3 py-1.5 text-xs">
                   <span>
                     <code className="font-semibold">{k}</code> = &quot;{v}&quot;
                   </span>
                   <button
                     type="button"
                     aria-label={`Remove override ${k}`}
-                    className="studio-btn p-1"
+                    className="gui-btn p-1"
                     onClick={() =>
                       updateConfig((p) => {
                         const next = { ...p.language.overrides };

@@ -1,5 +1,5 @@
 [package]
-name = "nilesoft-shell-studio"
+name = "nilesoft-shell-gui"
 version = "0.1.0"
 description = "Visual Windows app for customizing your File Explorer right-click menu with Nilesoft Shell"
 authors = ["Nilesoft Shell GUI Contributors"]
@@ -9,7 +9,7 @@ keywords = ["nilesoft", "shell", "windows", "context-menu", "tauri"]
 edition = "2021"
 
 [lib]
-name = "nilesoft_shell_studio_lib"
+name = "nilesoft_shell_gui_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

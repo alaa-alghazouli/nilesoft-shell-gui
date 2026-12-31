@@ -1,5 +1,5 @@
 use crate::compiler;
-use crate::state::schema::{StudioConfig, CURRENT_SCHEMA_VERSION};
+use crate::state::schema::{GuiConfig, CURRENT_SCHEMA_VERSION};
 use base64::Engine;
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
@@ -40,7 +40,7 @@ pub struct ApplyResult {
     pub warnings: Vec<String>,
 }
 
-pub fn migrate_config(mut config: StudioConfig) -> StudioConfig {
+pub fn migrate_config(mut config: GuiConfig) -> GuiConfig {
     if config.schema_version < CURRENT_SCHEMA_VERSION {
         config.schema_version = CURRENT_SCHEMA_VERSION;
     }
@@ -48,7 +48,7 @@ pub fn migrate_config(mut config: StudioConfig) -> StudioConfig {
 }
 
 pub fn config_root(shell_dir: &Path) -> PathBuf {
-    shell_dir.join(".studio")
+    shell_dir.join(".gui")
 }
 
 pub fn backups_root(shell_dir: &Path) -> PathBuf {
@@ -154,22 +154,22 @@ pub fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
     }
 }
 
-pub fn load_config(shell_dir: &Path) -> Result<StudioConfig, String> {
+pub fn load_config(shell_dir: &Path) -> Result<GuiConfig, String> {
     let cfg_path = config_root(shell_dir).join("config.json");
     if !cfg_path.exists() {
-        return Ok(StudioConfig {
+        return Ok(GuiConfig {
             shell_install_dir: Some(shell_dir.to_string_lossy().into_owned()),
-            ..StudioConfig::default()
+            ..GuiConfig::default()
         });
     }
     let raw = fs::read_to_string(&cfg_path)
         .map_err(|e| format!("Failed to read config '{}': {e}", cfg_path.display()))?;
-    let parsed: StudioConfig = serde_json::from_str(&raw)
+    let parsed: GuiConfig = serde_json::from_str(&raw)
         .map_err(|e| format!("Invalid config.json format: {e}"))?;
     Ok(migrate_config(parsed))
 }
 
-pub fn save_config(shell_dir: &Path, config: &StudioConfig) -> Result<(), String> {
+pub fn save_config(shell_dir: &Path, config: &GuiConfig) -> Result<(), String> {
     let cfg_path = config_root(shell_dir).join("config.json");
     let json = serde_json::to_string_pretty(config)
         .map_err(|e| format!("Failed to serialize config: {e}"))?;
@@ -381,7 +381,7 @@ pub fn restore_backup(shell_dir: &Path, backup_id: &str) -> Result<Vec<String>, 
     Ok(restored)
 }
 
-pub fn apply_config(shell_dir: &Path, config: &StudioConfig) -> Result<ApplyResult, String> {
+pub fn apply_config(shell_dir: &Path, config: &GuiConfig) -> Result<ApplyResult, String> {
     // 1. Always create a timestamped backup before applying
     let backup_label = if list_backups(shell_dir)?.is_empty() {
         "original"
@@ -426,7 +426,7 @@ pub fn apply_config(shell_dir: &Path, config: &StudioConfig) -> Result<ApplyResu
         }
     }
 
-    // 4. Persist Studio config.json
+    // 4. Persist GUI config.json
     save_config(shell_dir, config)?;
 
     Ok(ApplyResult {
@@ -449,7 +449,7 @@ pub fn read_existing_files(shell_dir: &Path, rel_paths: &[String]) -> BTreeMap<S
     map
 }
 
-pub fn load_profile(shell_dir: &Path, profile_id: &str) -> Result<Option<StudioConfig>, String> {
+pub fn load_profile(shell_dir: &Path, profile_id: &str) -> Result<Option<GuiConfig>, String> {
     let safe_id = sanitize_id(profile_id);
     let path = resolve_safe_child(&profiles_root(shell_dir), &format!("{safe_id}.json"))?;
     if !path.exists() {
@@ -457,7 +457,7 @@ pub fn load_profile(shell_dir: &Path, profile_id: &str) -> Result<Option<StudioC
     }
     let raw = fs::read_to_string(&path)
         .map_err(|e| format!("Failed to read profile '{}': {e}", path.display()))?;
-    let parsed: StudioConfig = serde_json::from_str(&raw)
+    let parsed: GuiConfig = serde_json::from_str(&raw)
         .map_err(|e| format!("Invalid profile JSON '{}': {e}", path.display()))?;
     Ok(Some(migrate_config(parsed)))
 }
