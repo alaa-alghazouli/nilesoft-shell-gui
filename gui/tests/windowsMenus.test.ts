@@ -8,8 +8,10 @@ import {
 } from '../src/lib/windowsMenus';
 
 describe('Windows context menu simulations', () => {
-  it('provides a non-empty simulated menu for every FSO context type in fso.json', () => {
-    expect(PREVIEW_CONTEXTS.length).toBe(fsoCatalog.length);
+  it('provides a non-empty simulated menu for every FSO context type in fso.json plus Desktop Background', () => {
+    expect(PREVIEW_CONTEXTS.length).toBe(fsoCatalog.length + 1);
+    expect(PREVIEW_CONTEXTS.some((c) => c.value === 'back.desktop' && c.label === 'Desktop Background')).toBe(true);
+    expect(WINDOWS_CONTEXT_MENUS['back.desktop']?.length).toBeGreaterThan(0);
     for (const entry of fsoCatalog) {
       const items = WINDOWS_CONTEXT_MENUS[entry.value];
       expect(items, `Missing menu for context "${entry.value}"`).toBeDefined();
@@ -37,6 +39,11 @@ describe('Windows context menu simulations', () => {
     expect(matchesFsoContext(['directory'], 'dir')).toBe(true);
     expect(matchesFsoContext(['dir.back'], 'back.dir')).toBe(true);
     expect(matchesFsoContext(['back'], 'back.dir')).toBe(true);
+    expect(matchesFsoContext(['back'], 'back.desktop')).toBe(true);
+    expect(matchesFsoContext(['desktop'], 'back.desktop')).toBe(true);
+    expect(matchesFsoContext(['back.desktop'], 'back.desktop')).toBe(true);
+    expect(matchesFsoContext(['back.dir'], 'back.desktop')).toBe(false);
+    expect(matchesFsoContext(['file'], 'back.desktop')).toBe(false);
     expect(matchesFsoContext(['back'], 'back.usb')).toBe(true);
     expect(matchesFsoContext(['back'], 'dir')).toBe(false);
     expect(matchesFsoContext(['back.drive'], 'back.remote')).toBe(true);

@@ -91,22 +91,41 @@ export const PREVIEW_CONTEXT_GROUPS: Array<{
   { id: 'window', label: 'Taskbar & Windows UI' },
 ];
 
-export const PREVIEW_CONTEXTS: PreviewContextDef[] = fsoCatalog.map((entry) => ({
+export const DESKTOP_BACKGROUND_CONTEXT = 'back.desktop';
+
+const BASE_PREVIEW_CONTEXTS: PreviewContextDef[] = fsoCatalog.map((entry) => ({
   value: entry.value,
   label:
     entry.value === 'file'
       ? 'File Menu'
       : entry.value === 'dir'
       ? 'Folder Menu'
+      : entry.value === 'desktop'
+      ? 'Desktop (Icon / File)'
       : entry.label,
   shortLabel:
     entry.value === 'file'
       ? 'File'
       : entry.value === 'dir'
       ? 'Folder'
+      : entry.value === 'desktop'
+      ? 'Desktop Icon'
       : entry.label,
   group: entry.group as PreviewContextDef['group'],
 }));
+
+// Insert "Desktop Background" (right-clicking empty space on the Desktop) at the start of Backgrounds.
+const firstBgIdx = BASE_PREVIEW_CONTEXTS.findIndex((c) => c.group === 'background');
+export const PREVIEW_CONTEXTS: PreviewContextDef[] = [
+  ...BASE_PREVIEW_CONTEXTS.slice(0, firstBgIdx >= 0 ? firstBgIdx : BASE_PREVIEW_CONTEXTS.length),
+  {
+    value: DESKTOP_BACKGROUND_CONTEXT,
+    label: 'Desktop Background',
+    shortLabel: 'Desktop',
+    group: 'background',
+  },
+  ...BASE_PREVIEW_CONTEXTS.slice(firstBgIdx >= 0 ? firstBgIdx : BASE_PREVIEW_CONTEXTS.length),
+];
 
 // Normalize aliases straight from fso.json (e.g. `directory` -> `dir`, `root` -> `drive`, `dir.back` -> `back.dir`).
 const FSO_ALIAS_MAP = new Map<string, string>();
@@ -132,6 +151,8 @@ export function matchesFsoContext(ruleTypes: string[] | undefined, activeContext
   for (const raw of ruleTypes) {
     const t = normalizeFsoType(raw);
     if (t === target) return true;
+    // Empty space on Desktop sets FSO_DESKTOP + FSO_BACK (and NOT FSO_BACK_DIRECTORY) in Selections.cpp.
+    if (target === DESKTOP_BACKGROUND_CONTEXT && (t === 'back' || t === 'desktop')) return true;
     if (t === 'back' && target.startsWith('back.')) return true;
     if (
       t === 'back.drive' &&
@@ -418,6 +439,19 @@ export const WINDOWS_CONTEXT_MENUS: Record<string, WindowsMenuItem[]> = {
   ],
 
   // Backgrounds
+  'back.desktop': [
+    VIEW_ITEM,
+    SORT_BY_ITEM,
+    GROUP_BY_ITEM,
+    REFRESH_ITEM,
+    ...PASTE_ITEMS,
+    { id: 'id.undo', label: 'Undo Rename', keys: 'Ctrl+Z', winIcon: 'undo' },
+    NEW_ITEM,
+    { id: 'id.display_settings', label: 'Display settings', winIcon: 'monitor', sepBefore: true },
+    { id: 'id.personalize', label: 'Personalize', winIcon: 'wallpaper' },
+    PROPERTIES_ITEM,
+  ],
+
   back: [
     VIEW_ITEM,
     SORT_BY_ITEM,

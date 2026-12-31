@@ -114,6 +114,36 @@ export function ConditionPicker({ value, onChange, developerMode = false }: Cond
               </label>
             );
           })}
+          <button
+            type="button"
+            aria-pressed={value.desktopOnly && value.types.length === 1 && value.types[0] === 'back'}
+            onClick={() =>
+              onChange({
+                ...value,
+                types: ['back'],
+                excludeTypes: [],
+                desktopOnly: true,
+              })
+            }
+            className="rounded-full border px-3 py-1 font-medium transition-colors"
+            style={{
+              borderColor:
+                value.desktopOnly && value.types.length === 1 && value.types[0] === 'back'
+                  ? 'var(--accent)'
+                  : 'var(--border-color)',
+              background:
+                value.desktopOnly && value.types.length === 1 && value.types[0] === 'back'
+                  ? 'var(--accent-soft)'
+                  : 'var(--surface-panel)',
+              color:
+                value.desktopOnly && value.types.length === 1 && value.types[0] === 'back'
+                  ? 'var(--accent)'
+                  : 'var(--text-primary)',
+            }}
+            title="Show only when right-clicking empty space on the Desktop (compiles to type=&quot;back&quot; where=(wnd.is_desktop))"
+          >
+            Desktop empty space
+          </button>
         </div>
       </fieldset>
 

@@ -262,7 +262,7 @@ function GuiShell() {
                 Windows Menu Preview
               </h2>
               <InfoHint label="About Windows Menu Preview">
-                Pick any Windows right-click case (File, Folder, Folder Background, Drives, Recycle Bin, Taskbar, Start, Titlebar, or Text Edit Box). Built-in items stay visible until you change them in <strong>Clean Up</strong>, and custom menus filter to match each case.
+                Pick any Windows right-click case (File, Folder, Desktop Background, Folder Background, Drives, Recycle Bin, Taskbar, Start, Titlebar, or Text Edit Box). Built-in items stay visible until you change them in <strong>Clean Up</strong>, and custom menus filter to match each case.
               </InfoHint>
             </div>
           </div>

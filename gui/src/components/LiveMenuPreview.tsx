@@ -339,7 +339,9 @@ export function LiveMenuPreview({
 
   const contextItems = WINDOWS_CONTEXT_MENUS[contextType] ?? WINDOWS_CONTEXT_MENUS.file;
 
-  // Build simulated custom rows from user's menu tree, filtered by active context & Shift state
+  const isDesktopContext = contextType === 'back.desktop' || contextType === 'desktop';
+
+  // Build simulated custom rows from user's menu tree, filtered by active context, desktopOnly & Shift state
   const customRows = useMemo<PreviewRow[]>(() => {
     if (!newItemsEnabled || !sampleNodes || sampleNodes.length === 0) return [];
     const mapped: PreviewRow[] = [];
@@ -347,6 +349,8 @@ export function LiveMenuPreview({
       if (!n.enabled) continue;
       if (n.kind !== 'loop') {
         if (!matchesFsoContext(n.conditions.types, contextType)) continue;
+        if (n.conditions.excludeTypes.length > 0 && matchesFsoContext(n.conditions.excludeTypes, contextType)) continue;
+        if (n.conditions.desktopOnly && !isDesktopContext) continue;
         if (n.conditions.holdShift && !holdShift) continue;
       }
       if (n.kind === 'separator') {
@@ -376,6 +380,8 @@ export function LiveMenuPreview({
                   if (!c.enabled || c.kind === 'separator') return false;
                   if (c.kind !== 'loop') {
                     if (!matchesFsoContext(c.conditions.types, contextType)) return false;
+                    if (c.conditions.excludeTypes.length > 0 && matchesFsoContext(c.conditions.excludeTypes, contextType)) return false;
+                    if (c.conditions.desktopOnly && !isDesktopContext) return false;
                     if (c.conditions.holdShift && !holdShift) return false;
                     if (c.vis === 'hidden' && !holdShift) return false;
                   }
@@ -404,7 +410,7 @@ export function LiveMenuPreview({
       });
     }
     return mapped;
-  }, [contextType, holdShift, languageOverrides, newItemsEnabled, newItemsImage, sampleNodes]);
+  }, [contextType, holdShift, isDesktopContext, languageOverrides, newItemsEnabled, newItemsImage, sampleNodes]);
 
   // Simulate real Windows context menu for the selected case + live Cleanup rules + merge moved items into submenus
   const { rows, removedCount, movedCount, hiddenCount } = useMemo(() => {
@@ -413,7 +419,13 @@ export function LiveMenuPreview({
     }
 
     const enabledRules = modifyEnabled
-      ? (cleanupRules ?? []).filter((r) => r.enabled && matchesFsoContext(r.types, contextType))
+      ? (cleanupRules ?? []).filter((r) => {
+          if (!r.enabled || !matchesFsoContext(r.types, contextType)) return false;
+          const cw = r.customWhere?.trim() ?? '';
+          if (/^\s*(?:window|wnd)\.is_desktop\s*$/i.test(cw) && !isDesktopContext) return false;
+          if (/^\s*!(?:window|wnd)\.is_desktop\s*$/i.test(cw) && isDesktopContext) return false;
+          return true;
+        })
       : [];
     const customMap = new Map<string, PreviewRow>();
     const topCustomRows: PreviewRow[] = [];
@@ -545,7 +557,7 @@ export function LiveMenuPreview({
     }
 
     return { rows: combined, removedCount: removed, movedCount: moved, hiddenCount: hidden };
-  }, [cleanupRules, contextItems, contextType, customRows, holdShift, mode, modifyEnabled, modifyImage, modifyParent, modifyTitle, modifyVisibility, priority]);
+  }, [cleanupRules, contextItems, contextType, customRows, holdShift, isDesktopContext, mode, modifyEnabled, modifyImage, modifyParent, modifyTitle, modifyVisibility, priority]);
 
   const safeHoveredIdx = rows.length > 0 ? Math.min(hoveredIdx, rows.length - 1) : -1;
   const activeRow = safeHoveredIdx >= 0 ? rows[safeHoveredIdx] : undefined;
