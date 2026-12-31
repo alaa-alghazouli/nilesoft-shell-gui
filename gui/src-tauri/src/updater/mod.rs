@@ -14,6 +14,54 @@ pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const PROGRESS_EVENT: &str = "updater://progress";
 
 const MAX_INSTALLER_BYTES: u64 = 250 * 1024 * 1024;
+const UPDATE_DIR_PREFIX: &str = "nilesoft-shell-gui-update-";
+const LEGACY_TEMP_NAMES: &[&str] = &[
+    "nilesoft-shell-studio-update",
+    "nilesoft-shell-gui-shell.nss.bak",
+    "nilesoft-shell-studio-shell.nss.bak",
+];
+
+fn cleanup_stale_update_artifacts_in(temp_dir: &Path, active_pid: u32) {
+    let Ok(entries) = std::fs::read_dir(temp_dir) else {
+        return;
+    };
+    let current_exe_dir = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.to_path_buf()));
+    let active_prefix = format!("{UPDATE_DIR_PREFIX}{active_pid}-");
+
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if current_exe_dir.as_deref() == Some(path.as_path()) {
+            continue;
+        }
+        let is_legacy = LEGACY_TEMP_NAMES
+            .iter()
+            .any(|legacy| name.eq_ignore_ascii_case(legacy));
+        let is_stale_update_dir =
+            name.starts_with(UPDATE_DIR_PREFIX) && !name.starts_with(&active_prefix);
+        if !is_legacy && !is_stale_update_dir {
+            continue;
+        }
+        if let Ok(ft) = entry.file_type() {
+            if ft.is_symlink() {
+                continue;
+            }
+            if ft.is_dir() {
+                let _ = std::fs::remove_dir_all(&path);
+            } else if ft.is_file() {
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+    }
+}
+
+/// Remove any leftover update installer directories or temp backup files
+/// from prior interrupted updates (both in-app and offline installer runs).
+pub fn cleanup_stale_update_artifacts() {
+    cleanup_stale_update_artifacts_in(&std::env::temp_dir(), std::process::id());
+}
 const ALLOWED_DOWNLOAD_HOSTS: &[&str] = &[
     "github.com",
     "objects.githubusercontent.com",
@@ -546,8 +594,10 @@ pub async fn download_and_install_update(
                 .to_string()
         })?;
 
+    cleanup_stale_update_artifacts();
+
     let unique_id = format!(
-        "nilesoft-shell-gui-update-{}-{}",
+        "{UPDATE_DIR_PREFIX}{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -572,26 +622,40 @@ pub async fn download_and_install_update(
         },
     );
 
-    let client = build_download_client()?;
-    let resp = client
-        .get(parsed_url)
-        .send()
-        .await
-        .map_err(|e| format!("Download failed: {e}"))?;
+    let client = match build_download_client() {
+        Ok(c) => c,
+        Err(e) => {
+            let _ = tokio::fs::remove_dir_all(&update_dir).await;
+            return Err(e);
+        }
+    };
+    let resp = match client.get(parsed_url).send().await {
+        Ok(r) => r,
+        Err(e) => {
+            let _ = tokio::fs::remove_dir_all(&update_dir).await;
+            return Err(format!("Download failed: {e}"));
+        }
+    };
 
     if !resp.status().is_success() {
+        let _ = tokio::fs::remove_dir_all(&update_dir).await;
         return Err(format!("Download failed with HTTP {}.", resp.status()));
     }
     let total_bytes = resp.content_length();
     if let Some(total) = total_bytes {
         if total > MAX_INSTALLER_BYTES {
+            let _ = tokio::fs::remove_dir_all(&update_dir).await;
             return Err("Update installer exceeds the maximum allowed size.".into());
         }
     }
 
-    let mut file = tokio::fs::File::create(&installer_path)
-        .await
-        .map_err(|e| format!("Failed to create temp installer file: {e}"))?;
+    let mut file = match tokio::fs::File::create(&installer_path).await {
+        Ok(f) => f,
+        Err(e) => {
+            let _ = tokio::fs::remove_dir_all(&update_dir).await;
+            return Err(format!("Failed to create temp installer file: {e}"));
+        }
+    };
     let mut hasher = Sha256::new();
     let mut stream = resp.bytes_stream();
     let mut downloaded: u64 = 0;
@@ -603,19 +667,19 @@ pub async fn download_and_install_update(
             Ok(bytes) => bytes,
             Err(e) => {
                 drop(file);
-                let _ = tokio::fs::remove_file(&installer_path).await;
+                let _ = tokio::fs::remove_dir_all(&update_dir).await;
                 return Err(format!("Download interrupted: {e}"));
             }
         };
         downloaded = downloaded.saturating_add(chunk.len() as u64);
         if downloaded > MAX_INSTALLER_BYTES {
             drop(file);
-            let _ = tokio::fs::remove_file(&installer_path).await;
+            let _ = tokio::fs::remove_dir_all(&update_dir).await;
             return Err("Update installer exceeded the maximum allowed size.".into());
         }
         if let Err(e) = file.write_all(&chunk).await {
             drop(file);
-            let _ = tokio::fs::remove_file(&installer_path).await;
+            let _ = tokio::fs::remove_dir_all(&update_dir).await;
             return Err(format!("Failed writing update installer: {e}"));
         }
         hasher.update(&chunk);
@@ -645,9 +709,11 @@ pub async fn download_and_install_update(
         }
     }
 
-    file.flush()
-        .await
-        .map_err(|e| format!("Failed flushing installer to disk: {e}"))?;
+    if let Err(e) = file.flush().await {
+        drop(file);
+        let _ = tokio::fs::remove_dir_all(&update_dir).await;
+        return Err(format!("Failed flushing installer to disk: {e}"));
+    }
     drop(file);
 
     emit_progress(
@@ -807,5 +873,27 @@ mod tests {
             extract_sha256_for_asset(body, "other-app.exe").as_deref(),
             Some("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
         );
+    }
+
+    #[test]
+    fn test_cleanup_stale_update_artifacts_removes_only_stale_entries() {
+        let base = std::env::temp_dir().join(format!("nss-upd-clean-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(base.join("nilesoft-shell-gui-update-999-123")).unwrap();
+        std::fs::create_dir_all(base.join("nilesoft-shell-gui-update-42-999")).unwrap();
+        std::fs::create_dir_all(base.join("nilesoft-shell-studio-update")).unwrap();
+        std::fs::write(base.join("nilesoft-shell-gui-shell.nss.bak"), b"old").unwrap();
+        std::fs::write(base.join("nilesoft-shell-studio-shell.nss.bak"), b"old").unwrap();
+        std::fs::write(base.join("unrelated.txt"), b"keep").unwrap();
+
+        cleanup_stale_update_artifacts_in(&base, 42);
+
+        assert!(!base.join("nilesoft-shell-gui-update-999-123").exists());
+        assert!(base.join("nilesoft-shell-gui-update-42-999").exists());
+        assert!(!base.join("nilesoft-shell-studio-update").exists());
+        assert!(!base.join("nilesoft-shell-gui-shell.nss.bak").exists());
+        assert!(!base.join("nilesoft-shell-studio-shell.nss.bak").exists());
+        assert!(base.join("unrelated.txt").exists());
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

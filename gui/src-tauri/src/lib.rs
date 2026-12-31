@@ -8,6 +8,14 @@ pub mod win;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Opportunistically sweep leftover temp update files/backups on a background thread.
+    std::thread::spawn(|| {
+        updater::cleanup_stale_update_artifacts();
+        if let Some(dir) = win::detect_shell_dir(None) {
+            state::store::cleanup_stale_temp_files(&dir);
+        }
+    });
+
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             commands::get_system_status,

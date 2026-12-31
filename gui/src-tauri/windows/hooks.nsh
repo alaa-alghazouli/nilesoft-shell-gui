@@ -37,8 +37,9 @@ Var IsAppUpdate
     DetailPrint "Updating existing ${PRODUCTNAME} installation..."
   ${EndIf}
 
-  ; Always clear any stale temp backup before saving
+  ; Always clear any stale temp backups before saving
   Delete "$TEMP\nilesoft-shell-gui-shell.nss.bak"
+  Delete "$TEMP\nilesoft-shell-studio-shell.nss.bak"
 
   ; Preserve existing user shell.nss across upgrades
   ${If} $IsAppUpdate == "1"
@@ -62,11 +63,44 @@ Var IsAppUpdate
     nss_restore_done:
   ${EndIf}
 
+  ; Always clean up temp backup files (even on fresh install or failed copy)
+  Delete "$TEMP\nilesoft-shell-gui-shell.nss.bak"
+  Delete "$TEMP\nilesoft-shell-studio-shell.nss.bak"
+
   ; Ensure user-editable config directories exist
   CreateDirectory "$INSTDIR\imports\gui"
   CreateDirectory "$INSTDIR\imports\custom"
   CreateDirectory "$INSTDIR\.gui"
   CreateDirectory "$INSTDIR\.backups"
+
+  ; Migrate legacy .studio config folder into .gui on upgrade, then delete .studio
+  IfFileExists "$INSTDIR\.studio\*.*" 0 nss_legacy_dir_done
+    IfFileExists "$INSTDIR\.gui\config.json" nss_legacy_remove 0
+      IfFileExists "$INSTDIR\.studio\config.json" 0 nss_legacy_profiles
+        CopyFiles /SILENT "$INSTDIR\.studio\config.json" "$INSTDIR\.gui\config.json"
+      nss_legacy_profiles:
+      IfFileExists "$INSTDIR\.studio\profiles\*.*" 0 nss_legacy_remove
+        CreateDirectory "$INSTDIR\.gui\profiles"
+        CopyFiles /SILENT "$INSTDIR\.studio\profiles\*.*" "$INSTDIR\.gui\profiles"
+    nss_legacy_remove:
+    RMDir /r "$INSTDIR\.studio"
+  nss_legacy_dir_done:
+
+  ; Remove legacy pre-rename executable and shortcuts if left behind from an older install
+  Delete "$INSTDIR\Nilesoft Shell Studio.exe"
+  Delete "$SMPROGRAMS\Nilesoft Shell\Nilesoft Shell Studio.lnk"
+  Delete "$DESKTOP\Nilesoft Shell Studio.lnk"
+
+  ; Remove orphaned temp/backup files left behind by interrupted updates or writes
+  Delete "$INSTDIR\*.tmp"
+  Delete "$INSTDIR\shell.nss.bak"
+  Delete "$INSTDIR\imports\gui\*.tmp"
+  Delete "$INSTDIR\.gui\*.tmp"
+  Delete "$INSTDIR\.backups\*.tmp"
+  RMDir /r "$TEMP\nilesoft-shell-studio-update"
+  System::Call 'kernel32::SetEnvironmentVariableW(w "NSS_INSTDIR", w "$INSTDIR")'
+  System::Call 'kernel32::SetEnvironmentVariableW(w "NSS_SELF_EXE", w "$EXEPATH")'
+  nsExec::ExecToLog `powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "$self = if ($env:NSS_SELF_EXE) { Split-Path -Parent $env:NSS_SELF_EXE } else { '' }; Get-ChildItem -LiteralPath $env:TEMP -Filter 'nilesoft-shell-gui-update-*' -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -ne $self } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue; if ($env:NSS_INSTDIR) { $imp = Join-Path $env:NSS_INSTDIR 'imports'; if (Test-Path -LiteralPath $imp) { Get-ChildItem -LiteralPath $imp -Filter '.restore-*.tmp' -Directory -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue } }"`
 
   ; Grant BUILTIN\Users (*S-1-5-32-545) Modify access ONLY on config files/folders
   ; so Save & Apply works without UAC while shell.dll and shell.exe stay protected.
@@ -106,4 +140,15 @@ Var IsAppUpdate
     DetailPrint "Unregistering Nilesoft Shell..."
     nsExec::ExecToLog '"$INSTDIR\shell.exe" -unregister -silent'
   nss_uninst_done:
+  ; Remove any leftover temp update artifacts or orphaned staging files
+  Delete "$TEMP\nilesoft-shell-gui-shell.nss.bak"
+  Delete "$TEMP\nilesoft-shell-studio-shell.nss.bak"
+  Delete "$INSTDIR\*.tmp"
+  Delete "$INSTDIR\shell.nss.bak"
+  Delete "$INSTDIR\imports\gui\*.tmp"
+  Delete "$INSTDIR\.gui\*.tmp"
+  Delete "$INSTDIR\.backups\*.tmp"
+  RMDir /r "$TEMP\nilesoft-shell-studio-update"
+  System::Call 'kernel32::SetEnvironmentVariableW(w "NSS_SELF_EXE", w "$EXEPATH")'
+  nsExec::ExecToLog `powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "$self = if ($env:NSS_SELF_EXE) { Split-Path -Parent $env:NSS_SELF_EXE } else { '' }; Get-ChildItem -LiteralPath $env:TEMP -Filter 'nilesoft-shell-gui-update-*' -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -ne $self } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue"`
 !macroend

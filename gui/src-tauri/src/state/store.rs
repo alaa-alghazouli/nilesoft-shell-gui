@@ -154,7 +154,72 @@ pub fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
     }
 }
 
+/// Remove orphaned `.tmp` files, interrupted restore staging directories,
+/// and migrate/remove legacy pre-rename `.studio` folders if present.
+pub fn cleanup_stale_temp_files(shell_dir: &Path) {
+    // 1. Migrate legacy `.studio` config folder into `.gui` without losing user settings,
+    //    then remove the leftover `.studio` directory completely.
+    let legacy_dir = shell_dir.join(".studio");
+    if legacy_dir.exists() && legacy_dir.is_dir() {
+        let new_dir = config_root(shell_dir);
+        let new_cfg = new_dir.join("config.json");
+        let legacy_cfg = legacy_dir.join("config.json");
+        if !new_cfg.exists() && legacy_cfg.exists() {
+            let _ = fs::create_dir_all(&new_dir);
+            let _ = fs::copy(&legacy_cfg, &new_cfg);
+        }
+        let legacy_profiles = legacy_dir.join("profiles");
+        let new_profiles = profiles_root(shell_dir);
+        if legacy_profiles.exists() && legacy_profiles.is_dir() && !new_profiles.exists() {
+            let _ = copy_dir_recursive(&legacy_profiles, &new_profiles);
+        }
+        let _ = fs::remove_dir_all(&legacy_dir);
+    }
+
+    // 2. Remove orphaned `.tmp` files inside editable directories (skip symlinks).
+    for rel_dir in ["", "imports/gui", ".gui", ".backups"] {
+        let dir = if rel_dir.is_empty() {
+            shell_dir.to_path_buf()
+        } else {
+            shell_dir.join(rel_dir)
+        };
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let Ok(ft) = entry.file_type() else {
+                continue;
+            };
+            if ft.is_symlink() || !ft.is_file() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.ends_with(".tmp") || name.eq_ignore_ascii_case("shell.nss.bak") {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
+
+    // 3. Remove interrupted `imports/.restore-*.tmp` staging folders.
+    let imports_dir = shell_dir.join("imports");
+    if let Ok(entries) = fs::read_dir(&imports_dir) {
+        for entry in entries.flatten() {
+            let Ok(ft) = entry.file_type() else {
+                continue;
+            };
+            if ft.is_symlink() || !ft.is_dir() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.starts_with(".restore-") && name.ends_with(".tmp") {
+                let _ = fs::remove_dir_all(entry.path());
+            }
+        }
+    }
+}
+
 pub fn load_config(shell_dir: &Path) -> Result<GuiConfig, String> {
+    cleanup_stale_temp_files(shell_dir);
     let cfg_path = config_root(shell_dir).join("config.json");
     if !cfg_path.exists() {
         return Ok(GuiConfig {
@@ -572,5 +637,30 @@ mod tests {
         let base = std::env::temp_dir().join(format!("nss-store-del-{}", std::process::id()));
         assert!(delete_profile(&base, "default").is_err());
         assert!(restore_backup(&base, "../../etc").is_err());
+    }
+
+    #[test]
+    fn test_cleanup_stale_temp_files_migrates_legacy_and_clears_tmp() {
+        let base = std::env::temp_dir().join(format!("nss-store-clean-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(base.join(".studio/profiles")).unwrap();
+        fs::create_dir_all(base.join("imports/gui")).unwrap();
+        fs::create_dir_all(base.join("imports/.restore-123.tmp")).unwrap();
+        fs::write(base.join(".studio/config.json"), b"{\"schemaVersion\":1}").unwrap();
+        fs::write(base.join(".studio/profiles/default.json"), b"{}").unwrap();
+        fs::write(base.join(".config.json.99.tmp"), b"orphan").unwrap();
+        fs::write(base.join("imports/gui/.menus.nss.99.tmp"), b"orphan").unwrap();
+        fs::write(base.join("imports/gui/menus.nss"), b"keep").unwrap();
+
+        cleanup_stale_temp_files(&base);
+
+        assert!(!base.join(".studio").exists());
+        assert!(base.join(".gui/config.json").exists());
+        assert!(base.join(".gui/profiles/default.json").exists());
+        assert!(!base.join(".config.json.99.tmp").exists());
+        assert!(!base.join("imports/gui/.menus.nss.99.tmp").exists());
+        assert!(!base.join("imports/.restore-123.tmp").exists());
+        assert!(base.join("imports/gui/menus.nss").exists());
+        let _ = fs::remove_dir_all(&base);
     }
 }
