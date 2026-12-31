@@ -358,4 +358,65 @@ mod tests {
             assert!(v.valid, "Expected {name} valid, got: {:?}", v.diagnostics);
         }
     }
+
+    #[test]
+    fn test_preview_compiler_parity_properties() {
+        let mut cfg = GuiConfig::default();
+        cfg.theme.name = "modern".into();
+        cfg.theme.view = "compact".into();
+        cfg.theme.background.opacity = AutoOrU32::Auto("auto".into());
+        cfg.theme.background.effect = AutoOrU32::Auto("auto".into());
+        cfg.theme.border.radius = Some(2);
+        cfg.theme.item.radius = Some(1);
+        cfg.theme.item.padding = Some([10, 4, 10, 4]);
+        cfg.theme.item.margin = Some([4, 0, 4, 0]);
+        cfg.theme.border.padding = Some([0, 4, 0, 4]);
+        cfg.menus.push(MenuTreeNode::Item(ItemNodeData {
+            id: "pos-top".into(),
+            enabled: true,
+            title: "Pinned Top".into(),
+            title_expr: None,
+            image: None,
+            image_select: None,
+            keys: None,
+            tip: None,
+            vis: None,
+            sep: None,
+            pos: Some("top".into()),
+            parent: None,
+            col: None,
+            checked: None,
+            checked_expr: None,
+            is_default: false,
+            conditions: ConditionConfig::default(),
+            cmd_type: "cmd".into(),
+            cmd: "notepad.exe".into(),
+            args: None,
+            dir: None,
+            invoke: None,
+            window: None,
+            admin: false,
+            admin_expr: None,
+            verb: None,
+            wait: false,
+            multi_commands: vec![],
+        }));
+
+        let out = compile_config(&cfg);
+        let th = &out.files["imports/gui/theme.nss"];
+        assert!(th.contains("name = \"modern\""));
+        assert!(th.contains("view = view.compact"));
+        assert!(th.contains("opacity = auto"));
+        assert!(th.contains("effect = auto"));
+        assert!(th.contains("radius = 2"));
+        assert!(th.contains("radius = 1"));
+        assert!(th.contains("padding = [10, 4]"));
+        assert!(th.contains("margin = [4, 0]"));
+        assert!(th.contains("padding = [0, 4]"));
+        assert!(out.files["imports/gui/menus.nss"].contains("pos=\"top\""));
+        for (name, content) in &out.files {
+            let v = crate::parser::validate_nss(content);
+            assert!(v.valid, "Expected {name} valid, got: {:?}", v.diagnostics);
+        }
+    }
 }

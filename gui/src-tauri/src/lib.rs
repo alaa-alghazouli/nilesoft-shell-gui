@@ -38,6 +38,7 @@ pub fn run() {
             commands::list_system_fonts,
             commands::get_active_window_info,
             commands::extract_icons,
+            commands::discover_shell_menu_items,
             commands::read_shell_log,
             commands::clear_shell_log,
             commands::list_screenshots,

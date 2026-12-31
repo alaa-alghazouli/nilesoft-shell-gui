@@ -68,6 +68,23 @@ pub struct ExtractedIcon {
     pub data_url: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct DiscoveredMenuItem {
+    pub id: String,
+    pub label: String,
+    /// "verb" | "handler"
+    pub source: String,
+    /// FSO contexts where Windows shows this item (e.g. "file", "dir", "back.dir")
+    pub contexts: Vec<String>,
+    pub clsid: Option<String>,
+    pub command: Option<String>,
+    pub scope: String,
+    /// True when the verb has the `Extended` value (Shift + Right-click only)
+    pub extended: bool,
+    pub app_name: Option<String>,
+}
+
 pub fn detect_shell_dir(override_dir: Option<&str>) -> Option<PathBuf> {
     if let Some(dir) = override_dir {
         let p = PathBuf::from(dir);
@@ -401,6 +418,164 @@ pub fn extract_icons_from_binary(path: &str) -> Result<Vec<ExtractedIcon>, Strin
             "Extracting embedded icons from '{path}' requires Windows Win32 APIs (ExtractIconExW)."
         ))
     }
+}
+
+/// Discover third-party context menu items (static `shell\` verbs and COM
+/// `shellex\ContextMenuHandlers\` extensions) registered in `HKCR`.
+/// Strictly read-only; returns an empty list on non-Windows hosts.
+pub fn discover_shell_menu_items() -> Vec<DiscoveredMenuItem> {
+    #[cfg(windows)]
+    {
+        return discover_shell_menu_items_win();
+    }
+    #[cfg(not(windows))]
+    {
+        Vec::new()
+    }
+}
+
+/// Strip Windows menu accelerator ampersands (`&Open` -> `Open`, `Save && Exit` -> `Save & Exit`).
+pub fn clean_menu_label(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut chars = raw.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '&' {
+            if chars.peek() == Some(&'&') {
+                out.push('&');
+                chars.next();
+            }
+            continue;
+        }
+        out.push(c);
+    }
+    out.trim().to_string()
+}
+
+/// Derive a clean human label from an `InprocServer32` DLL path (e.g. `C:\Program Files\7-Zip\7-zip.dll` -> `7-zip`).
+pub fn friendly_from_dll_path(path: &str) -> Option<String> {
+    let trimmed = path.trim().trim_matches('"');
+    if trimmed.is_empty() {
+        return None;
+    }
+    let file_name = trimmed.rsplit(['\\', '/']).next()?;
+    let stem = file_name
+        .strip_suffix(".dll")
+        .or_else(|| file_name.strip_suffix(".DLL"))
+        .or_else(|| file_name.strip_suffix(".exe"))
+        .or_else(|| file_name.strip_suffix(".EXE"))
+        .unwrap_or(file_name)
+        .trim();
+    if stem.is_empty() {
+        None
+    } else {
+        Some(stem.to_string())
+    }
+}
+
+/// Return true for built-in Windows/Nilesoft verbs already represented in the preview or hidden internally.
+pub fn should_skip_verb(verb_key: &str) -> bool {
+    let v = verb_key.trim().to_ascii_lowercase();
+    if v.is_empty() || v.starts_with('.') || v.contains("nilesoft") {
+        return true;
+    }
+    matches!(
+        v.as_str(),
+        "open"
+            | "opennew"
+            | "opennewwindow"
+            | "opennewprocess"
+            | "opennewtab"
+            | "openas"
+            | "openwith"
+            | "print"
+            | "printto"
+            | "edit"
+            | "explore"
+            | "find"
+            | "runas"
+            | "runasuser"
+            | "copyaspath"
+            | "cmd"
+            | "powershell"
+            | "pin"
+            | "pintohome"
+            | "pintostartscreen"
+            | "properties"
+            | "delete"
+            | "rename"
+            | "cut"
+            | "copy"
+            | "paste"
+            | "share"
+            | "play"
+            | "preview"
+            | "setdesktopwallpaper"
+            | "rotate90"
+            | "rotate270"
+            | "format"
+            | "eject"
+            | "manage"
+            | "empty"
+            | "addtonet"
+            | "windowsterminal"
+    )
+}
+
+/// Return true for Nilesoft Shell's own CLSIDs or generic Windows internal handlers.
+pub fn should_skip_handler(handler_name: &str, clsid: Option<&str>) -> bool {
+    let name_l = handler_name.trim().to_ascii_lowercase();
+    if name_l.contains("nilesoft") {
+        return true;
+    }
+    if let Some(id) = clsid {
+        let up = id.trim().to_ascii_uppercase();
+        if up == CLS_CONTEXT_MENU || up == CLS_ICON_OVERLAY || up == CLS_FOLDER_EXTENSIONS {
+            return true;
+        }
+    }
+    matches!(
+        name_l.as_str(),
+        "open with"
+            | "open with encryptionmenu"
+            | "sendto"
+            | "sharing"
+            | "compatibility"
+            | "workfolders"
+            | "new"
+            | "library location"
+            | "briefcase menu"
+            | "offline files"
+    )
+}
+
+/// Merge duplicate discovered entries (same normalized label + CLSID) by combining their FSO contexts.
+pub fn merge_discovered_items(raw: Vec<DiscoveredMenuItem>) -> Vec<DiscoveredMenuItem> {
+    let mut out: Vec<DiscoveredMenuItem> = Vec::new();
+    for item in raw {
+        let label_key = item.label.to_ascii_lowercase();
+        let clsid_key = item.clsid.as_deref().map(|s| s.to_ascii_uppercase());
+        if let Some(existing) = out.iter_mut().find(|e| {
+            e.label.to_ascii_lowercase() == label_key
+                && e.clsid.as_deref().map(|s| s.to_ascii_uppercase()) == clsid_key
+                && e.extended == item.extended
+        }) {
+            for ctx in item.contexts {
+                if !existing.contexts.contains(&ctx) {
+                    existing.contexts.push(ctx);
+                }
+            }
+            if existing.command.is_none() && item.command.is_some() {
+                existing.command = item.command;
+            }
+            if existing.app_name.is_none() && item.app_name.is_some() {
+                existing.app_name = item.app_name;
+            }
+        } else {
+            out.push(item);
+        }
+    }
+    out.sort_by(|a, b| a.label.to_ascii_lowercase().cmp(&b.label.to_ascii_lowercase()));
+    out
 }
 
 #[cfg(windows)]
@@ -878,4 +1053,331 @@ fn extract_icons_win(path: &str) -> Result<Vec<ExtractedIcon>, String> {
         }
     }
     Ok(out)
+}
+
+#[cfg(windows)]
+fn reg_read_string(
+    root: windows_sys::Win32::System::Registry::HKEY,
+    subkey: &str,
+    value_name: Option<&str>,
+) -> Option<String> {
+    use windows_sys::Win32::Foundation::ERROR_SUCCESS;
+    use windows_sys::Win32::System::Registry::{
+        RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, KEY_READ, KEY_WOW64_64KEY,
+        REG_EXPAND_SZ, REG_SZ,
+    };
+    let mut hkey: HKEY = std::ptr::null_mut();
+    let wide_key = to_wide(subkey);
+    let wide_val = value_name.map(to_wide);
+    let val_ptr = wide_val.as_ref().map_or(std::ptr::null(), |v| v.as_ptr());
+    unsafe {
+        if RegOpenKeyExW(root, wide_key.as_ptr(), 0, KEY_READ | KEY_WOW64_64KEY, &mut hkey)
+            != ERROR_SUCCESS
+        {
+            return None;
+        }
+        let mut reg_type = 0u32;
+        let mut byte_len = 0u32;
+        let q1 = RegQueryValueExW(
+            hkey,
+            val_ptr,
+            std::ptr::null(),
+            &mut reg_type,
+            std::ptr::null_mut(),
+            &mut byte_len,
+        );
+        if q1 != ERROR_SUCCESS || byte_len == 0 || (reg_type != REG_SZ && reg_type != REG_EXPAND_SZ) {
+            RegCloseKey(hkey);
+            return None;
+        }
+        let mut buf = vec![0u16; (byte_len as usize / 2) + 1];
+        let mut actual_len = (buf.len() * 2) as u32;
+        let q2 = RegQueryValueExW(
+            hkey,
+            val_ptr,
+            std::ptr::null(),
+            &mut reg_type,
+            buf.as_mut_ptr().cast(),
+            &mut actual_len,
+        );
+        RegCloseKey(hkey);
+        if q2 != ERROR_SUCCESS {
+            return None;
+        }
+        let units = (actual_len as usize) / 2;
+        let slice = &buf[..units.min(buf.len())];
+        let end = slice.iter().position(|&c| c == 0).unwrap_or(slice.len());
+        let text = String::from_utf16_lossy(&slice[..end]).trim().to_string();
+        if text.is_empty() {
+            None
+        } else {
+            Some(text)
+        }
+    }
+}
+
+#[cfg(windows)]
+fn reg_enum_subkeys(
+    root: windows_sys::Win32::System::Registry::HKEY,
+    subkey: &str,
+) -> Vec<String> {
+    use windows_sys::Win32::Foundation::{ERROR_NO_MORE_ITEMS, ERROR_SUCCESS};
+    use windows_sys::Win32::System::Registry::{
+        RegCloseKey, RegEnumKeyExW, RegOpenKeyExW, HKEY, KEY_READ, KEY_WOW64_64KEY,
+    };
+    let mut hkey: HKEY = std::ptr::null_mut();
+    let wide_key = to_wide(subkey);
+    let mut names = Vec::new();
+    unsafe {
+        if RegOpenKeyExW(root, wide_key.as_ptr(), 0, KEY_READ | KEY_WOW64_64KEY, &mut hkey)
+            != ERROR_SUCCESS
+        {
+            return names;
+        }
+        let mut idx = 0u32;
+        let mut buf = [0u16; 260];
+        loop {
+            let mut len = buf.len() as u32;
+            let status = RegEnumKeyExW(
+                hkey,
+                idx,
+                buf.as_mut_ptr(),
+                &mut len,
+                std::ptr::null(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+            );
+            if status == ERROR_NO_MORE_ITEMS || status != ERROR_SUCCESS {
+                break;
+            }
+            if len > 0 {
+                names.push(String::from_utf16_lossy(&buf[..len as usize]));
+            }
+            idx += 1;
+            if idx > 1024 {
+                break;
+            }
+        }
+        RegCloseKey(hkey);
+    }
+    names
+}
+
+#[cfg(windows)]
+fn discover_shell_menu_items_win() -> Vec<DiscoveredMenuItem> {
+    use windows_sys::Win32::System::Registry::HKEY_CLASSES_ROOT;
+
+    let scopes: &[(&str, &[&str])] = &[
+        ("*", &["file", "desktop"]),
+        ("AllFileSystemObjects", &["file", "dir", "desktop"]),
+        ("Directory", &["dir"]),
+        ("Folder", &["dir"]),
+        ("Directory\\Background", &["back", "back.dir"]),
+        ("DesktopBackground", &["back.desktop"]),
+        ("Drive", &["drive", "fixed", "usb", "vhd", "dvd", "removable", "remote"]),
+        (
+            "Drive\\Background",
+            &[
+                "back.drive",
+                "back.fixed",
+                "back.usb",
+                "back.vhd",
+                "back.dvd",
+                "back.removable",
+                "back.remote",
+            ],
+        ),
+        ("CLSID\\{20D04FE0-3AEA-1069-A2D8-08002B30309D}", &["computer"]),
+        ("CLSID\\{645FF040-5081-101B-9F08-00AA002F954E}", &["recyclebin"]),
+    ];
+
+    let mut raw: Vec<DiscoveredMenuItem> = Vec::new();
+
+    for (scope, ctxs) in scopes {
+        let contexts: Vec<String> = ctxs.iter().map(|s| (*s).to_string()).collect();
+
+        // 1. Static shell\<verb> entries
+        let shell_key = format!(r"{scope}\shell");
+        for verb in reg_enum_subkeys(HKEY_CLASSES_ROOT, &shell_key) {
+            if should_skip_verb(&verb) {
+                continue;
+            }
+            let verb_path = format!(r"{shell_key}\{verb}");
+            // Skip hidden/legacy/programmatic-only verbs
+            if reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "LegacyDisable")
+                || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "ProgrammaticAccessOnly")
+                || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "Hidden")
+            {
+                continue;
+            }
+            let extended = reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "Extended");
+            let raw_label = reg_read_string(HKEY_CLASSES_ROOT, &verb_path, Some("MUIVerb"))
+                .or_else(|| reg_read_string(HKEY_CLASSES_ROOT, &verb_path, None));
+            let label = match raw_label {
+                Some(ref s) if !s.starts_with('@') => clean_menu_label(s),
+                _ => clean_menu_label(&verb.replace('_', " ")),
+            };
+            if label.is_empty() || label.len() > 80 {
+                continue;
+            }
+            let command = reg_read_string(HKEY_CLASSES_ROOT, &format!(r"{verb_path}\command"), None);
+            let app_name = command.as_deref().and_then(|c| {
+                let first = if let Some(rest) = c.strip_prefix('"') {
+                    rest.split('"').next().unwrap_or(rest)
+                } else {
+                    c.split_whitespace().next().unwrap_or(c)
+                };
+                friendly_from_dll_path(first)
+            });
+
+            raw.push(DiscoveredMenuItem {
+                id: format!("verb:{verb_path}"),
+                label,
+                source: "verb".to_string(),
+                contexts: contexts.clone(),
+                clsid: None,
+                command,
+                scope: verb_path,
+                extended,
+                app_name,
+            });
+        }
+
+        // 2. COM shellex\ContextMenuHandlers\<handler> entries
+        let handlers_key = format!(r"{scope}\shellex\ContextMenuHandlers");
+        for handler in reg_enum_subkeys(HKEY_CLASSES_ROOT, &handlers_key) {
+            let handler_path = format!(r"{handlers_key}\{handler}");
+            let clsid = reg_read_string(HKEY_CLASSES_ROOT, &handler_path, None)
+                .filter(|s| s.starts_with('{'))
+                .or_else(|| handler.starts_with('{').then(|| handler.clone()));
+            if should_skip_handler(&handler, clsid.as_deref()) {
+                continue;
+            }
+            let mut app_name = None;
+            let mut label = if handler.starts_with('{') {
+                String::new()
+            } else {
+                clean_menu_label(&handler.replace('_', " "))
+            };
+            if let Some(ref cid) = clsid {
+                let clsid_key = format!(r"CLSID\{cid}");
+                if let Some(friendly) = reg_read_string(HKEY_CLASSES_ROOT, &clsid_key, None) {
+                    app_name = Some(friendly.clone());
+                    if label.is_empty() {
+                        label = clean_menu_label(&friendly);
+                    }
+                }
+                if app_name.is_none() {
+                    if let Some(dll) =
+                        reg_read_string(HKEY_CLASSES_ROOT, &format!(r"{clsid_key}\InprocServer32"), None)
+                    {
+                        app_name = friendly_from_dll_path(&dll);
+                        if label.is_empty() {
+                            if let Some(ref name) = app_name {
+                                label = name.clone();
+                            }
+                        }
+                    }
+                }
+            }
+            if label.is_empty() || label.len() > 80 {
+                continue;
+            }
+            raw.push(DiscoveredMenuItem {
+                id: format!("handler:{handler_path}"),
+                label,
+                source: "handler".to_string(),
+                contexts: contexts.clone(),
+                clsid,
+                command: None,
+                scope: handler_path,
+                extended: false,
+                app_name,
+            });
+        }
+    }
+
+    merge_discovered_items(raw)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_clean_menu_label_strips_accelerator_but_keeps_escaped_ampersand() {
+        assert_eq!(clean_menu_label("Open with &Code"), "Open with Code");
+        assert_eq!(clean_menu_label("Save && Exit"), "Save & Exit");
+        assert_eq!(clean_menu_label("  &Git Bash Here  "), "Git Bash Here");
+    }
+
+    #[test]
+    fn test_friendly_from_dll_path() {
+        assert_eq!(
+            friendly_from_dll_path(r#""C:\Program Files\7-Zip\7-zip.dll""#),
+            Some("7-zip".to_string())
+        );
+        assert_eq!(
+            friendly_from_dll_path("C:/Tools/App/Code.exe"),
+            Some("Code".to_string())
+        );
+        assert_eq!(friendly_from_dll_path("   "), None);
+    }
+
+    #[test]
+    fn test_skip_filters_block_builtins_and_nilesoft() {
+        assert!(should_skip_verb("open"));
+        assert!(should_skip_verb("Properties"));
+        assert!(should_skip_verb("NilesoftShell"));
+        assert!(!should_skip_verb("VSCode"));
+        assert!(!should_skip_verb("git_shell"));
+        assert!(should_skip_handler(" @nilesoft.shell", Some(CLS_CONTEXT_MENU)));
+        assert!(should_skip_handler("Custom", Some(CLS_ICON_OVERLAY)));
+        assert!(!should_skip_handler("7-Zip", Some("{23170F69-40C1-278A-1000-000100020000}")));
+    }
+
+    #[test]
+    fn test_merge_discovered_items_combines_contexts_and_sorts() {
+        let merged = merge_discovered_items(vec![
+            DiscoveredMenuItem {
+                id: "1".into(),
+                label: "Open with Code".into(),
+                source: "verb".into(),
+                contexts: vec!["file".into()],
+                clsid: None,
+                command: None,
+                scope: "*\\shell\\VSCode".into(),
+                extended: false,
+                app_name: Some("Code".into()),
+            },
+            DiscoveredMenuItem {
+                id: "2".into(),
+                label: "Open with Code".into(),
+                source: "verb".into(),
+                contexts: vec!["dir".into(), "file".into()],
+                clsid: None,
+                command: Some("code.exe".into()),
+                scope: "Directory\\shell\\VSCode".into(),
+                extended: false,
+                app_name: None,
+            },
+            DiscoveredMenuItem {
+                id: "3".into(),
+                label: "7-Zip".into(),
+                source: "handler".into(),
+                contexts: vec!["file".into()],
+                clsid: Some("{23170F69-40C1-278A-1000-000100020000}".into()),
+                command: None,
+                scope: "*\\shellex\\ContextMenuHandlers\\7-Zip".into(),
+                extended: false,
+                app_name: Some("7-Zip".into()),
+            },
+        ]);
+        assert_eq!(merged.len(), 2);
+        assert_eq!(merged[0].label, "7-Zip");
+        assert_eq!(merged[1].label, "Open with Code");
+        assert_eq!(merged[1].contexts, vec!["file", "dir"]);
+        assert_eq!(merged[1].command.as_deref(), Some("code.exe"));
+    }
 }

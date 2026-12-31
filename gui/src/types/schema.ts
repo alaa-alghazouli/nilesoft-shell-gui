@@ -529,4 +529,16 @@ export interface ActiveWindowInfo {
   pid: number;
 }
 
+export interface DiscoveredMenuItem {
+  id: string;
+  label: string;
+  source: 'verb' | 'handler';
+  contexts: string[];
+  clsid?: string | null;
+  command?: string | null;
+  scope: string;
+  extended: boolean;
+  appName?: string | null;
+}
+
 export type PageId = 'dashboard' | 'menus' | 'cleanup' | 'theme' | 'icons' | 'settings' | 'developer';

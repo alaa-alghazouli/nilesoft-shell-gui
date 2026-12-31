@@ -11,6 +11,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Redo2,
+  RefreshCw,
   Save,
   Settings,
   Undo2,
@@ -57,6 +58,10 @@ function GuiShell() {
     installAvailableUpdate,
     dismissUpdateBanner,
     skipUpdateVersion,
+    discoveredItems,
+    discoveringItems,
+    refreshDiscoveredItems,
+    quickCleanupDiscovered,
     previewMode,
   } = useGui();
 
@@ -269,9 +274,22 @@ function GuiShell() {
                 Windows Menu Preview
               </h2>
               <InfoHint label="About Windows Menu Preview">
-                Pick any Windows right-click case (File, Folder, Desktop Background, Folder Background, Drives, Recycle Bin, Taskbar, Start, Titlebar, or Text Edit Box). Built-in items stay visible until you change them in <strong>Clean Up</strong>, and custom menus filter to match each case.
+                Pick any Windows right-click case (File, Folder, Desktop Background, Folder Background, Drives, Recycle Bin, Taskbar, Start, Titlebar, or Text Edit Box). Built-in items stay visible until you change them in <strong>Clean Up</strong>, custom menus filter to match each case, and on Windows third-party app items installed on this PC appear with an <strong>App</strong> badge so you can Remove, Hide, or Move them in one click.
               </InfoHint>
             </div>
+            {!previewMode && (
+              <button
+                type="button"
+                className="rounded-md border p-1 opacity-75 transition-opacity hover:opacity-100"
+                style={{ borderColor: 'var(--border-color)', color: 'var(--text-muted)' }}
+                onClick={() => void refreshDiscoveredItems()}
+                disabled={discoveringItems}
+                aria-label="Rescan installed Windows menu items"
+                title="Rescan installed Windows app menu items"
+              >
+                <RefreshCw size={11} className={discoveringItems ? 'animate-spin' : undefined} />
+              </button>
+            )}
           </div>
           <div className="space-y-2">
             <label className="block">
@@ -326,6 +344,8 @@ function GuiShell() {
             tipSettings={config.settings.tip}
             sampleNodes={config.menus}
             cleanupRules={config.cleanupRules}
+            discoveredItems={discoveredItems}
+            onQuickCleanup={quickCleanupDiscovered}
             newItemsEnabled={config.settings.newItems.enabled}
             newItemsImage={config.settings.newItems.image}
             modifyEnabled={config.settings.modify.enabled}

@@ -365,7 +365,7 @@ export function SettingsPage() {
             <legend className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
               Menu Priority
               <InfoHint label="About Menu Priority">
-                Controls whether your custom items appear above (<strong>High</strong>) or alongside (<strong>Normal</strong>) built-in Windows items.
+                On Windows 11, <strong>High (1)</strong> bypasses the modern compact menu so your Nilesoft Shell menu opens directly. Custom item ordering is controlled by each item&apos;s <code>pos</code> setting (<code>auto</code>, <code>top</code>, <code>middle</code>, or <code>bottom</code>).
               </InfoHint>
             </legend>
             <div className="flex gap-2">

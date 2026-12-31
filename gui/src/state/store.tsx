@@ -1,7 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   BackupEntry,
+  CleanupRule,
   CompiledOutput,
+  DiscoveredMenuItem,
   PageId,
   ProfileEntry,
   GuiConfig,
@@ -11,7 +13,7 @@ import type {
   UpdateSettings,
 } from '../types/schema';
 import { backend, isTauriRuntime } from '../lib/backend';
-import { createCuratedCleanupRules, createDefaultConfig } from '../lib/defaults';
+import { createCuratedCleanupRules, createDefaultConfig, uid } from '../lib/defaults';
 import { compileConfigTs } from '../lib/nssCompiler';
 import { isAutoCheckDue } from '../lib/formatters';
 import { VALID_UI_THEME_IDS, type UiThemeId } from '../lib/uiThemes';
@@ -107,6 +109,10 @@ interface GuiContextValue extends ToastContextValue, UpdateContextValue {
   backups: BackupEntry[];
   profiles: ProfileEntry[];
   systemFonts: string[];
+  discoveredItems: DiscoveredMenuItem[];
+  discoveringItems: boolean;
+  refreshDiscoveredItems: () => Promise<void>;
+  quickCleanupDiscovered: (item: DiscoveredMenuItem, action: 'remove' | 'hidden' | 'move') => void;
   refreshSystem: (dirOverride?: string | null, profileName?: string) => Promise<SystemStatus | null>;
   explorerRestart: ExplorerRestartState | null;
   restartingExplorer: boolean;
@@ -154,6 +160,8 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
   const [backups, setBackups] = useState<BackupEntry[]>([]);
   const [profiles, setProfiles] = useState<ProfileEntry[]>([]);
   const [systemFonts, setSystemFonts] = useState<string[]>(['Segoe UI', 'Consolas', 'Inter']);
+  const [discoveredItems, setDiscoveredItems] = useState<DiscoveredMenuItem[]>([]);
+  const [discoveringItems, setDiscoveringItems] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [uiTheme, setUiTheme] = useState<UiThemeId>(() => {
     try {
@@ -237,20 +245,34 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
 
+  const refreshDiscoveredItems = useCallback(async () => {
+    setDiscoveringItems(true);
+    try {
+      const items = await backend.discoverShellMenuItems();
+      setDiscoveredItems(items);
+    } catch {
+      // non-fatal on non-Windows hosts
+    } finally {
+      setDiscoveringItems(false);
+    }
+  }, []);
+
   const refreshSystem = useCallback(async (dirOverride?: string | null, profileName?: string): Promise<SystemStatus | null> => {
     const targetDir = dirOverride !== undefined ? dirOverride : configRef.current.shellInstallDir;
     const targetProfile = profileName ?? configRef.current.activeProfile;
     try {
-      const [status, bks, profs, fonts] = await Promise.all([
+      const [status, bks, profs, fonts, disc] = await Promise.all([
         backend.getSystemStatus(targetDir),
         backend.listBackups(targetDir),
         backend.listProfiles(targetProfile, targetDir),
         backend.listSystemFonts(),
+        backend.discoverShellMenuItems().catch(() => [] as DiscoveredMenuItem[]),
       ]);
       setSystemStatus(status);
       setBackups(bks);
       setProfiles(profs);
       setSystemFonts(fonts);
+      setDiscoveredItems(disc);
       return status;
     } catch (err) {
       notify(String(err), 'warning');
@@ -386,17 +408,19 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
         const existing = await backend.readExistingFiles(Object.keys(out.files), loaded.shellInstallDir);
         if (!mounted) return;
         setExistingFiles(existing);
-        const [status, bks, profs, fonts] = await Promise.all([
+        const [status, bks, profs, fonts, disc] = await Promise.all([
           backend.getSystemStatus(loaded.shellInstallDir),
           backend.listBackups(loaded.shellInstallDir),
           backend.listProfiles(loaded.activeProfile, loaded.shellInstallDir),
           backend.listSystemFonts(),
+          backend.discoverShellMenuItems().catch(() => [] as DiscoveredMenuItem[]),
         ]);
         if (!mounted) return;
         setSystemStatus(status);
         setBackups(bks);
         setProfiles(profs);
         setSystemFonts(fonts);
+        setDiscoveredItems(disc);
       } catch (err) {
         notify(`Initial load failed: ${String(err)}`, 'error');
       } finally {
@@ -461,6 +485,68 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     dirtyRef.current = nextDirty;
     setDirty(nextDirty);
   }, []);
+
+  const quickCleanupDiscovered = useCallback((item: DiscoveredMenuItem, action: 'remove' | 'hidden' | 'move') => {
+    const clsidUpper = item.clsid?.trim().toUpperCase() || null;
+    const labelLower = item.label.trim().toLowerCase();
+    const ruleAction: Partial<CleanupRule> =
+      action === 'move'
+        ? { visibility: 'keep', moveTo: 'More options' }
+        : { visibility: action, moveTo: null };
+    const actionLabel =
+      action === 'remove' ? 'Removed' : action === 'hidden' ? 'Hidden (Shift-only)' : 'Moved to More options';
+
+    const prev = configRef.current;
+    const existingIdx = prev.cleanupRules.findIndex((r) => {
+      if (clsidUpper && r.clsid?.trim().toUpperCase() === clsidUpper) return true;
+      if (!clsidUpper && r.findText?.trim().toLowerCase() === labelLower) return true;
+      return false;
+    });
+
+    const nextRules = [...prev.cleanupRules];
+    if (existingIdx >= 0) {
+      nextRules[existingIdx] = { ...nextRules[existingIdx], enabled: true, ...ruleAction };
+    } else {
+      nextRules.push({
+        id: uid('modify'),
+        enabled: true,
+        label: `${action === 'remove' ? 'Remove' : action === 'hidden' ? 'Hide' : 'Move'} ${item.label}`,
+        curated: false,
+        targetIds: [],
+        findText: clsidUpper ? null : item.label,
+        findMode: clsidUpper ? null : 'contains',
+        clsid: clsidUpper ? item.clsid!.trim() : null,
+        types: [],
+        visibility: action === 'move' ? 'keep' : action,
+        moveTo: action === 'move' ? 'More options' : null,
+      });
+    }
+
+    const next: GuiConfig = {
+      ...prev,
+      settings: {
+        ...prev.settings,
+        modify: {
+          ...prev.settings.modify,
+          enabled: true,
+          visibility: true,
+          parent: true,
+        },
+      },
+      cleanupRules: nextRules,
+    };
+    configRef.current = next;
+    setConfig(next);
+    const nextPast = [...pastRef.current.slice(-(MAX_HISTORY - 1)), prev];
+    pastRef.current = nextPast;
+    futureRef.current = [];
+    setPast(nextPast);
+    setFuture([]);
+    const nextDirty = savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current;
+    dirtyRef.current = nextDirty;
+    setDirty(nextDirty);
+    notify(`${actionLabel}: "${item.label}". Click Save & Apply to update Windows.`, 'success');
+  }, [notify]);
 
   const undo = useCallback(() => {
     const curPast = pastRef.current;
@@ -875,6 +961,10 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     backups,
     profiles,
     systemFonts,
+    discoveredItems,
+    discoveringItems,
+    refreshDiscoveredItems,
+    quickCleanupDiscovered,
     refreshSystem,
     explorerRestart,
     restartingExplorer,
@@ -903,7 +993,7 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
   }), [
     ready, config, activePage, updateConfig, replaceConfig, past.length, future.length,
     undo, redo, dirty, applying, compiled, existingFiles, systemStatus, backups, profiles,
-    systemFonts, refreshSystem, explorerRestart, restartingExplorer, requireExplorerRestart,
+    systemFonts, discoveredItems, discoveringItems, refreshDiscoveredItems, quickCleanupDiscovered, refreshSystem, explorerRestart, restartingExplorer, requireExplorerRestart,
     dismissExplorerRestartModal, dismissExplorerRestart, restartExplorerNow, restoreDefaultOpen,
     restoringDefault, openRestoreDefaultDialog, closeRestoreDefaultDialog, restoreWindowsDefault,
     applyNow, createBackupNow, restoreBackupNow, switchProfile,

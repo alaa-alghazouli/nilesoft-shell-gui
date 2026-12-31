@@ -5,7 +5,8 @@ use crate::state::store::{self, ApplyResult, BackupEntry, ProfileEntry};
 use crate::updater::{self, UpdateCheckResult};
 use crate::watcher::{self, LogEntry, ScreenshotEntry};
 use crate::win::{
-    self, ActiveWindowInfo, CliResult, ExtractedIcon, RegistryDiagItem, SystemStatus,
+    self, ActiveWindowInfo, CliResult, DiscoveredMenuItem, ExtractedIcon, RegistryDiagItem,
+    SystemStatus,
 };
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -206,6 +207,11 @@ pub fn get_active_window_info() -> Option<ActiveWindowInfo> {
 #[tauri::command]
 pub async fn extract_icons(path: String) -> Result<Vec<ExtractedIcon>, String> {
     run_blocking(move || win::extract_icons_from_binary(&path)).await?
+}
+
+#[tauri::command]
+pub async fn discover_shell_menu_items() -> Result<Vec<DiscoveredMenuItem>, String> {
+    run_blocking(win::discover_shell_menu_items).await
 }
 
 #[tauri::command]

@@ -3,10 +3,12 @@ import { resolveIsDark } from '../lib/themeUtils';
 import {
   EFFECT_NAMES,
   TIP_STYLE_ORDER,
-  VIEW_DENSITY_PAD,
+  filterDiscoveredForContext,
   hexWithOpacity,
-  matchesFind,
+  matchesCleanupRule,
+  placeCustomItems,
   resolveColor,
+  resolveEffectiveThemeMetrics,
 } from './previewHelpers';
 import {
   AppWindow,
@@ -73,6 +75,7 @@ import {
 } from 'lucide-react';
 import type {
   CleanupRule,
+  DiscoveredMenuItem,
   IconRef,
   MenuTreeNode,
   ThemeConfig,
@@ -91,6 +94,8 @@ export interface LiveMenuPreviewProps {
   tipSettings: TipSettings;
   sampleNodes?: MenuTreeNode[];
   cleanupRules?: CleanupRule[];
+  discoveredItems?: DiscoveredMenuItem[];
+  onQuickCleanup?: (item: DiscoveredMenuItem, action: 'remove' | 'hidden' | 'move') => void;
   newItemsEnabled?: boolean;
   newItemsImage?: boolean;
   modifyEnabled?: boolean;
@@ -183,8 +188,10 @@ function renderWithPrefix(label: string, prefixMode: string | null | undefined) 
 
 interface PreviewRow {
   targetId?: string;
+  clsid?: string | null;
+  discoveredRef?: DiscoveredMenuItem;
   label: string;
-  source: 'custom' | 'windows' | 'group';
+  source: 'custom' | 'windows' | 'app' | 'group';
   keys?: string;
   submenu?: boolean;
   children?: string[];
@@ -196,6 +203,7 @@ interface PreviewRow {
   separator?: boolean;
   sepBefore?: boolean;
   sepAfter?: boolean;
+  pos?: string | null;
   admin?: boolean;
   col?: number | null;
   tipText?: string;
@@ -209,6 +217,8 @@ export function LiveMenuPreview({
   tipSettings,
   sampleNodes,
   cleanupRules,
+  discoveredItems,
+  onQuickCleanup,
   newItemsEnabled = true,
   newItemsImage = true,
   modifyEnabled = true,
@@ -216,7 +226,6 @@ export function LiveMenuPreview({
   modifyTitle = true,
   modifyVisibility = true,
   modifyParent = true,
-  priority = 1,
   languageOverrides,
   contextType = 'file',
   mode = 'windows',
@@ -236,10 +245,9 @@ export function LiveMenuPreview({
   }, [showTooltip]);
 
   const isDark = useMemo(() => resolveIsDark(theme.dark), [theme.dark]);
+  const m = useMemo(() => resolveEffectiveThemeMetrics(theme, isDark), [theme, isDark]);
 
-  const bgBase = resolveColor(theme.background.color, isDark ? '#141a28' : '#f8fafc');
-  const bgOpacity = theme.background.opacity === 'auto' ? (isDark ? 82 : 92) : theme.background.opacity;
-  const effect = theme.background.effect === 'auto' ? 3 : Math.min(5, Math.max(0, theme.background.effect));
+  const { bgBase, bgOpacity, effect } = m;
   const effectLabel = EFFECT_NAMES[effect] ?? 'Auto';
   const tintResolved = theme.background.tintColor ? resolveColor(theme.background.tintColor, '') : '';
 
@@ -292,43 +300,36 @@ export function LiveMenuPreview({
     };
   }, [bgBase, bgOpacity, effect, theme.background.gradient, tintResolved]);
 
-  const borderRadius = theme.border.radius != null ? theme.border.radius * 4 : 8;
-  const itemRadius = theme.item.radius != null ? theme.item.radius * 3 : 6;
-  const textNormal = resolveColor(theme.item.text.normal, isDark ? '#f1f5f9' : '#0f172a');
-  const textNormalDisabled = resolveColor(theme.item.text.normalDisabled, isDark ? '#64748b' : '#94a3b8');
-  const textSelect = resolveColor(theme.item.text.select, isDark ? '#ffffff' : '#0f172a');
-  const textSelectDisabled = resolveColor(theme.item.text.selectDisabled, textNormalDisabled);
-
-  const backNormal = resolveColor(theme.item.back.normal, 'transparent');
-  const backNormalDisabled = resolveColor(theme.item.back.normalDisabled, 'transparent');
-  const backSelect = resolveColor(theme.item.back.select, isDark ? '#2563eb' : '#dbeafe');
-  const backSelectDisabled = resolveColor(theme.item.back.selectDisabled, isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)');
-
-  const borderNormal = resolveColor(theme.item.border.normal, 'transparent');
-  const borderNormalDisabled = resolveColor(theme.item.border.normalDisabled, 'transparent');
-  const borderSelect = resolveColor(theme.item.border.select, 'transparent');
-  const borderSelectDisabled = resolveColor(theme.item.border.selectDisabled, borderNormalDisabled);
+  const {
+    borderRadius,
+    itemRadius,
+    textNormal,
+    textNormalDisabled,
+    textSelect,
+    textSelectDisabled,
+    backNormal,
+    backNormalDisabled,
+    backSelect,
+    backSelectDisabled,
+    borderNormal,
+    borderNormalDisabled,
+    borderSelect,
+    borderSelectDisabled,
+    fontSize,
+    fontWeight,
+    itemPadding: itemPad,
+    itemMargin,
+    imageSize: imgSize,
+    imageGap: imgGap,
+  } = m;
 
   const symNormal = resolveColor(theme.symbol.normal, textNormal);
   const symNormalDisabled = resolveColor(theme.symbol.normalDisabled, textNormalDisabled);
   const symSelect = resolveColor(theme.symbol.select, textSelect);
   const symSelectDisabled = resolveColor(theme.symbol.selectDisabled, textSelectDisabled);
 
-  const sepColor = hexWithOpacity(
-    resolveColor(theme.separator.color, isDark ? '#334155' : '#cbd5e1'),
-    theme.separator.opacity ?? 100,
-  );
-  const fontSize = theme.font.size ?? 13;
-  const fontWeight = theme.font.weight ? theme.font.weight * 100 : 400;
-  const isSystemTheme = theme.name === 'system';
-  const densityPad = theme.view !== 'auto' ? VIEW_DENSITY_PAD[theme.view] : undefined;
-  const rawItemPad = theme.item.padding ?? (isSystemTheme ? [8, 2, 8, 2] : [9, 5, 9, 5]);
-  const itemPad: [number, number, number, number] =
-    densityPad !== undefined ? [rawItemPad[0], densityPad, rawItemPad[2], densityPad] : rawItemPad;
-  const itemMargin = theme.item.margin ?? (isSystemTheme ? [2, 0, 2, 0] : [2, 1, 2, 1]);
-  const imgSize = theme.image.size ?? 16;
+  const sepColor = hexWithOpacity(m.separatorColor, m.separatorOpacity);
   const scaledImgSize = theme.image.scale ? imgSize : Math.min(15, imgSize);
-  const imgGap = theme.image.gap ?? 9;
   const textAlign =
     theme.item.text.align === 'center'
       ? 'center'
@@ -403,6 +404,7 @@ export function LiveMenuPreview({
         checked: n.checked === 1 ? 'check' : n.checked === 2 ? 'bullet' : undefined,
         sepBefore: n.sep === 'top' || n.sep === 'both',
         sepAfter: n.sep === 'bottom' || n.sep === 'both',
+        pos: n.pos ?? null,
         admin: n.kind === 'item' ? n.admin : false,
         col: n.col ?? null,
         tipText: n.tip?.text,
@@ -442,7 +444,42 @@ export function LiveMenuPreview({
     let moved = 0;
     let hidden = 0;
 
-    for (const base of contextItems) {
+    const matchingApps = filterDiscoveredForContext(
+      discoveredItems ?? [],
+      contextItems.map((it) => it.label),
+      contextType,
+      holdShift,
+    );
+
+    const combinedBase: Array<{
+      id: string;
+      label: string;
+      source: 'windows' | 'app';
+      clsid?: string | null;
+      discoveredRef?: DiscoveredMenuItem;
+      keys?: string;
+      bold?: boolean;
+      submenu?: boolean;
+      children?: string[];
+      winIcon?: WinIconKey;
+      sepBefore?: boolean;
+      sepAfter?: boolean;
+      hiddenShiftDefault?: boolean;
+    }> = [
+      ...contextItems.map((it) => ({ ...it, source: 'windows' as const })),
+      ...matchingApps.map((app, i) => ({
+        id: app.id,
+        label: app.label,
+        source: 'app' as const,
+        clsid: app.clsid ?? null,
+        discoveredRef: app,
+        winIcon: (app.source === 'handler' ? 'openWith' : 'openNewWindow') as WinIconKey,
+        sepBefore: i === 0,
+        hiddenShiftDefault: app.extended,
+      })),
+    ];
+
+    for (const base of combinedBase) {
       let label = base.label;
       let vis: CleanupRule['visibility'] = 'keep';
       let moveTo: string | null = null;
@@ -455,9 +492,7 @@ export function LiveMenuPreview({
       let sepAfter = base.sepAfter;
 
       for (const rule of enabledRules) {
-        const idHit = rule.targetIds.includes(base.id);
-        const findHit = rule.findText?.trim() ? matchesFind(base.label, rule.findText, rule.findMode ?? 'contains') : false;
-        if (!idHit && !findHit) continue;
+        if (!matchesCleanupRule(rule, { id: base.id, label: base.label, clsid: base.clsid })) continue;
 
         if (modifyVisibility && rule.visibility !== 'keep') vis = rule.visibility;
         if (modifyTitle && rule.rename?.trim()) label = rule.rename.trim();
@@ -508,19 +543,25 @@ export function LiveMenuPreview({
 
       visibleWinRows.push({
         targetId: base.id,
+        clsid: base.clsid ?? null,
+        discoveredRef: base.discoveredRef,
         label,
-        source: 'windows',
+        source: base.source,
         keys,
         bold: base.bold,
         submenu: base.submenu,
         children: base.children,
         disabled: vis === 'disable',
         labelOnly: vis === 'label' || vis === 'static',
-        hiddenShift: vis === 'hidden',
+        hiddenShift: vis === 'hidden' || Boolean(base.hiddenShiftDefault),
         checked,
         sepBefore,
         sepAfter,
-        tipText,
+        tipText:
+          tipText ??
+          (base.discoveredRef
+            ? `${base.discoveredRef.source === 'handler' ? 'Shell Extension' : 'App command'}${base.discoveredRef.appName ? ` (${base.discoveredRef.appName})` : ''}${base.discoveredRef.clsid ? ` · ${base.discoveredRef.clsid}` : ''}`
+            : undefined),
         icon,
         winIcon,
       });
@@ -528,37 +569,20 @@ export function LiveMenuPreview({
 
     const groupedRows = Array.from(virtualSubmenus.values());
 
-    // Place custom items at top (priority === 1) or directly under Open (priority === 0)
-    const combined: PreviewRow[] = [];
-    if (priority === 1) {
-      combined.push(...topCustomRows);
-      if (topCustomRows.length > 0 && visibleWinRows.length > 0) combined.push({ label: '', source: 'windows', separator: true });
-      combined.push(...visibleWinRows);
-      if (groupedRows.length > 0) {
-        combined.push({ label: '', source: 'group', separator: true });
-        combined.push(...groupedRows);
-      }
-    } else {
-      const openIdx = visibleWinRows.findIndex((r) => r.targetId === 'id.open' || r.label === 'Open');
-      if (openIdx >= 0) {
-        combined.push(...visibleWinRows.slice(0, openIdx + 1));
-        if (topCustomRows.length > 0) {
-          combined.push({ label: '', source: 'custom', separator: true });
-          combined.push(...topCustomRows);
-          combined.push({ label: '', source: 'windows', separator: true });
-        }
-        combined.push(...visibleWinRows.slice(openIdx + 1));
-      } else {
-        combined.push(...visibleWinRows, ...topCustomRows);
-      }
-      if (groupedRows.length > 0) {
-        combined.push({ label: '', source: 'group', separator: true });
-        combined.push(...groupedRows);
-      }
+    // Place custom items using the exact positioning rules from ContextMenu.cpp:1143-1245
+    const combined = placeCustomItems(
+      visibleWinRows,
+      topCustomRows,
+      contextType,
+      () => ({ label: '', source: 'windows' as const, separator: true }),
+    );
+    if (groupedRows.length > 0) {
+      combined.push({ label: '', source: 'group', separator: true });
+      combined.push(...groupedRows);
     }
 
     return { rows: combined, removedCount: removed, movedCount: moved, hiddenCount: hidden };
-  }, [cleanupRules, contextItems, contextType, customRows, holdShift, isDesktopContext, mode, modifyEnabled, modifyImage, modifyParent, modifyTitle, modifyVisibility, priority]);
+  }, [cleanupRules, contextItems, contextType, customRows, discoveredItems, holdShift, isDesktopContext, mode, modifyEnabled, modifyImage, modifyParent, modifyTitle, modifyVisibility]);
 
   const safeHoveredIdx = rows.length > 0 ? Math.min(hoveredIdx, rows.length - 1) : -1;
   const activeRow = safeHoveredIdx >= 0 ? rows[safeHoveredIdx] : undefined;
@@ -591,11 +615,9 @@ export function LiveMenuPreview({
     <div
       key={key}
       style={{
-        height: Math.max(1, theme.separator.size ?? 1),
+        height: m.separatorSize,
         background: sepColor,
-        margin: theme.separator.margin
-          ? `${theme.separator.margin[1]}px ${theme.separator.margin[2]}px ${theme.separator.margin[3]}px ${theme.separator.margin[0]}px`
-          : '3px 8px',
+        margin: `${m.separatorMargin[1]}px ${m.separatorMargin[2]}px ${m.separatorMargin[3]}px ${m.separatorMargin[0]}px`,
       }}
     />
   );
@@ -756,16 +778,12 @@ export function LiveMenuPreview({
             width: stacked ? '100%' : Math.min(340, Math.max(200, menuWidth)),
             maxWidth: stacked ? Math.min(340, Math.max(220, menuWidth)) : undefined,
             borderRadius,
-            border: theme.border.enabled
-              ? `${theme.border.size}px solid ${hexWithOpacity(resolveColor(theme.border.color, isDark ? '#3f4b66' : '#cbd5e1'), theme.border.opacity ?? 100)}`
+            border: m.borderEnabled
+              ? `${m.borderSize}px solid ${hexWithOpacity(m.borderColor, m.borderOpacity)}`
               : 'none',
-            padding: theme.border.padding
-              ? `${theme.border.padding[1]}px ${theme.border.padding[2]}px ${theme.border.padding[3]}px ${theme.border.padding[0]}px`
-              : isSystemTheme
-              ? 2
-              : 5,
-            boxShadow: theme.shadow.enabled
-              ? `0 ${theme.shadow.offset ?? 4}px ${Math.max(4, theme.shadow.size * 2)}px ${hexWithOpacity(resolveColor(theme.shadow.color, '#000000'), theme.shadow.opacity ?? (isDark ? 55 : 22))}`
+            padding: `${m.borderPadding[1]}px ${m.borderPadding[2]}px ${m.borderPadding[3]}px ${m.borderPadding[0]}px`,
+            boxShadow: m.shadowEnabled
+              ? `0 ${m.shadowOffset}px ${Math.max(4, m.shadowSize * 2)}px ${hexWithOpacity(m.shadowColor, m.shadowOpacity)}`
               : 'none',
             fontFamily: theme.font.name || undefined,
             fontSize,
@@ -811,12 +829,12 @@ export function LiveMenuPreview({
                       padding: `${itemPad[1]}px ${itemPad[2]}px ${itemPad[3]}px ${itemPad[0]}px`,
                       margin: `${itemMargin[1]}px ${itemMargin[2]}px ${itemMargin[3]}px ${itemMargin[0]}px`,
                       width: `calc(100% - ${itemMargin[0] + itemMargin[2]}px)`,
-                      background: bg,
+                      background: active && m.itemOpacity < 100 ? hexWithOpacity(bg, m.itemOpacity) : bg,
                       border: `1px solid ${brd}`,
                       color: fg,
                       gap: imgGap,
                       fontWeight: row.bold ? Math.max(600, fontWeight) : row.labelOnly ? 600 : fontWeight,
-                      opacity: (theme.item.opacity != null ? theme.item.opacity / 100 : 1) * (row.hiddenShift ? 0.68 : 1),
+                      opacity: row.hiddenShift ? 0.68 : 1,
                       textAlign,
                     }}
                   >
@@ -845,6 +863,17 @@ export function LiveMenuPreview({
                       {row.col ? <span className="ml-1 text-[9px] opacity-70">col {row.col}</span> : null}
                     </span>
 
+                    {row.source === 'app' && (
+                      <span
+                        className="shrink-0 rounded px-1 py-0.5 text-[8.5px] font-semibold uppercase tracking-wide opacity-75"
+                        style={{
+                          background: isDark ? 'rgba(56,189,248,0.16)' : 'rgba(14,165,233,0.14)',
+                          color: isDark ? '#7dd3fc' : '#0369a1',
+                        }}
+                      >
+                        App
+                      </span>
+                    )}
                     {row.source === 'group' && row.children && (
                       <span className="rounded px-1 text-[9px] opacity-65" style={{ background: 'rgba(255,255,255,0.08)' }}>
                         {row.children.length}
@@ -874,8 +903,8 @@ export function LiveMenuPreview({
             style={{
               ...backgroundStyle,
               borderRadius: Math.max(4, borderRadius - 2),
-              borderColor: theme.border.enabled
-                ? hexWithOpacity(resolveColor(theme.border.color, isDark ? '#3f4b66' : '#cbd5e1'), theme.border.opacity ?? 100)
+              borderColor: m.borderEnabled
+                ? hexWithOpacity(m.borderColor, m.borderOpacity)
                 : 'rgba(255,255,255,0.16)',
               color: textNormal,
               marginTop: Math.max(-8, Math.min(18, popupShift)),
@@ -957,6 +986,58 @@ export function LiveMenuPreview({
           </div>
         )}
       </div>
+
+      {/* Quick actions for hovered/selected real Windows app item */}
+      {activeRow?.discoveredRef && onQuickCleanup && (
+        <div
+          className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-1.5 rounded-lg border px-2 py-1.5 text-[10px]"
+          style={{
+            borderColor: isDark ? 'rgba(56,189,248,0.32)' : 'rgba(14,165,233,0.3)',
+            background: isDark ? 'rgba(15,23,42,0.72)' : 'rgba(255,255,255,0.78)',
+            color: isDark ? '#e2e8f0' : '#0f172a',
+          }}
+        >
+          <span className="min-w-0 truncate font-medium">
+            {activeRow.discoveredRef.label}
+          </span>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onQuickCleanup(activeRow.discoveredRef!, 'remove')}
+              className="rounded border px-1.5 py-0.5 font-semibold transition-colors hover:opacity-90"
+              style={{
+                borderColor: 'rgba(239,68,68,0.45)',
+                background: 'rgba(239,68,68,0.14)',
+                color: isDark ? '#fca5a5' : '#b91c1c',
+              }}
+            >
+              Remove
+            </button>
+            <button
+              type="button"
+              onClick={() => onQuickCleanup(activeRow.discoveredRef!, 'hidden')}
+              className="rounded border px-1.5 py-0.5 font-medium transition-colors hover:opacity-90"
+              style={{
+                borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.2)',
+                background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)',
+              }}
+            >
+              Hide
+            </button>
+            <button
+              type="button"
+              onClick={() => onQuickCleanup(activeRow.discoveredRef!, 'move')}
+              className="rounded border px-1.5 py-0.5 font-medium transition-colors hover:opacity-90"
+              style={{
+                borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.2)',
+                background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)',
+              }}
+            >
+              Move
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Live cleanup impact bar */}
       {mode === 'windows' && (removedCount > 0 || movedCount > 0 || hiddenCount > 0) && (

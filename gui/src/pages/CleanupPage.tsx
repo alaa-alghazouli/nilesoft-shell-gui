@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Filter, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Filter, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useGui } from '../state/store';
 import { fsoCatalog, idsCatalog } from '../lib/catalogs';
 import { uid } from '../lib/defaults';
@@ -29,7 +29,15 @@ const MATCH_MODES: Array<{ id: FindMatchMode; label: string; preview: string }> 
 ];
 
 export function CleanupPage() {
-  const { config, updateConfig } = useGui();
+  const {
+    config,
+    updateConfig,
+    discoveredItems,
+    discoveringItems,
+    refreshDiscoveredItems,
+    quickCleanupDiscovered,
+    previewMode,
+  } = useGui();
   const [iconTarget, setIconTarget] = useState<{ ruleId: string; field: 'image' | 'imageSelect' } | null>(null);
   const [expandedRuleId, setExpandedRuleId] = useState<string | null>(null);
   const [newLabel, setNewLabel] = useState('');
@@ -285,6 +293,122 @@ export function CleanupPage() {
           {activeCount} active rule{activeCount === 1 ? '' : 's'}
         </span>
       </div>
+
+      {/* Installed Third-Party App Menu Items (Windows Registry Discovery) */}
+      <section className="gui-card space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <h2 className="text-sm font-semibold">
+              Installed App Menu Items ({discoveredItems.length})
+            </h2>
+            <InfoHint label="About Installed App Menu Items">
+              Automatically scans Windows Registry (<code>shell\</code> verbs and <code>shellex\ContextMenuHandlers\</code>) to show third-party apps that add items to your right-click menu. Click <strong>Remove</strong>, <strong>Hide</strong>, or <strong>Move</strong> to create a rule and enable cleanup automatically.
+            </InfoHint>
+          </div>
+          {!previewMode && (
+            <button
+              type="button"
+              className="gui-btn px-2.5 py-1 text-xs"
+              disabled={discoveringItems}
+              onClick={() => void refreshDiscoveredItems()}
+            >
+              <RefreshCw size={12} className={discoveringItems ? 'animate-spin' : undefined} />
+              <span>{discoveringItems ? 'Scanning…' : 'Rescan PC'}</span>
+            </button>
+          )}
+        </div>
+
+        {discoveredItems.length === 0 ? (
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {previewMode
+              ? 'Real installed app menu items are scanned automatically when running the Windows desktop app.'
+              : 'No extra third-party context menu items were found in HKCR shell / ContextMenuHandlers. Click Rescan PC after installing apps.'}
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {discoveredItems.map((item) => {
+              const matchedRule = config.cleanupRules.find((r) => {
+                if (!r.enabled) return false;
+                if (item.clsid && r.clsid?.trim().toUpperCase() === item.clsid.trim().toUpperCase()) return true;
+                return Boolean(r.findText && r.findText.trim().toLowerCase() === item.label.trim().toLowerCase());
+              });
+              const statusLabel = matchedRule
+                ? matchedRule.visibility === 'remove'
+                  ? 'Removed'
+                  : matchedRule.visibility === 'hidden'
+                  ? 'Hidden (Shift)'
+                  : matchedRule.moveTo
+                  ? `Moved → ${matchedRule.moveTo}`
+                  : 'Modified'
+                : null;
+
+              return (
+                <div key={item.id} className="gui-subcard flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-xs">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate font-semibold">{item.label}</span>
+                      <span
+                        className="rounded px-1.5 py-0.5 text-[10px] font-medium"
+                        style={{ background: 'var(--surface-elevated)', color: 'var(--text-muted)' }}
+                      >
+                        {item.source === 'handler' ? 'Extension' : 'Command'}
+                      </span>
+                      {item.extended && (
+                        <span
+                          className="rounded px-1.5 py-0.5 text-[10px] font-medium"
+                          style={{ background: 'var(--surface-elevated)', color: 'var(--text-muted)' }}
+                        >
+                          Shift-only
+                        </span>
+                      )}
+                      {statusLabel && (
+                        <span
+                          className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+                          style={{
+                            borderColor: 'color-mix(in oklab, var(--accent) 40%, var(--border-color))',
+                            background: 'var(--accent-soft)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          {statusLabel}
+                        </span>
+                      )}
+                    </div>
+                    <div className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                      {item.contexts.join(', ')}
+                      {item.appName ? ` · ${item.appName}` : ''}
+                      {config.developerMode && item.clsid ? ` · ${item.clsid}` : ''}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      className="gui-btn gui-btn-danger px-2 py-1 text-[11px]"
+                      onClick={() => quickCleanupDiscovered(item, 'remove')}
+                    >
+                      Remove
+                    </button>
+                    <button
+                      type="button"
+                      className="gui-btn px-2 py-1 text-[11px]"
+                      onClick={() => quickCleanupDiscovered(item, 'hidden')}
+                    >
+                      Hide
+                    </button>
+                    <button
+                      type="button"
+                      className="gui-btn px-2 py-1 text-[11px]"
+                      onClick={() => quickCleanupDiscovered(item, 'move')}
+                    >
+                      Move
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Curated Windows Clutter Board */}
       <section className="gui-card space-y-4 p-5">

@@ -6,6 +6,7 @@ import type {
   BackupEntry,
   CliResult,
   CompiledOutput,
+  DiscoveredMenuItem,
   ExtractedIcon,
   LogEntry,
   ProfileEntry,
@@ -348,6 +349,13 @@ export const backend = {
   async extractIcons(path: string): Promise<ExtractedIcon[]> {
     if (isTauriRuntime()) {
       return invoke<ExtractedIcon[]>('extract_icons', { path });
+    }
+    return [];
+  },
+
+  async discoverShellMenuItems(): Promise<DiscoveredMenuItem[]> {
+    if (isTauriRuntime()) {
+      return invoke<DiscoveredMenuItem[]>('discover_shell_menu_items');
     }
     return [];
   },
