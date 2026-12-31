@@ -374,10 +374,10 @@ export const backend = {
       });
     }
     return {
-      currentVersion: '0.1.0',
-      latestVersion: channel === 'beta' ? '0.2.0-beta.1' : '0.1.0',
-      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.1.0',
-      tagName: channel === 'beta' ? 'latest' : 'v0.1.0',
+      currentVersion: '0.2.0',
+      latestVersion: channel === 'beta' ? '0.3.0-beta.1' : '0.2.0',
+      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.2.0',
+      tagName: channel === 'beta' ? 'latest' : 'v0.2.0',
       isPrerelease: channel === 'beta',
       updateAvailable: channel === 'beta',
       publishedAt: new Date().toISOString(),

@@ -1,6 +1,6 @@
 [package]
 name = "nilesoft-shell-gui"
-version = "0.1.0"
+version = "0.2.0"
 description = "Visual Windows app for customizing your File Explorer right-click menu with Nilesoft Shell"
 authors = ["Nilesoft Shell GUI Contributors"]
 license = "MIT"

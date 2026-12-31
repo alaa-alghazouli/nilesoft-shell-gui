@@ -124,35 +124,70 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: release-assets
           merge-multiple: true
 
-      - name: Build release notes and SHA256 checksums
+      - name: Build release notes, direct download links, and SHA256 checksums
         env:
           IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
           COMMIT_SHA: ${{ github.sha }}
           RUN_NUMBER: ${{ github.run_number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          {
-            if [ "$IS_TAG" != "true" ]; then
-              echo "Rolling prerelease built from \`main\` (build #${RUN_NUMBER}, commit \`${COMMIT_SHA:0:7}\`)."
-              echo "Workflow run: ${RUN_URL}"
-              echo ""
-            fi
-            echo "### SHA256 Checksums"
-            echo ""
-            echo "| File | SHA256 |"
-            echo "| --- | --- |"
-            for f in release-assets/*.exe; do
-              [ -f "$f" ] || continue
-              hash=$(sha256sum "$f" | awk '{print $1}')
-              echo "| \`$(basename "$f")\` | \`$hash\` |"
-            done
-          } > release-notes.md
-          cat release-notes.md
+          python3 - <<'PY'
+          import hashlib, os, pathlib, re, urllib.parse
+
+          is_tag = os.environ.get("IS_TAG") == "true"
+          ref_name = os.environ["REF_NAME"]
+          repo = os.environ["REPO"]
+          tag_for_url = ref_name if is_tag else "latest"
+          ver = ref_name.lstrip("vV")
+          lines = []
+
+          if is_tag:
+              cl = pathlib.Path("CHANGELOG.md")
+              if cl.exists():
+                  text = cl.read_text(encoding="utf-8")
+                  m = re.search(rf"^## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.S | re.M)
+                  if m and m.group(1).strip():
+                      lines.append(m.group(1).strip())
+                      lines.append("")
+          else:
+              lines.append(f"Rolling prerelease built from `main` (build #{os.environ['RUN_NUMBER']}, commit `{os.environ['COMMIT_SHA'][:7]}`).")
+              lines.append(f"Workflow run: {os.environ['RUN_URL']}")
+              lines.append("")
+
+          exes = sorted(p for p in pathlib.Path("release-assets").glob("*.exe") if p.is_file())
+          if exes:
+              lines.append("### Direct Downloads")
+              lines.append("")
+              for p in exes:
+                  encoded = urllib.parse.quote(p.name, safe="")
+                  url = f"https://github.com/{repo}/releases/download/{tag_for_url}/{encoded}"
+                  lower = p.name.lower()
+                  arch = "Windows ARM64" if ("arm64" in lower or "aarch64" in lower) else "Windows x64"
+                  size_mb = p.stat().st_size / (1024 * 1024)
+                  lines.append(f"- **[{arch} Installer — `{p.name}`]({url})** ({size_mb:.1f} MB)")
+              lines.append("")
+
+          lines.append("### SHA256 Checksums")
+          lines.append("")
+          lines.append("| File | SHA256 |")
+          lines.append("| --- | --- |")
+          for p in exes:
+              h = hashlib.sha256(p.read_bytes()).hexdigest()
+              lines.append(f"| `{p.name}` | `{h}` |")
+
+          out = "\n".join(lines) + "\n"
+          pathlib.Path("release-notes.md").write_text(out, encoding="utf-8")
+          print(out)
+          PY
           ls -lh release-assets
 
       - name: Publish tagged GitHub Release
