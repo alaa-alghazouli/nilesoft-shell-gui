@@ -32,14 +32,8 @@
   nsExec::ExecToLog 'icacls "$INSTDIR\.studio" /grant *S-1-5-32-545:(OI)(CI)M /T /C'
   nsExec::ExecToLog 'icacls "$INSTDIR\.backups" /grant *S-1-5-32-545:(OI)(CI)M /T /C'
 
-  ; Register Nilesoft Shell COM extensions + Win11 classic context menu override
-  IfFileExists "$INSTDIR\shell.exe" 0 nss_post_done
-    DetailPrint "Registering Nilesoft Shell..."
-    nsExec::ExecToLog '"$INSTDIR\shell.exe" -register -treat -silent'
-    IfSilent nss_post_done 0
-    MessageBox MB_YESNO|MB_ICONQUESTION "Nilesoft Shell has been installed and registered.$\r$\n$\r$\nRestart Windows Explorer now to activate your new right-click menu?" IDNO nss_post_done
-      nsExec::ExecToLog '"$INSTDIR\shell.exe" -restart -silent'
-  nss_post_done:
+  ; Leave Windows Explorer and default context menus untouched on install.
+  ; Users can enable and customize Nilesoft Shell from Nilesoft Shell Studio when ready.
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL

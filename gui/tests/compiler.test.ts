@@ -474,6 +474,46 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
     const cfg = createDefaultConfig();
     expect(compileConfigTs(cfg).files).toEqual(compileConfigTs(cfg).files);
   });
+
+  it('defaults to a clean configuration that does not add, hide, or auto-modify Windows menu items', () => {
+    const cfg = createDefaultConfig();
+    expect(cfg.settings.priority).toBe(0);
+    expect(cfg.settings.modify.auto).toBe(false);
+    expect(cfg.settings.modify.remove.duplicate).toBe(false);
+    expect(cfg.settings.modify.remove.disabled).toBe(false);
+    expect(cfg.settings.modify.remove.separator).toBe(false);
+    expect(cfg.theme.name).toBe('system');
+    expect(cfg.cleanupRules.every((r) => !r.enabled)).toBe(true);
+    expect(cfg.menus).toHaveLength(0);
+
+    const out = compileConfigTs(cfg);
+    expect(out.files['imports/gui/settings.nss']).toContain('priority = 0');
+    expect(out.files['imports/gui/settings.nss']).toContain('auto = false');
+    expect(out.files['imports/gui/settings.nss']).toContain('remove.duplicate = false');
+    expect(out.files['imports/gui/theme.nss']).toContain('name = "system"');
+    expect(out.files['imports/gui/modify.nss']).not.toContain('modify(');
+    expect(out.files['imports/gui/menus.nss']).not.toContain('menu(');
+    expect(out.files['imports/gui/menus.nss']).not.toContain('item(');
+    expectAllFilesValid(out);
+  });
+
+  it('stages a valid neutral shell.nss via stage_shell.py with no automatic menu modifications', () => {
+    const testDir = dirname(fileURLToPath(import.meta.url));
+    const scriptPath = resolve(testDir, '../scripts/stage_shell.py');
+    const scriptSrc = readFileSync(scriptPath, 'utf-8');
+    const match = scriptSrc.match(/CLEAN_SHELL_NSS = """([\s\S]*?)"""/);
+    expect(match, 'CLEAN_SHELL_NSS constant missing in stage_shell.py').not.toBeNull();
+    const cleanNss = match![1].replace(/\\t/g, '\t');
+    expect(cleanNss).toContain('enabled = false');
+    expect(cleanNss).toContain('auto = false');
+    expect(cleanNss).toContain('remove.duplicate = false');
+    expect(cleanNss).toContain('name = "system"');
+    expect(cleanNss).not.toContain('import ');
+    expect(cleanNss).not.toContain('modify(');
+    expect(cleanNss).not.toContain('menu(');
+    expect(cleanNss).not.toContain('item(');
+    expect(validateNssTs(cleanNss).valid).toBe(true);
+  });
 });
 
 describe('NSS validator against real upstream Nilesoft Shell files', () => {

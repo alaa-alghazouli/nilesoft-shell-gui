@@ -28,8 +28,8 @@ export function emptyConditions(overrides: Partial<ConditionConfig> = {}): Condi
 
 export function createDefaultTheme(): ThemeConfig {
   return {
-    presetId: 'modern-auto',
-    name: 'modern',
+    presetId: 'system-auto',
+    name: 'system',
     dark: 'auto',
     view: 'auto',
     background: {
@@ -108,7 +108,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
   return [
     {
       id: 'curated-restore-prev',
-      enabled: true,
+      enabled: false,
       label: 'Restore previous versions',
       curated: true,
       targetIds: ['id.restore_previous_versions'],
@@ -118,7 +118,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-cast',
-      enabled: true,
+      enabled: false,
       label: 'Cast to Device',
       curated: true,
       targetIds: ['id.cast_to_device'],
@@ -128,7 +128,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-send-to',
-      enabled: true,
+      enabled: false,
       label: 'Send to',
       curated: true,
       targetIds: ['id.send_to'],
@@ -140,7 +140,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-share',
-      enabled: true,
+      enabled: false,
       label: 'Share',
       curated: true,
       targetIds: ['id.share'],
@@ -151,7 +151,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-create-shortcut',
-      enabled: true,
+      enabled: false,
       label: 'Create shortcut',
       curated: true,
       targetIds: ['id.create_shortcut'],
@@ -162,7 +162,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-desktop-bg',
-      enabled: true,
+      enabled: false,
       label: 'Set as desktop background',
       curated: true,
       targetIds: ['id.set_as_desktop_background'],
@@ -173,7 +173,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-rotate',
-      enabled: true,
+      enabled: false,
       label: 'Rotate left / right',
       curated: true,
       targetIds: ['id.rotate_left', 'id.rotate_right'],
@@ -184,7 +184,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-network-drive',
-      enabled: true,
+      enabled: false,
       label: 'Map / Disconnect network drive',
       curated: true,
       targetIds: ['id.map_network_drive', 'id.disconnect_network_drive'],
@@ -195,7 +195,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-format-eject',
-      enabled: true,
+      enabled: false,
       label: 'Format / Eject',
       curated: true,
       targetIds: ['id.format', 'id.eject'],
@@ -206,7 +206,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-give-access',
-      enabled: true,
+      enabled: false,
       label: 'Give access to',
       curated: true,
       targetIds: ['id.give_access_to'],
@@ -217,7 +217,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-include-library',
-      enabled: true,
+      enabled: false,
       label: 'Include in library',
       curated: true,
       targetIds: ['id.include_in_library'],
@@ -228,7 +228,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-print',
-      enabled: true,
+      enabled: false,
       label: 'Print',
       curated: true,
       targetIds: ['id.print'],
@@ -239,7 +239,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-copy-as-path',
-      enabled: true,
+      enabled: false,
       label: 'Copy as path',
       curated: true,
       targetIds: ['id.copy_as_path'],
@@ -249,7 +249,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-customize-folder',
-      enabled: true,
+      enabled: false,
       label: 'Customize this folder',
       curated: true,
       targetIds: ['id.customize_this_folder'],
@@ -260,7 +260,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-powershell-here',
-      enabled: true,
+      enabled: false,
       label: 'Open PowerShell window here',
       curated: true,
       targetIds: ['id.open_powershell_window_here'],
@@ -283,7 +283,7 @@ export function createCuratedCleanupRules(): CleanupRule[] {
     },
     {
       id: 'curated-pin',
-      enabled: true,
+      enabled: false,
       label: 'Pin / Unpin items',
       curated: true,
       targetIds: [],
@@ -625,7 +625,7 @@ export function createDefaultConfig(): StudioConfig {
       overrides: {},
     },
     settings: {
-      priority: 1,
+      priority: 0,
       showDelay: 200,
       exclude: {
         explorerOnly: true,
@@ -641,9 +641,9 @@ export function createDefaultConfig(): StudioConfig {
         parent: true,
         position: true,
         separator: true,
-        auto: true,
+        auto: false,
         remove: {
-          duplicate: true,
+          duplicate: false,
           disabled: false,
           separator: false,
         },
@@ -678,11 +678,7 @@ export function createDefaultConfig(): StudioConfig {
     variables: [],
     assets: [],
     cleanupRules: createCuratedCleanupRules(),
-    menus: [
-      ...STARTER_PACKS[0].createNodes(),
-      ...STARTER_PACKS[1].createNodes(),
-      ...STARTER_PACKS[2].createNodes(),
-    ],
+    menus: [],
     externalModules: [],
   };
 }

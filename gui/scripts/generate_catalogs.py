@@ -498,6 +498,21 @@ def extract_theme_presets() -> list[dict[str, Any]]:
     """Return built-in + templates/themes/*.shl theme presets."""
     presets: list[dict[str, Any]] = [
         {
+            "id": "system-auto",
+            "label": "System (Default)",
+            "source": "builtin",
+            "description": "Follows the default Windows light/dark menu appearance without automatic item changes.",
+            "theme": {
+                "presetId": "system-auto",
+                "name": "system",
+                "dark": "auto",
+                "view": "auto",
+                "background": {"color": "auto", "opacity": "auto", "effect": "auto", "tintColor": None, "image": None, "gradient": None},
+                "image": {"enabled": True, "colors": [], "gap": None, "size": None, "glyph": None, "scale": True, "align": 2},
+                "layout": {"width": None, "rtl": False, "popupAlign": 0},
+            },
+        },
+        {
             "id": "modern-auto",
             "label": "Modern (Auto)",
             "source": "builtin",

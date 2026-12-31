@@ -1057,7 +1057,13 @@ mod tests {
         assert!(a.files.contains_key("imports/gui/settings.nss"));
         assert!(a.files.contains_key("imports/gui/theme.nss"));
         assert!(a.files["shell.nss"].contains("import 'imports/gui/settings.nss'"));
-        assert!(a.files["imports/gui/settings.nss"].contains("priority = 1"));
+        assert!(a.files["imports/gui/settings.nss"].contains("priority = 0"));
+        assert!(a.files["imports/gui/settings.nss"].contains("auto = false"));
+        assert!(a.files["imports/gui/settings.nss"].contains("remove.duplicate = false"));
+        assert!(a.files["imports/gui/theme.nss"].contains("name = \"system\""));
+        assert!(!a.files["imports/gui/modify.nss"].contains("modify("));
+        assert!(!a.files["imports/gui/menus.nss"].contains("menu("));
+        assert!(!a.files["imports/gui/menus.nss"].contains("item("));
     }
 
     #[test]

@@ -14,6 +14,36 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SRC_BIN = REPO_ROOT / "src" / "bin"
 DEST = REPO_ROOT / "gui" / "src-tauri" / "resources" / "shell"
 
+CLEAN_SHELL_NSS = """// Nilesoft Shell Studio — Clean Default Configuration
+// Leaves default Windows context menu items untouched until you customize them in Studio.
+
+settings
+{
+\tpriority = 0
+\texclude.where = !process.is_explorer
+\tmodify
+\t{
+\t\tenabled = false
+\t\timage = 0
+\t\ttitle = false
+\t\tvisibility = false
+\t\tparent = false
+\t\tposition = false
+\t\tseparator = false
+\t\tauto = false
+\t\tremove.duplicate = false
+\t\tremove.disabled = false
+\t\tremove.separator = false
+\t}
+}
+
+theme
+{
+\tname = "system"
+\tdark = auto
+}
+"""
+
 
 def main() -> int:
     required = ["shell.dll", "shell.exe"]
@@ -30,11 +60,16 @@ def main() -> int:
         shutil.rmtree(DEST)
     DEST.mkdir(parents=True, exist_ok=True)
 
-    for name in ["shell.dll", "shell.exe", "shell.nss", "license.txt", "readme.txt"]:
+    for name in ["shell.dll", "shell.exe", "license.txt", "readme.txt"]:
         src = SRC_BIN / name
         if src.exists():
             shutil.copy2(src, DEST / name)
             print(f"Staged {name}")
+
+    # Stage a neutral shell.nss instead of upstream src/bin/shell.nss so fresh
+    # installs never add, hide, move, or restyle Windows menu items automatically.
+    (DEST / "shell.nss").write_text(CLEAN_SHELL_NSS, encoding="utf-8")
+    print("Staged clean default shell.nss")
 
     imports_src = SRC_BIN / "imports"
     if imports_src.exists():

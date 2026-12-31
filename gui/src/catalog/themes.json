@@ -1,5 +1,39 @@
 [
   {
+    "id": "system-auto",
+    "label": "System (Default)",
+    "source": "builtin",
+    "description": "Follows the default Windows light/dark menu appearance without automatic item changes.",
+    "theme": {
+      "presetId": "system-auto",
+      "name": "system",
+      "dark": "auto",
+      "view": "auto",
+      "background": {
+        "color": "auto",
+        "opacity": "auto",
+        "effect": "auto",
+        "tintColor": null,
+        "image": null,
+        "gradient": null
+      },
+      "image": {
+        "enabled": true,
+        "colors": [],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      },
+      "layout": {
+        "width": null,
+        "rtl": false,
+        "popupAlign": 0
+      }
+    }
+  },
+  {
     "id": "modern-auto",
     "label": "Modern (Auto)",
     "source": "builtin",

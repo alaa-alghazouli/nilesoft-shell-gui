@@ -676,7 +676,7 @@ impl Default for StudioConfig {
                 overrides: BTreeMap::new(),
             },
             settings: GlobalSettings {
-                priority: 1,
+                priority: 0,
                 show_delay: 200,
                 exclude: ExcludeSettings {
                     explorer_only: true,
@@ -692,9 +692,9 @@ impl Default for StudioConfig {
                     parent: true,
                     position: true,
                     separator: true,
-                    auto: true,
+                    auto: false,
                     remove: ModifyRemoveSettings {
-                        duplicate: true,
+                        duplicate: false,
                         disabled: false,
                         separator: false,
                     },
@@ -726,8 +726,8 @@ impl Default for StudioConfig {
                 },
             },
             theme: ThemeConfig {
-                preset_id: "modern-auto".to_string(),
-                name: "modern".to_string(),
+                preset_id: "system-auto".to_string(),
+                name: "system".to_string(),
                 dark: AutoOrBool::Auto("auto".to_string()),
                 view: "auto".to_string(),
                 background: BackgroundConfig {
