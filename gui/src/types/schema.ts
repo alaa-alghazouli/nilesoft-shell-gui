@@ -367,12 +367,47 @@ export interface ExternalModule {
   content?: string | null;
 }
 
+export interface UpdateSettings {
+  autoCheck: boolean;
+  channel: 'stable' | 'beta';
+  lastCheckedAt?: string | null;
+  skippedVersion?: string | null;
+}
+
+export interface UpdateCheckResult {
+  currentVersion: string;
+  latestVersion: string;
+  releaseName: string;
+  tagName: string;
+  isPrerelease: boolean;
+  updateAvailable: boolean;
+  publishedAt?: string | null;
+  releaseNotes: string;
+  releaseUrl: string;
+  assetName?: string | null;
+  assetUrl?: string | null;
+  assetSize?: number | null;
+  expectedSha256?: string | null;
+  channel: 'stable' | 'beta';
+  checkedAt: string;
+}
+
+export interface UpdateProgressEvent {
+  stage: 'downloading' | 'verifying' | 'installing' | 'error';
+  downloadedBytes: number;
+  totalBytes?: number | null;
+  percent?: number | null;
+  speedBps: number;
+  message: string;
+}
+
 export interface StudioConfig {
   schemaVersion: number;
   activeProfile: string;
   developerMode: boolean;
   onboardingCompleted: boolean;
   shellInstallDir?: string | null;
+  updates?: UpdateSettings;
   language: LanguageConfig;
   settings: GlobalSettings;
   theme: ThemeConfig;

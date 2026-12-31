@@ -5,6 +5,29 @@ pub const CURRENT_SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
+pub struct UpdateSettings {
+    pub auto_check: bool,
+    /// "stable" | "beta"
+    pub channel: String,
+    #[serde(default)]
+    pub last_checked_at: Option<String>,
+    #[serde(default)]
+    pub skipped_version: Option<String>,
+}
+
+impl Default for UpdateSettings {
+    fn default() -> Self {
+        Self {
+            auto_check: true,
+            channel: "stable".to_string(),
+            last_checked_at: None,
+            skipped_version: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct StudioConfig {
     pub schema_version: u32,
     pub active_profile: String,
@@ -12,6 +35,8 @@ pub struct StudioConfig {
     pub onboarding_completed: bool,
     #[serde(default)]
     pub shell_install_dir: Option<String>,
+    #[serde(default)]
+    pub updates: UpdateSettings,
     pub language: LanguageConfig,
     pub settings: GlobalSettings,
     pub theme: ThemeConfig,
@@ -671,6 +696,7 @@ impl Default for StudioConfig {
             developer_mode: false,
             onboarding_completed: false,
             shell_install_dir: None,
+            updates: UpdateSettings::default(),
             language: LanguageConfig {
                 mode: "auto".to_string(),
                 overrides: BTreeMap::new(),

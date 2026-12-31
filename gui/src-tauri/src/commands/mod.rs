@@ -2,6 +2,7 @@ use crate::compiler;
 use crate::parser::{self, ValidationResult};
 use crate::state::schema::{CompiledOutput, StudioConfig};
 use crate::state::store::{self, ApplyResult, BackupEntry, ProfileEntry};
+use crate::updater::{self, UpdateCheckResult};
 use crate::watcher::{self, LogEntry, ScreenshotEntry};
 use crate::win::{
     self, ActiveWindowInfo, CliResult, ExtractedIcon, RegistryDiagItem, SystemStatus,
@@ -130,4 +131,24 @@ pub fn clear_shell_log(shell_dir: Option<String>) -> Result<(), String> {
 #[tauri::command]
 pub fn list_screenshots(directory: String) -> Result<Vec<ScreenshotEntry>, String> {
     watcher::list_screenshots(&PathBuf::from(directory))
+}
+
+#[tauri::command]
+pub async fn check_for_update(channel: Option<String>) -> Result<UpdateCheckResult, String> {
+    updater::check_for_update(channel).await
+}
+
+#[tauri::command]
+pub async fn download_and_install_update(
+    app: tauri::AppHandle,
+    asset_url: String,
+    asset_name: String,
+    expected_sha256: Option<String>,
+) -> Result<String, String> {
+    updater::download_and_install_update(app, asset_url, asset_name, expected_sha256).await
+}
+
+#[tauri::command]
+pub fn open_url(url: String) -> Result<(), String> {
+    updater::open_release_url(&url)
 }

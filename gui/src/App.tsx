@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ArrowUpCircle,
   CheckCircle2,
   Code2,
   Filter,
@@ -23,6 +24,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { DeveloperPage } from './pages/DeveloperPage';
 import { LiveMenuPreview } from './components/LiveMenuPreview';
 import { InfoHint } from './components/InfoHint';
+import { ReleaseNotesDialog, UpdateBanner } from './components/UpdateUi';
 import { languagesCatalog } from './lib/catalogs';
 import { PREVIEW_CONTEXT_GROUPS, PREVIEW_CONTEXTS } from './lib/windowsMenus';
 import type { PageId } from './types/schema';
@@ -42,11 +44,17 @@ function StudioShell() {
     applyNow,
     toasts,
     dismissToast,
+    updateSettings,
+    updateState,
+    installAvailableUpdate,
+    dismissUpdateBanner,
+    skipUpdateVersion,
   } = useStudio();
 
   const [previewContext, setPreviewContext] = useState<string>('file');
   const [customOnlyPreview, setCustomOnlyPreview] = useState(false);
   const [holdShiftPreview, setHoldShiftPreview] = useState(false);
+  const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
 
   if (!ready) {
     return (
@@ -89,6 +97,11 @@ function StudioShell() {
 
   const selectedLang = languagesCatalog.find((l) => l.code === config.language.mode);
   const activeCleanupCount = config.cleanupRules.filter((r) => r.enabled).length;
+  const availableUpdate = updateState.result?.updateAvailable ? updateState.result : null;
+  const isUpdateSkipped =
+    availableUpdate != null && updateSettings.skippedVersion === availableUpdate.latestVersion;
+  const showUpdateBanner =
+    availableUpdate != null && (updateState.installing || (!updateState.bannerDismissed && !isUpdateSkipped));
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -138,6 +151,22 @@ function StudioShell() {
 
         {/* Save status + actions */}
         <div className="order-2 flex shrink-0 items-center gap-1.5 lg:order-3">
+          {availableUpdate && !showUpdateBanner && (
+            <button
+              type="button"
+              onClick={() => setActivePage('settings')}
+              className="studio-pill whitespace-nowrap transition-opacity hover:opacity-85"
+              style={{
+                color: 'var(--accent)',
+                borderColor: 'color-mix(in oklab, var(--accent) 42%, var(--border-color))',
+                background: 'var(--accent-soft)',
+              }}
+              title={`Update v${availableUpdate.latestVersion} available — click to open Settings`}
+            >
+              <ArrowUpCircle size={12} aria-hidden="true" />
+              <span className="hidden sm:inline">v{availableUpdate.latestVersion}</span>
+            </button>
+          )}
           {dirty ? (
             <span
               className="studio-pill hidden whitespace-nowrap sm:inline-flex"
@@ -179,6 +208,17 @@ function StudioShell() {
           </button>
         </div>
       </header>
+
+      {showUpdateBanner && availableUpdate && (
+        <UpdateBanner
+          result={availableUpdate}
+          installing={updateState.installing}
+          progress={updateState.progress}
+          onInstall={() => void installAvailableUpdate()}
+          onViewNotes={() => setReleaseNotesOpen(true)}
+          onDismiss={dismissUpdateBanner}
+        />
+      )}
 
       {/* Body: Fixed Left Real-Time Preview Rail + Scrollable Right Workspace */}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
@@ -308,6 +348,19 @@ function StudioShell() {
           {renderPage()}
         </main>
       </div>
+
+      <ReleaseNotesDialog
+        open={releaseNotesOpen}
+        result={availableUpdate}
+        installing={updateState.installing}
+        progress={updateState.progress}
+        onInstall={() => void installAvailableUpdate()}
+        onSkip={() => {
+          if (availableUpdate) void skipUpdateVersion(availableUpdate.latestVersion);
+          setReleaseNotesOpen(false);
+        }}
+        onClose={() => setReleaseNotesOpen(false)}
+      />
 
       {/* Live Region Toasts */}
       <div

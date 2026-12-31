@@ -620,6 +620,12 @@ export function createDefaultConfig(): StudioConfig {
     developerMode: false,
     onboardingCompleted: true,
     shellInstallDir: null,
+    updates: {
+      autoCheck: true,
+      channel: 'stable',
+      lastCheckedAt: null,
+      skippedVersion: null,
+    },
     language: {
       mode: 'auto',
       overrides: {},

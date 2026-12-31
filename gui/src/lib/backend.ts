@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import type {
   ActiveWindowInfo,
   ApplyResult,
@@ -12,6 +13,8 @@ import type {
   ScreenshotEntry,
   StudioConfig,
   SystemStatus,
+  UpdateCheckResult,
+  UpdateProgressEvent,
   ValidationResult,
 } from '../types/schema';
 import { createDefaultConfig } from './defaults';
@@ -340,5 +343,96 @@ export const backend = {
       return invoke<ScreenshotEntry[]>('list_screenshots', { directory });
     }
     return [];
+  },
+
+  async checkForUpdate(channel: 'stable' | 'beta' = 'stable'): Promise<UpdateCheckResult> {
+    if (isTauriRuntime()) {
+      return invoke<UpdateCheckResult>('check_for_update', { channel });
+    }
+    return {
+      currentVersion: '0.1.0',
+      latestVersion: channel === 'beta' ? '0.2.0-beta.1' : '0.1.0',
+      releaseName: channel === 'beta' ? 'Nilesoft Shell Studio (Latest Build)' : 'v0.1.0',
+      tagName: channel === 'beta' ? 'latest' : 'v0.1.0',
+      isPrerelease: channel === 'beta',
+      updateAvailable: channel === 'beta',
+      publishedAt: new Date().toISOString(),
+      releaseNotes:
+        channel === 'beta'
+          ? '### Highlights\n- One-click over-the-air updates from GitHub Releases\n- Clean default installation that keeps Windows menus untouched\n- SHA-256 verified downloads with live progress'
+          : '',
+      releaseUrl: 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases',
+      assetName: channel === 'beta' ? 'Nilesoft Shell Studio_0.2.0_x64-setup.exe' : null,
+      assetUrl:
+        channel === 'beta'
+          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_Studio_0.2.0_x64-setup.exe'
+          : null,
+      assetSize: channel === 'beta' ? 12_480_000 : null,
+      expectedSha256:
+        channel === 'beta' ? '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' : null,
+      channel,
+      checkedAt: new Date().toISOString(),
+    };
+  },
+
+  async onUpdateProgress(handler: (event: UpdateProgressEvent) => void): Promise<() => void> {
+    if (isTauriRuntime()) {
+      return listen<UpdateProgressEvent>('updater://progress', (e) => handler(e.payload));
+    }
+    return () => {};
+  },
+
+  async downloadAndInstallUpdate(
+    assetUrl: string,
+    assetName: string,
+    expectedSha256?: string | null,
+    onPreviewProgress?: (event: UpdateProgressEvent) => void,
+  ): Promise<string> {
+    if (isTauriRuntime()) {
+      return invoke<string>('download_and_install_update', {
+        assetUrl,
+        assetName,
+        expectedSha256: expectedSha256 ?? null,
+      });
+    }
+    // Simulate smooth download/verify/install steps in Browser Preview Mode
+    const total = 12_480_000;
+    for (let pct = 10; pct <= 100; pct += 15) {
+      await new Promise((r) => window.setTimeout(r, 110));
+      onPreviewProgress?.({
+        stage: 'downloading',
+        downloadedBytes: Math.round((total * Math.min(pct, 100)) / 100),
+        totalBytes: total,
+        percent: Math.min(pct, 100),
+        speedBps: 8_500_000,
+        message: `Downloading ${assetName}…`,
+      });
+    }
+    onPreviewProgress?.({
+      stage: 'verifying',
+      downloadedBytes: total,
+      totalBytes: total,
+      percent: 100,
+      speedBps: 0,
+      message: 'Verifying SHA-256 checksum…',
+    });
+    await new Promise((r) => window.setTimeout(r, 280));
+    onPreviewProgress?.({
+      stage: 'installing',
+      downloadedBytes: total,
+      totalBytes: total,
+      percent: 100,
+      speedBps: 0,
+      message: 'Preview mode: installer verified (skipped launch).',
+    });
+    return assetName;
+  },
+
+  async openUrl(url: string): Promise<void> {
+    if (isTauriRuntime()) {
+      await invoke('open_url', { url });
+      return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
   },
 };

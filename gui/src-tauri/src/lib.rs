@@ -2,6 +2,7 @@ pub mod commands;
 pub mod compiler;
 pub mod parser;
 pub mod state;
+pub mod updater;
 pub mod watcher;
 pub mod win;
 
@@ -29,6 +30,9 @@ pub fn run() {
             commands::read_shell_log,
             commands::clear_shell_log,
             commands::list_screenshots,
+            commands::check_for_update,
+            commands::download_and_install_update,
+            commands::open_url,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Nilesoft Shell Studio");

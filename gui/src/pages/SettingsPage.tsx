@@ -1,10 +1,26 @@
 import { useState } from 'react';
-import { Code2, Globe, Info, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowUpCircle,
+  CheckCircle2,
+  Code2,
+  Download,
+  ExternalLink,
+  Globe,
+  Info,
+  Loader2,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react';
 import { useStudio } from '../state/store';
 import { languagesCatalog } from '../lib/catalogs';
 import { BoxEditor } from '../components/BoxEditor';
 import { ColorField } from '../components/ColorField';
 import { InfoHint } from '../components/InfoHint';
+import { UpdateProgressBar } from '../components/UpdateUi';
+import { backend } from '../lib/backend';
+import { formatBytes, formatRelativeTime } from '../lib/formatters';
 import type { TipColors } from '../types/schema';
 
 const DELAY_PRESETS = [0, 100, 200, 400, 800, 1500];
@@ -18,7 +34,20 @@ const TIP_STYLES: Array<{ key: keyof TipColors; label: string; defaultPair: [str
 ];
 
 export function SettingsPage() {
-  const { config, updateConfig, uiTheme, setUiTheme, notify } = useStudio();
+  const {
+    config,
+    updateConfig,
+    uiTheme,
+    setUiTheme,
+    systemStatus,
+    updateSettings,
+    updateState,
+    setUpdatePreferences,
+    checkForUpdates,
+    installAvailableUpdate,
+    skipUpdateVersion,
+    notify,
+  } = useStudio();
   const [winInput, setWinInput] = useState('');
   const [procInput, setProcInput] = useState('');
   const [overrideKey, setOverrideKey] = useState('');
@@ -40,6 +69,183 @@ export function SettingsPage() {
       </div>
 
       <div className="space-y-5">
+
+      {/* Software Updates (OTA via GitHub Releases) */}
+      <section aria-label="Software Updates" className="studio-card space-y-4 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <ArrowUpCircle size={20} style={{ color: 'var(--accent)' }} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                <span>Software Updates</span>
+                <span className="studio-pill font-mono text-[10px]">
+                  v{updateState.result?.currentVersion ?? '0.1.0'} · {systemStatus?.arch ?? 'x64'}
+                </span>
+                {updateState.checking ? (
+                  <span className="studio-pill" style={{ color: 'var(--accent)', borderColor: 'color-mix(in oklab, var(--accent) 35%, var(--border-color))', background: 'var(--accent-soft)' }}>
+                    <Loader2 size={11} className="animate-spin" aria-hidden="true" /> Checking…
+                  </span>
+                ) : updateState.result?.updateAvailable ? (
+                  <span className="studio-pill" style={{ color: 'var(--status-warn)', borderColor: 'color-mix(in oklab, var(--status-warn) 35%, var(--border-color))', background: 'color-mix(in oklab, var(--status-warn) 12%, transparent)' }}>
+                    v{updateState.result.latestVersion} available
+                  </span>
+                ) : updateState.result ? (
+                  <span className="studio-pill" style={{ color: 'var(--status-ok)', borderColor: 'color-mix(in oklab, var(--status-ok) 35%, var(--border-color))', background: 'color-mix(in oklab, var(--status-ok) 12%, transparent)' }}>
+                    <CheckCircle2 size={11} aria-hidden="true" /> Up to date
+                  </span>
+                ) : null}
+              </h2>
+              <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                Download and install verified updates directly from GitHub Releases in one click.
+                {' '}Last checked: <strong style={{ color: 'var(--text-primary)' }}>{formatRelativeTime(updateSettings.lastCheckedAt)}</strong>.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="studio-btn shrink-0 text-xs"
+            disabled={updateState.checking || updateState.installing}
+            onClick={() => void checkForUpdates(true)}
+          >
+            {updateState.checking ? (
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <RefreshCw size={14} aria-hidden="true" />
+            )}
+            <span>{updateState.checking ? 'Checking…' : 'Check for Updates'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-color)' }}>
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs" style={{ borderColor: 'var(--border-color)', background: 'var(--surface-elevated)' }}>
+            <span>
+              <span className="block font-semibold" style={{ color: 'var(--text-primary)' }}>
+                Auto-check for updates
+              </span>
+              <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                Quietly check GitHub when Studio starts (every 6 hours)
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              aria-label="Auto-check for updates"
+              checked={updateSettings.autoCheck}
+              onChange={(e) => void setUpdatePreferences({ autoCheck: e.target.checked })}
+              className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+            />
+          </label>
+
+          <fieldset className="space-y-1.5">
+            <legend className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              Update Channel
+              <InfoHint label="About Update Channel">
+                <strong>Stable</strong> tracks official tagged releases (<code>v*</code>). <strong>Beta</strong> includes rolling builds published automatically from <code>main</code>.
+              </InfoHint>
+            </legend>
+            <div className="flex gap-2">
+              {[
+                { id: 'stable' as const, label: 'Stable' },
+                { id: 'beta' as const, label: 'Beta (Latest)' },
+              ].map((ch) => (
+                <button
+                  key={ch.id}
+                  type="button"
+                  aria-pressed={updateSettings.channel === ch.id}
+                  disabled={updateState.checking || updateState.installing}
+                  onClick={() => {
+                    void setUpdatePreferences({ channel: ch.id, skippedVersion: null });
+                    void checkForUpdates(true, ch.id);
+                  }}
+                  className="studio-btn flex-1 py-1.5 text-xs"
+                  style={{
+                    borderColor: updateSettings.channel === ch.id ? 'var(--accent)' : undefined,
+                    background: updateSettings.channel === ch.id ? 'var(--accent-soft)' : undefined,
+                    color: updateSettings.channel === ch.id ? 'var(--accent)' : undefined,
+                  }}
+                >
+                  {ch.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        {updateState.error && (
+          <div
+            className="rounded-xl border px-3.5 py-2.5 text-xs"
+            style={{
+              borderColor: 'color-mix(in oklab, var(--status-err) 40%, var(--border-color))',
+              background: 'color-mix(in oklab, var(--status-err) 10%, transparent)',
+              color: 'var(--status-err)',
+            }}
+          >
+            {updateState.error}
+          </div>
+        )}
+
+        {updateState.result?.updateAvailable && (
+          <div className="studio-subcard space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  <span>{updateState.result.releaseName}</span>
+                  {updateState.result.expectedSha256 && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium" style={{ color: 'var(--status-ok)' }}>
+                      <ShieldCheck size={13} aria-hidden="true" /> SHA-256 verified
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  {updateState.result.assetName ?? 'Windows installer'}
+                  {updateState.result.assetSize ? ` · ${formatBytes(updateState.result.assetSize)}` : ''}
+                  {updateState.result.publishedAt ? ` · Published ${new Date(updateState.result.publishedAt).toLocaleDateString()}` : ''}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  className="studio-btn px-2.5 py-1.5 text-xs"
+                  onClick={() => void backend.openUrl(updateState.result!.releaseUrl)}
+                >
+                  <ExternalLink size={13} aria-hidden="true" /> Notes
+                </button>
+                {!updateState.installing && updateSettings.skippedVersion !== updateState.result.latestVersion && (
+                  <button
+                    type="button"
+                    className="studio-btn px-2.5 py-1.5 text-xs"
+                    onClick={() => void skipUpdateVersion(updateState.result!.latestVersion)}
+                  >
+                    Skip
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="studio-btn studio-btn-primary px-3.5 py-1.5 text-xs"
+                  disabled={!updateState.result.assetUrl || updateState.installing}
+                  onClick={() => void installAvailableUpdate()}
+                >
+                  <Download size={14} aria-hidden="true" />
+                  <span>{updateState.installing ? 'Updating…' : 'Update & Restart'}</span>
+                </button>
+              </div>
+            </div>
+
+            {updateState.result.releaseNotes && (
+              <pre
+                className="scroller max-h-36 overflow-y-auto whitespace-pre-wrap rounded-lg border p-3 font-sans text-xs leading-relaxed"
+                style={{ borderColor: 'var(--border-color)', background: 'var(--surface-input)', color: 'var(--text-muted)' }}
+              >
+                {updateState.result.releaseNotes.split('### SHA256 Checksums')[0].trim()}
+              </pre>
+            )}
+
+            {updateState.installing && updateState.progress && (
+              <UpdateProgressBar progress={updateState.progress} />
+            )}
+          </div>
+        )}
+      </section>
 
       {/* Studio Preferences & Developer Mode */}
       <section className="studio-card space-y-4 p-5">

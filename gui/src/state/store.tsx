@@ -6,16 +6,36 @@ import type {
   ProfileEntry,
   StudioConfig,
   SystemStatus,
+  UpdateCheckResult,
+  UpdateProgressEvent,
+  UpdateSettings,
 } from '../types/schema';
 import { backend, isTauriRuntime } from '../lib/backend';
 import { createDefaultConfig } from '../lib/defaults';
 import { compileConfigTs } from '../lib/nssCompiler';
+import { isAutoCheckDue } from '../lib/formatters';
 
 export interface ToastItem {
   id: string;
   tone: 'info' | 'success' | 'warning' | 'error';
   message: string;
 }
+
+export interface UpdateState {
+  checking: boolean;
+  installing: boolean;
+  result: UpdateCheckResult | null;
+  error: string | null;
+  progress: UpdateProgressEvent | null;
+  bannerDismissed: boolean;
+}
+
+const DEFAULT_UPDATE_SETTINGS: UpdateSettings = {
+  autoCheck: true,
+  channel: 'stable',
+  lastCheckedAt: null,
+  skippedVersion: null,
+};
 
 interface StudioContextValue {
   ready: boolean;
@@ -50,6 +70,13 @@ interface StudioContextValue {
   uiTheme: 'system' | 'light' | 'dark';
   setUiTheme: (t: 'system' | 'light' | 'dark') => void;
   previewMode: boolean;
+  updateSettings: UpdateSettings;
+  updateState: UpdateState;
+  setUpdatePreferences: (patch: Partial<UpdateSettings>) => Promise<void>;
+  checkForUpdates: (manual?: boolean, channelOverride?: 'stable' | 'beta') => Promise<void>;
+  installAvailableUpdate: () => Promise<void>;
+  dismissUpdateBanner: () => void;
+  skipUpdateVersion: (version: string) => Promise<void>;
 }
 
 const StudioContext = createContext<StudioContextValue | null>(null);
@@ -80,10 +107,23 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     }
     return 'system';
   });
+  const [updateState, setUpdateState] = useState<UpdateState>({
+    checking: false,
+    installing: false,
+    result: null,
+    error: null,
+    progress: null,
+    bannerDismissed: false,
+  });
 
   const compileTimer = useRef<number | null>(null);
   const savedJsonRef = useRef<string | null>(null);
+  const autoCheckedRef = useRef(false);
   const previewMode = !isTauriRuntime();
+  const updateSettings = useMemo<UpdateSettings>(
+    () => ({ ...DEFAULT_UPDATE_SETTINGS, ...(config.updates ?? {}) }),
+    [config.updates],
+  );
 
   const notify = useCallback((message: string, tone: ToastItem['tone'] = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -333,6 +373,156 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     }
   }, [notify, replaceConfig, updateConfig]);
 
+  const setUpdatePreferences = useCallback(async (patch: Partial<UpdateSettings>) => {
+    const merged: UpdateSettings = { ...DEFAULT_UPDATE_SETTINGS, ...(config.updates ?? {}), ...patch };
+    const nextConfig: StudioConfig = { ...config, updates: merged };
+    setConfig(nextConfig);
+    if (savedJsonRef.current !== null && !dirty) {
+      savedJsonRef.current = JSON.stringify(nextConfig);
+    }
+    try {
+      await backend.saveConfig(nextConfig, nextConfig.shellInstallDir);
+    } catch (err) {
+      notify(`Could not save update preference: ${String(err)}`, 'warning');
+    }
+  }, [config, dirty, notify]);
+
+  const checkForUpdates = useCallback(async (manual = false, channelOverride?: 'stable' | 'beta') => {
+    const channel = channelOverride ?? updateSettings.channel;
+    setUpdateState((prev) => ({ ...prev, checking: true, error: null }));
+    try {
+      const res = await backend.checkForUpdate(channel);
+      setUpdateState((prev) => ({
+        ...prev,
+        checking: false,
+        result: res,
+        error: null,
+        bannerDismissed: manual ? false : prev.bannerDismissed,
+      }));
+      // Persist lastCheckedAt quietly without flipping menu config dirty state
+      setConfig((prev) => {
+        const merged: UpdateSettings = {
+          ...DEFAULT_UPDATE_SETTINGS,
+          ...(prev.updates ?? {}),
+          channel,
+          lastCheckedAt: res.checkedAt,
+        };
+        const updated = { ...prev, updates: merged };
+        if (savedJsonRef.current !== null && !dirty) {
+          savedJsonRef.current = JSON.stringify(updated);
+        }
+        void backend.saveConfig(updated, updated.shellInstallDir).catch(() => {});
+        return updated;
+      });
+
+      const isSkipped =
+        !manual &&
+        res.updateAvailable &&
+        updateSettings.skippedVersion &&
+        updateSettings.skippedVersion === res.latestVersion;
+
+      if (manual) {
+        if (res.updateAvailable) {
+          notify(`Update v${res.latestVersion} is available!`, 'info');
+        } else {
+          notify(`You're up to date (v${res.currentVersion}).`, 'success');
+        }
+      } else if (res.updateAvailable && !isSkipped) {
+        notify(`New release v${res.latestVersion} is ready to install.`, 'info');
+      }
+    } catch (err) {
+      const msg = String(err);
+      setUpdateState((prev) => ({ ...prev, checking: false, error: msg }));
+      if (manual) {
+        notify(`Update check failed: ${msg}`, 'error');
+      }
+    }
+  }, [dirty, notify, updateSettings.channel, updateSettings.skippedVersion]);
+
+  const installAvailableUpdate = useCallback(async () => {
+    const res = updateState.result;
+    if (!res || !res.assetUrl || !res.assetName) {
+      notify('No compatible Windows installer found for this release.', 'error');
+      return;
+    }
+    setUpdateState((prev) => ({
+      ...prev,
+      installing: true,
+      error: null,
+      bannerDismissed: false,
+      progress: {
+        stage: 'downloading',
+        downloadedBytes: 0,
+        totalBytes: res.assetSize ?? null,
+        percent: 0,
+        speedBps: 0,
+        message: `Starting download of ${res.assetName}…`,
+      },
+    }));
+    try {
+      await backend.downloadAndInstallUpdate(
+        res.assetUrl,
+        res.assetName,
+        res.expectedSha256,
+        (event) => setUpdateState((prev) => ({ ...prev, progress: event })),
+      );
+      if (previewMode) {
+        notify('Preview mode verified update flow cleanly.', 'success');
+        setUpdateState((prev) => ({ ...prev, installing: false }));
+      }
+    } catch (err) {
+      const msg = String(err);
+      setUpdateState((prev) => ({
+        ...prev,
+        installing: false,
+        error: msg,
+        progress: prev.progress
+          ? { ...prev.progress, stage: 'error', message: msg }
+          : null,
+      }));
+      notify(`Update failed: ${msg}`, 'error');
+    }
+  }, [notify, previewMode, updateState.result]);
+
+  const dismissUpdateBanner = useCallback(() => {
+    setUpdateState((prev) => ({ ...prev, bannerDismissed: true }));
+  }, []);
+
+  const skipUpdateVersion = useCallback(async (version: string) => {
+    await setUpdatePreferences({ skippedVersion: version });
+    setUpdateState((prev) => ({ ...prev, bannerDismissed: true }));
+    notify(`Skipped update v${version}. You can still install it anytime from Settings.`, 'info');
+  }, [notify, setUpdatePreferences]);
+
+  // Listen for streaming download/verify/install events from the Rust updater
+  useEffect(() => {
+    let unlisten: (() => void) | null = null;
+    let active = true;
+    void backend.onUpdateProgress((event) => {
+      if (!active) return;
+      setUpdateState((prev) => ({ ...prev, progress: event }));
+    }).then((fn) => {
+      if (active) unlisten = fn;
+      else fn();
+    });
+    return () => {
+      active = false;
+      unlisten?.();
+    };
+  }, []);
+
+  // Silent background auto-update check 2s after startup (throttled to every 6 hours)
+  useEffect(() => {
+    if (!ready || autoCheckedRef.current) return;
+    if (!updateSettings.autoCheck) return;
+    if (!isAutoCheckDue(updateSettings.lastCheckedAt)) return;
+    autoCheckedRef.current = true;
+    const timer = window.setTimeout(() => {
+      void checkForUpdates(false);
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [checkForUpdates, ready, updateSettings.autoCheck, updateSettings.lastCheckedAt]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
@@ -387,12 +577,20 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     uiTheme,
     setUiTheme,
     previewMode,
+    updateSettings,
+    updateState,
+    setUpdatePreferences,
+    checkForUpdates,
+    installAvailableUpdate,
+    dismissUpdateBanner,
+    skipUpdateVersion,
   }), [
     ready, config, activePage, updateConfig, replaceConfig, past.length, future.length,
     undo, redo, dirty, applying, compiled, existingFiles, systemStatus, backups, profiles,
     systemFonts, toasts, notify, dismissToast, refreshSystem, applyNow, createBackupNow,
     restoreBackupNow, switchProfile, createProfile, exportConfigJson, importConfigJson,
-    uiTheme, previewMode,
+    uiTheme, previewMode, updateSettings, updateState, setUpdatePreferences,
+    checkForUpdates, installAvailableUpdate, dismissUpdateBanner, skipUpdateVersion,
   ]);
 
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;

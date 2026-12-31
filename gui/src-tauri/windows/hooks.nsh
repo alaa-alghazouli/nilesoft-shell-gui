@@ -2,7 +2,41 @@
 ; Installs Nilesoft Shell (shell.dll, shell.exe, imports/) alongside Studio in $INSTDIR
 ; (per-machine under Program Files so users cannot accidentally move or delete them).
 
+!include "LogicLib.nsh"
+!include "WinMessages.nsh"
+
+Var IsAppUpdate
+
 !macro NSIS_HOOK_PREINSTALL
+  ; Detect whether this is an upgrade over an existing installation
+  StrCpy $IsAppUpdate "0"
+  ReadRegStr $R0 SHCTX "${UNINSTKEY}" "UninstallString"
+  ${If} $R0 != ""
+    StrCpy $IsAppUpdate "1"
+  ${ElseIf} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+    StrCpy $IsAppUpdate "1"
+  ${EndIf}
+
+  ; When updating an existing installation, show "Update" wording instead of "Install"
+  ${If} $IsAppUpdate == "1"
+    IfSilent nss_update_ui_pre_done 0
+      SendMessage $HWNDPARENT ${WM_SETTEXT} 0 "STR:${PRODUCTNAME} Update"
+      GetDlgItem $R1 $HWNDPARENT 1
+      ${If} $R1 != 0
+        SendMessage $R1 ${WM_SETTEXT} 0 "STR:Update"
+      ${EndIf}
+      GetDlgItem $R1 $HWNDPARENT 1037
+      ${If} $R1 != 0
+        SendMessage $R1 ${WM_SETTEXT} 0 "STR:Updating ${PRODUCTNAME}"
+      ${EndIf}
+      GetDlgItem $R1 $HWNDPARENT 1038
+      ${If} $R1 != 0
+        SendMessage $R1 ${WM_SETTEXT} 0 "STR:Please wait while ${PRODUCTNAME} is being updated."
+      ${EndIf}
+    nss_update_ui_pre_done:
+    DetailPrint "Updating existing ${PRODUCTNAME} installation..."
+  ${EndIf}
+
   ; Preserve existing user shell.nss across upgrades
   IfFileExists "$INSTDIR\shell.nss" 0 nss_pre_done
     CopyFiles /SILENT "$INSTDIR\shell.nss" "$TEMP\nilesoft-shell-studio-shell.nss.bak"
@@ -31,6 +65,20 @@
   nsExec::ExecToLog 'icacls "$INSTDIR\imports\custom" /grant *S-1-5-32-545:(OI)(CI)M /T /C'
   nsExec::ExecToLog 'icacls "$INSTDIR\.studio" /grant *S-1-5-32-545:(OI)(CI)M /T /C'
   nsExec::ExecToLog 'icacls "$INSTDIR\.backups" /grant *S-1-5-32-545:(OI)(CI)M /T /C'
+
+  ; Reflect completed update wording when upgrading an existing install
+  ${If} $IsAppUpdate == "1"
+    IfSilent nss_update_ui_post_done 0
+      GetDlgItem $R1 $HWNDPARENT 1037
+      ${If} $R1 != 0
+        SendMessage $R1 ${WM_SETTEXT} 0 "STR:Update Complete"
+      ${EndIf}
+      GetDlgItem $R1 $HWNDPARENT 1038
+      ${If} $R1 != 0
+        SendMessage $R1 ${WM_SETTEXT} 0 "STR:${PRODUCTNAME} has been updated successfully."
+      ${EndIf}
+    nss_update_ui_post_done:
+  ${EndIf}
 
   ; Leave Windows Explorer and default context menus untouched on install.
   ; Users can enable and customize Nilesoft Shell from Nilesoft Shell Studio when ready.
