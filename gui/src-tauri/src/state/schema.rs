@@ -794,11 +794,11 @@ impl Default for GuiConfig {
                     color: None,
                     opacity: None,
                     radius: None,
-                    padding: Some([0, 0, 0, 0]),
+                    padding: None,
                 },
                 shadow: ShadowThemeConfig {
                     enabled: true,
-                    size: 8,
+                    size: 3,
                     color: None,
                     opacity: None,
                     offset: None,

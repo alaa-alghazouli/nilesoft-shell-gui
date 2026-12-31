@@ -135,10 +135,10 @@ Var IsAppUpdate
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
-  ; Cleanly unregister COM handlers before removing files
+  ; Cleanly unregister COM handlers and Win11 TreatAs override before removing files
   IfFileExists "$INSTDIR\shell.exe" 0 nss_uninst_done
     DetailPrint "Unregistering Nilesoft Shell..."
-    nsExec::ExecToLog '"$INSTDIR\shell.exe" -unregister -silent'
+    nsExec::ExecToLog '"$INSTDIR\shell.exe" -unregister -treat-off -silent'
   nss_uninst_done:
 
   ; Always remove leftover temp update artifacts and orphaned staging files

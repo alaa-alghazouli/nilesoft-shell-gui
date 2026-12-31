@@ -560,9 +560,15 @@ BOOL WINAPI NtUserTrackPopupMenu(HMENU hMenu, uint32_t uFlags, int x, int y, HWN
 				// is injected from explorer
 				if(!_initializer.Status.Loaded)
 				{
-					if(_initializer.has_error() || has_inited)
+					if(_initializer.has_error(true) || has_inited)
 						__leave; //goto skip;
 					_initializer.init();
+				}
+				else if(!has_inited && _initializer.config_has_changed())
+				{
+					_initializer.Status.Refresh = true;
+					if(!_initializer.query(1))
+						__leave;
 				}
 
 				auto ctx = ContextMenu::CreateAndInitialize(hWnd, hMenu, { x, y }, _loader.explorer, _loader.contextmenuhandler);

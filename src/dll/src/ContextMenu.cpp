@@ -2070,6 +2070,23 @@ namespace Nilesoft
 				text_color = _theme.text.color.nor_dis;
 			}
 
+			auto it_wnd = _map.find(current.hWnd);
+			const bool has_layer = bool(composition) && it_wnd != _map.end() && it_wnd->second.layer.handle != nullptr;
+			auto fill_item_bg = [&](const Rect &r)
+			{
+				if(!composition)
+					dc.fill_rect(r, _hbackground);
+				else if(has_layer)
+					dc.fill_rect(r, dc.stock_brush(BLACK_BRUSH));
+				else
+				{
+					Color fallback = _theme.background.color;
+					if(fallback.a == 0)
+						fallback.a = _theme.background.opacity > 0 ? _theme.background.opacity : 0xFF;
+					draw_rect(&dc, r.point(), r.size(), fallback);
+				}
+			};
+
 			if(di->itemID == MF_NOITEM)
 			{
 				auto rect = *rc;
@@ -2079,7 +2096,7 @@ namespace Nilesoft
 				rect.top += _theme.separator.margin.top;
 				rect.bottom = rect.top + _theme.separator.size;
 				//draw_rect(&dc, rc->point(), rc->size(), _theme.background.color);
-				dc.fill_rect(*rc, composition ? dc.stock_brush(BLACK_BRUSH) : _hbackground);
+				fill_item_bg(*rc);
 				draw_rect(&dc, rect.point(), { rect.width(), _theme.separator.size }, _theme.separator.color);
 				return 1;
 			}
@@ -2131,7 +2148,7 @@ namespace Nilesoft
 				dc.set_back_mode(true);
 				dc.set_back(back_color);
 				dc.set_text(text_color);
-				dc.fill_rect(di->rcItem, composition ? dc.stock_brush(BLACK_BRUSH) : _hbackground);
+				fill_item_bg(di->rcItem);
 
 				lret = msg.invoke();
 
@@ -2146,7 +2163,7 @@ namespace Nilesoft
 			{
 				mii->index = MENU::get_index(hMenu, mii->wID);
 				::GetMenuItemRect(0, hMenu, mii->index, &mii->rect);
-				dc.fill_rect(di->rcItem, composition ? dc.stock_brush(BLACK_BRUSH) : _hbackground);
+				fill_item_bg(di->rcItem);
 			}
 			else
 			{
@@ -2156,7 +2173,7 @@ namespace Nilesoft
 					return true;
 				}
 				
-				dc.fill_rect(di->rcItem, composition ? dc.stock_brush(BLACK_BRUSH) : _hbackground);
+				fill_item_bg(di->rcItem);
 			}
 
 			if(!(state.disabled && is_static_or_label))
@@ -2820,17 +2837,42 @@ namespace Nilesoft
 
 							auto get_bk_clr = [&](Color &clr, int iPartId, int iStateId, int x = -1, int y = -1, int size = 9)->bool
 							{
-								DC dc = hwnd.owner;
+								DC dc_win = hwnd.owner;
+								DC dc_mem(dc_win.CreateCompatibleDC(), 1);
+								if(!dc_mem)
+									return false;
+								uint8_t *bits = nullptr;
+								auto_gdi<HBITMAP> hbmp(dc_win.CreateDIBSection(size, size, &bits));
+								if(!hbmp || !bits)
+									return false;
+								// Pre-fill with a sentinel color so unpainted/transparent UxTheme regions
+								// do not overwrite the seeded Windows 11 colors with pure black (0x000000).
+								const uint32_t sentinel_bgra = 0x00FE00FDu; // B=0xFD, G=0x00, R=0xFE
+								const COLORREF sentinel_rgb = RGB(0xFE, 0x00, 0xFD);
+								auto *px_buf = reinterpret_cast<uint32_t *>(bits);
+								for(int i = 0; i < size * size; i++)
+									px_buf[i] = sentinel_bgra;
+
+								dc_mem.select_bitmap(hbmp.get());
 								RECT rc = { 0, 0, size, size };
-								auto res = ::DrawThemeBackground(_hTheme, dc, iPartId, iStateId, &rc, nullptr);
+								auto res = ::DrawThemeBackground(_hTheme, dc_mem, iPartId, iStateId, &rc, nullptr);
+								bool ok = false;
 								if(SUCCEEDED(res))
 								{
-									x = x < 0 ? size / 2 : x;
-									y = y < 0 ? size / 2 : y;
-									clr.from(dc.get_pixel(x, y), 100);
-									return true;
+									int px = x < 0 ? size / 2 : x;
+									int py = y < 0 ? size / 2 : y;
+									if(px >= 0 && px < size && py >= 0 && py < size)
+									{
+										COLORREF sample = ::GetPixel(dc_mem, px, py);
+										if(sample != CLR_INVALID && (sample & 0x00FFFFFFu) != (sentinel_rgb & 0x00FFFFFFu))
+										{
+											clr.from(sample, 100);
+											ok = true;
+										}
+									}
 								}
-								return false;
+								dc_mem.reset_bitmap();
+								return ok;
 							};
 
 							auto get_clr = [&](Color &clr, int iPartId, int iStateId, int iPropId)->bool
@@ -5297,7 +5339,7 @@ namespace Nilesoft
 
 		void ContextMenu::UpdateLayered(WND *wnd, bool update_blurry)
 		{
-			if(!wnd) return;
+			if(!wnd || wnd->width <= 0 || wnd->height <= 0) return;
 
 			int margin = 50;
 
@@ -5312,35 +5354,37 @@ namespace Nilesoft
 				DC dc_layer(dc.CreateCompatibleDC(), 1);
 				dc_layer.select_bitmap(wnd->layer.hbitmap);
 
+				POINT ptDst = { wnd->x - margin, wnd->y - margin };
 				POINT ptZero{ };
 				// use the source image's alpha channel for blending
 				BLENDFUNCTION blend{ AC_SRC_OVER , 0, 0xFF, AC_SRC_ALPHA };
 				// paint the window (in the right location) with the alpha-blended bitmap
-				::UpdateLayeredWindow(wnd->layer.handle, nullptr, nullptr, &size, dc_layer, &ptZero, 0x000000, &blend, ULW_ALPHA);
+				::UpdateLayeredWindow(wnd->layer.handle, nullptr, &ptDst, &size, dc_layer, &ptZero, 0x000000, &blend, ULW_ALPHA);
 				dc_layer.restore_bitmap();
 			}
 
 			if(wnd->blurry.handle)
 			{
+				auto border = _theme.border.size;
+				auto bw = std::max<long>(1, wnd->width - border - border);
+				auto bh = std::max<long>(1, wnd->height - border - border);
+
 				if(update_blurry)
 				{
 					auto flags = SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOREDRAW | SWP_NOACTIVATE | SWP_SHOWWINDOW;
-					SetWindowPos(wnd->blurry.handle, nullptr, wnd->x, wnd->y, wnd->width, wnd->height, flags);
+					::SetWindowPos(wnd->blurry.handle, nullptr, wnd->x + border, wnd->y + border, bw, bh, flags);
 				}
 
 				if(_theme.border.radius > 0)
 				{
-					auto border = _theme.border.size;
-					auto w = wnd->width - border - border;
-					auto h = wnd->height - border - border;
-					wnd->Regoin(wnd->blurry.handle, 0, 0, w + 1, h + 1, int(_theme.border.radius / 1.5));
+					wnd->Regoin(wnd->blurry.handle, 0, 0, bw + 1, bh + 1, int(_theme.border.radius / 1.5));
 				}
 			}
 		}
 
 		bool ContextMenu::CreateLayer(WND *wnd)
 		{
-			if(!wnd || !wnd->ctx) return false;
+			if(!wnd || !wnd->ctx || wnd->width <= 0 || wnd->height <= 0) return false;
 
 			DWM dwm;
 			auto layer = &wnd->layer;
@@ -5353,8 +5397,10 @@ namespace Nilesoft
 				wnd->height + margin + margin
 			};
 
-			auto w = wnd->width - border - border;
-			auto h = wnd->height - border - border;
+			auto w = std::max<long>(1, wnd->width - border - border);
+			auto h = std::max<long>(1, wnd->height - border - border);
+
+			HWND hOwner = ::IsWindow(hwnd.focus) ? hwnd.focus : (::IsWindow(hwnd.owner) ? hwnd.owner : nullptr);
 
 			// Blurry is not useful in high contrast mode
 			if(composition &&
@@ -5368,8 +5414,8 @@ namespace Nilesoft
 				"ForceEffectMode"=dword:00000002
 				*/
 
-				//blurry->create(wnd->x + border - 1, wnd->y + border - 1, w + 2, h + 2, hwnd.focus, WS_EX_COMPOSITED);
-				blurry->create(wnd->x + border, wnd->y + border, w, h, hwnd.focus, WS_EX_COMPOSITED /*| WS_EX_NOREDIRECTIONBITMAP*/);
+				//blurry->create(wnd->x + border - 1, wnd->y + border - 1, w + 2, h + 2, hOwner, WS_EX_COMPOSITED);
+				blurry->create(wnd->x + border, wnd->y + border, w, h, hOwner, WS_EX_COMPOSITED /*| WS_EX_NOREDIRECTIONBITMAP*/);
 				if(blurry->handle)
 				{
 					AccentPolicy accent(blurry->handle);
@@ -5399,7 +5445,7 @@ namespace Nilesoft
 						accent.state = accent.AcrylicBlurBehind;
 						accent.flags = accent.Luminosity;
 						if(_theme.border.radius > 0)
-							accent.flags |=accent.AllowSetWindowRgn;
+							accent.flags |= accent.AllowSetWindowRgn;
 
 						if(tintColor == 0)
 							tintColor = 0x01000000;
@@ -5415,7 +5461,7 @@ namespace Nilesoft
 				}
 			}
 
-			layer->create(wnd->x - margin, wnd->y - margin, size.cx, size.cy, hwnd.focus, WS_EX_LAYERED);
+			layer->create(wnd->x - margin, wnd->y - margin, size.cx, size.cy, hOwner, WS_EX_LAYERED);
 			UpdateLayered(wnd, false);
 			return wnd->show_layers();
 		}
@@ -5543,7 +5589,6 @@ namespace Nilesoft
 			::timeEndPeriod(ms_granularity);
 		}
 		int bbb = 0;
-		int ixi = 0;
 		LRESULT __stdcall ContextMenu::MenuSubClassProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
 														[[maybe_unused]] UINT_PTR uIdSubclass,
 														DWORD_PTR dwRefData)
@@ -5566,7 +5611,6 @@ namespace Nilesoft
 
 			if(!wnd->hdc)
 			{
-				ixi = 0;
 				wnd->hdc = ::GetWindowDC(hWnd);
 			}
 
@@ -5691,6 +5735,9 @@ namespace Nilesoft
 						}
 
 						auto bz = theme->pow(theme->border.size);
+						bool size_changed = false;
+						bool pos_changed = false;
+
 						if(!flags.has(SWP_NOSIZE))
 						{
 							// remove fixed frame
@@ -5705,32 +5752,16 @@ namespace Nilesoft
 								wnd->has_scroll = true;
 								wp->cy -= ctx->dpi(10);
 							}
-							/*else
-							{
-								auto hMenu = (HMENU)::SendMessageW(hWnd, MN_GETHMENU, 0, 0);
-								if(::IsMenu(hMenu))
-								{
-									auto menu = ctx->_menus[hMenu];
-									if(menu.popup_height)
-									{
-										wnd->has_scroll = true;
-									}
-								}
-							}*/
+
+							auto old_width = wnd->width;
 							auto old_height = wnd->height;
-							//auto old_y = wnd->y;
 
 							wnd->width = wp->cx;
 							wnd->height = wp->cy;
-
-							if(old_height > 0 && old_height != wp->cy)
-								ctx->UpdateLayered(wnd, true);
-
-							//if(wp->cy > 450)
-								//wp->cy += 16;
-							
+							size_changed = (old_width != wp->cx || old_height != wp->cy);
 						}
-						else if(!flags.has(SWP_NOMOVE))
+
+						if(!flags.has(SWP_NOMOVE))
 						{
 							if(ctx->_level.size() == 1)
 							{
@@ -5776,44 +5807,30 @@ namespace Nilesoft
 							{
 								wp->y = (ctx->_rcMonitor.height() - wnd->height) / 2;
 							}
-							else if((wnd->height + 100) > (ctx->_rcMonitor.height() / 2))
-							{
-								//wp->y -= 50;
-							}
-							else if((wp->y + wnd->height) > (ctx->_rcMonitor.height() - ctx->dpi(40)))
-							{
-								//wp->y -= ctx->dpi(40);
-								//wp->y /= 2;
-								//(y(237)+ cy(1227)) /2
-							}
 
-							//_log.write(L"y(%d), cy(%d)\r\n", wp->y , wnd->height);
-
+							pos_changed = (wnd->x != wp->x || wnd->y != wp->y);
 							wnd->x = wp->x;
 							wnd->y = wp->y;
+						}
 
-							if(!wnd->layer.handle)
+						if(!wnd->layer.handle && wnd->width > 0 && wnd->height > 0 && (!flags.has(SWP_NOMOVE) || !flags.has(SWP_NOSIZE)))
+						{
+							if(!ctx->composition)
 							{
-								// fixme
-								if(!ctx->composition)
-									//if(!theme->transparent)
-										//if(theme->background.effect == 0)
+								auto border = theme->border.size;
+								if(border > 0 || theme->border.radius > 0)
 								{
-									//int sh = theme->border.radius ? 1 : 0;
-									auto border = theme->border.size;
-									if(border > 0 || theme->border.radius > 0)
-									{
-										wnd->Regoin(hWnd, border, border,
-													1 + wnd->width - border,
-													1 + wnd->height - border,
-													theme->border.radius);
-									}
+									wnd->Regoin(hWnd, border, border,
+												1 + wnd->width - border,
+												1 + wnd->height - border,
+												theme->border.radius);
 								}
-
-								//if(IsWindowVisible(hWnd))
-								// load layer when window is not visible
-								ctx->CreateLayer(wnd);
 							}
+							ctx->CreateLayer(wnd);
+						}
+						else if(wnd->layer.handle && (size_changed || pos_changed))
+						{
+							ctx->UpdateLayered(wnd, true);
 						}
 					}
 					//lret = ::DefSubclassProc(hWnd, uMsg, wParam, lParam);
@@ -5879,35 +5896,26 @@ namespace Nilesoft
 					return lret;
 				case WM_ERASEBKGND:
 				{
-					if(++ixi == 0)
+					// Background is painted by wnd->layer (when composition is enabled) or item draw fallback.
+					if(ctx->composition && !wnd->layer.handle)
 					{
 						Rect r = hWnd;
-						D2D d2d;
-						
-						d2d.begin(wnd->hdc, { 0, 0, r.width(), r.height() });
-						
-						//auto z = (float)theme->border.size*2;
-						D2D1_RECT_F rect = { 0.0f, 0.0f, float(r.width()), float(r.height()) };
-
-						//d2d.render->SetDpi(96.f, 96.f);
-						d2d.render->SetTransform(D2D1::Matrix3x2F::Identity());
-						//d2d.render->Clear(D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.f));
-						if(theme->border.radius > 0)
+						if(r.width() > 0 && r.height() > 0)
 						{
-							d2d.render->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
-							auto radius = float(theme->border.radius);
-							d2d.brush->SetColor(theme->background.color);
-							d2d.render->FillRoundedRectangle({ rect, radius, radius }, d2d.brush);
+							Color fallback = theme->background.color;
+							if(fallback.a == 0)
+								fallback.a = theme->background.opacity > 0 ? theme->background.opacity : 0xFF;
+							DC dc(wnd->hdc);
+							ContextMenu::draw_rect(&dc, { 0, 0 }, r.size(), fallback);
 						}
-						else
-						{
-							d2d.brush->SetColor(theme->background.color);
-							d2d.render->FillRectangle(rect, d2d.brush);
-						}
-						d2d.end(true);
+					}
+					else if(!ctx->composition)
+					{
+						Rect r = hWnd;
+						if(r.width() > 0 && r.height() > 0 && ctx->_hbackground)
+							::FillRect(wnd->hdc, &r, ctx->_hbackground);
 					}
 					lret = TRUE;
-					//lret = ::DefSubclassProc(hWnd, uMsg, wParam, lParam);
 					return lret;
 				}
 				case WM_SETCURSOR:

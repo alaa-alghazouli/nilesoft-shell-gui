@@ -128,6 +128,7 @@ namespace Nilesoft
 				Status.Error = false;
 				Status.Refresh = false;
 				Status.Disabled = false;
+				config_has_changed();
 
 				//::SHChange_Notify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
 				return true;
@@ -194,25 +195,46 @@ namespace Nilesoft
 		}
 
 		//determine config file changed
+		static uint64_t get_file_write_time(const wchar_t *path)
+		{
+			if(!path || !path[0])
+				return 0;
+			auto_handle hFile = ::CreateFileW(path, GENERIC_READ,
+											  FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+											  nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+			if(!hFile)
+				return 0;
+			FILETIME ft_lastWriteTime{};
+			if(::GetFileTime(hFile, nullptr, nullptr, &ft_lastWriteTime))
+			{
+				ULARGE_INTEGER uli{};
+				uli.LowPart = ft_lastWriteTime.dwLowDateTime;
+				uli.HighPart = ft_lastWriteTime.dwHighDateTime;
+				return uli.QuadPart;
+			}
+			return 0;
+		}
+
 		bool Initializer::config_has_changed()
 		{
 			bool res = false;
 			try
 			{
-				auto_handle hConfig = ::CreateFileW(application.Config, GENERIC_READ, FILE_SHARE_READ,
-													nullptr, OPEN_EXISTING, 0, nullptr);
-				if(hConfig)
+				auto cfg_time = get_file_write_time(application.Config);
+				if(cfg_time != 0 && cfg_time != _last_write_time)
 				{
-					FILETIME ft_lastWriteTime{};
-					auto last_write_time = reinterpret_cast<uintptr_t *>(&ft_lastWriteTime);
-					if(::GetFileTime(hConfig, nullptr, nullptr, &ft_lastWriteTime) && *last_write_time != 0)
-					{
-						if(*last_write_time != _last_write_time)
-						{
-							res = _last_write_time > 0;
-							_last_write_time = *last_write_time;
-						}
-					}
+					if(_last_write_time > 0)
+						res = true;
+					_last_write_time = cfg_time;
+				}
+
+				string theme_path = Path::Combine(application.Dirctory, L"imports\\gui\\theme.nss").move();
+				auto theme_time = get_file_write_time(theme_path);
+				if(theme_time != 0 && theme_time != _last_theme_write_time)
+				{
+					if(_last_theme_write_time > 0)
+						res = true;
+					_last_theme_write_time = theme_time;
 				}
 			}
 			catch(...)

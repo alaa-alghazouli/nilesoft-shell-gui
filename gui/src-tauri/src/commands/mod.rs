@@ -163,13 +163,22 @@ pub async fn write_asset_file(
 
 #[tauri::command]
 pub async fn run_shell_cli(
+    window: tauri::WebviewWindow,
     shell_dir: Option<String>,
     args: Vec<String>,
     elevate: bool,
 ) -> Result<CliResult, String> {
+    #[cfg(windows)]
+    let parent_hwnd: Option<isize> = window.hwnd().ok().map(|h| h.0 as isize);
+    #[cfg(not(windows))]
+    let parent_hwnd: Option<isize> = {
+        let _ = window;
+        None
+    };
+
     run_blocking(move || {
         let dir = resolve_dir(shell_dir)?;
-        win::run_shell_cli(&dir, &args, elevate)
+        win::run_shell_cli(&dir, &args, elevate, parent_hwnd)
     })
     .await?
 }

@@ -225,7 +225,8 @@ mod tests {
         assert!(a.files["imports/gui/theme.nss"].contains("name = \"system\""));
         assert!(a.files["imports/gui/theme.nss"].contains("opacity = 100"));
         assert!(a.files["imports/gui/theme.nss"].contains("effect = 0"));
-        assert!(a.files["imports/gui/theme.nss"].contains("padding = 0"));
+        assert!(!a.files["imports/gui/theme.nss"].contains("padding = 0"));
+        assert!(a.files["imports/gui/theme.nss"].contains("size = 3"));
         assert!(!a.files["imports/gui/modify.nss"].contains("modify("));
         assert!(!a.files["imports/gui/menus.nss"].contains("menu("));
         assert!(!a.files["imports/gui/menus.nss"].contains("item("));

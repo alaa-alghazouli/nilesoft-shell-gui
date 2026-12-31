@@ -49,7 +49,13 @@ theme
 \t}
 \tborder
 \t{
-\t\tpadding = 0
+\t\tenabled = true
+\t\tsize = 1
+\t}
+\tshadow
+\t{
+\t\tenabled = true
+\t\tsize = 3
 \t}
 }
 """

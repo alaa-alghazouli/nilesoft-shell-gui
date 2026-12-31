@@ -132,20 +132,52 @@ pub fn atomic_write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
         file.sync_all()?;
         Ok(())
     })();
+
+    let write_direct_with_retry = || -> Result<(), String> {
+        let mut last_err = String::new();
+        for attempt in 0..5 {
+            match fs::write(path, bytes) {
+                Ok(()) => return Ok(()),
+                Err(we) => {
+                    last_err = format!("Failed to write '{}': {we}", path.display());
+                    if attempt < 4 {
+                        std::thread::sleep(std::time::Duration::from_millis(40 * (attempt + 1)));
+                    }
+                }
+            }
+        }
+        Err(last_err)
+    };
+
     match write_res {
         Ok(()) => {
-            if let Err(e) = fs::rename(&tmp, path) {
-                let _ = fs::remove_file(&tmp);
-                return Err(format!("Failed to replace '{}': {e}", path.display()));
+            let mut last_err = None;
+            for attempt in 0..5 {
+                match fs::rename(&tmp, path) {
+                    Ok(()) => return Ok(()),
+                    Err(e) => {
+                        last_err = Some(e);
+                        if attempt < 4 {
+                            std::thread::sleep(std::time::Duration::from_millis(40 * (attempt + 1)));
+                        }
+                    }
+                }
             }
-            Ok(())
+            let _ = fs::remove_file(&tmp);
+            // Fall back to direct write if target is briefly locked or parent disallows replace.
+            write_direct_with_retry().map_err(|_| {
+                format!(
+                    "Failed to replace '{}': {}",
+                    path.display(),
+                    last_err.map(|e| e.to_string()).unwrap_or_default()
+                )
+            })
         }
         // In per-machine Program Files installs, Users have Modify access on shell.nss
         // itself while the parent install directory stays protected from creating new files.
         Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
             let _ = fs::remove_file(&tmp);
-            fs::write(path, bytes)
-                .map_err(|we| format!("Failed to write '{}': {we}", path.display()))
+            write_direct_with_retry()
         }
         Err(e) => {
             let _ = fs::remove_file(&tmp);

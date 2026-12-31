@@ -215,33 +215,19 @@ namespace Nilesoft
 			{
 				if(!visible_layers)
 				{
-					// SWP_NOOWNERZORDER = Does not change the owner window's position in the Z order. 
-					// SWP_NOZORDER = Retains the current Z order (ignores the hWndInsertAfter parameter). 
-					// | SWP_NOSENDCHANGING | SWP_NOCOPYBITS | SWP_NOREDRAW
-					auto flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOREDRAW | SWP_NOACTIVATE | SWP_SHOWWINDOW;
-
-					auto hWinPosInfo = ::BeginDeferWindowPos((layer.handle != nullptr) + (blurry.handle != nullptr));
-					if(hWinPosInfo)
+					// Enforce strict Z-order: menu handle above layer above blurry backdrop.
+					auto flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER | SWP_NOREDRAW | SWP_NOACTIVATE | SWP_SHOWWINDOW;
+					::SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, flags);
+					if(layer.handle)
 					{
-						if(layer.handle)
-						{
-							hWinPosInfo = ::DeferWindowPos(hWinPosInfo, layer.handle, nullptr, 0, 0, 0, 0, flags);
-							layer.visible = true;
-						}
-
-						if(blurry.handle)
-						{
-							hWinPosInfo = ::DeferWindowPos(hWinPosInfo, blurry.handle, nullptr, 0, 0, 0, 0, flags);
-							blurry.visible = true;
-						}
-
-						if(hWinPosInfo)
-							::EndDeferWindowPos(hWinPosInfo);
-
-						::SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER |SWP_NOREDRAW | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-						//::ShowWindowAsync(handle, SW_HIDE);
+						::SetWindowPos(layer.handle, handle, 0, 0, 0, 0, flags);
+						layer.visible = true;
 					}
-
+					if(blurry.handle)
+					{
+						::SetWindowPos(blurry.handle, layer.handle ? layer.handle : handle, 0, 0, 0, 0, flags);
+						blurry.visible = true;
+					}
 					visible_layers = layer.visible || blurry.visible;
 				}
 				return visible_layers;
@@ -271,8 +257,10 @@ namespace Nilesoft
 
 				if(hRegion)
 				{
-					ret = ::SetWindowRgn(hWnd, hRegion, 0);
-					::DeleteObject(hRegion);
+					ret = ::SetWindowRgn(hWnd, hRegion, 0) != 0;
+					// After a successful SetWindowRgn, the system owns hRegion and must not delete it.
+					if(!ret)
+						::DeleteObject(hRegion);
 				}
 				return ret;
 			}

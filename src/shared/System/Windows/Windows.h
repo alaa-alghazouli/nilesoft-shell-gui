@@ -387,38 +387,76 @@ namespace Nilesoft
 			{
 				uint32_t res = 0;
 				auto v = &Version::Instance();
+				wchar_t win_path[MAX_PATH]{};
+				std::ignore = ::GetWindowsDirectoryW(win_path, MAX_PATH);
+				string explorer_exe = win_path;
+				if(!explorer_exe.empty() && !explorer_exe.ends_with(L"\\"))
+					explorer_exe += L"\\";
+				explorer_exe += L"explorer.exe";
+
 				if (!v->Is64BitProcess() && v->Is64Bit())
 				{
-					wchar_t win_path[MAX_PATH]{};
-					std::ignore = ::GetWindowsDirectoryW(win_path, MAX_PATH);
-
 					wchar_t sys_path[MAX_PATH]{};
 					std::ignore = ::GetSystemDirectoryW(sys_path, MAX_PATH);
 
 					string params, cmd = sys_path;
-					cmd +=  L"\\cmd.exe";
-					params.format(L"/c taskkill /f /im explorer.exe && start %s\\explorer", win_path);
-					::ShellExecuteW(nullptr, nullptr, cmd, params, nullptr, SW_HIDE);
-					//WinExec("taskkill /f /im explorer.exe && start explorer.exe", SW_HIDE);
-					return res > 0;
+					cmd += L"\\cmd.exe";
+					params.format(L"/c taskkill /f /im explorer.exe >nul 2>&1 & start \"\" \"%s\"", explorer_exe.c_str());
+					auto exec_res = ::ShellExecuteW(nullptr, L"open", cmd, params, nullptr, SW_HIDE);
+					return reinterpret_cast<INT_PTR>(exec_res) > 32;
 				}
 
+				std::vector<DWORD> pids;
 				for(auto &process : Nilesoft::Diagnostics::Process::EnumInfo())
 				{
-					if(process.th32ProcessID)
+					if(process.th32ProcessID && string::Equals(process.szExeFile, L"explorer.exe"))
 					{
-						if(string::Equals(process.szExeFile, L"explorer.exe"))
-						{
-							if(auto hProcess = ::OpenProcess(PROCESS_TERMINATE, FALSE,
-															 process.th32ProcessID); hProcess)
-							{
-								res += ::TerminateProcess(hProcess, 0);
-								::CloseHandle(hProcess);
-							}
-						}
+						pids.push_back(process.th32ProcessID);
 					}
 				}
-				return res > 0;
+
+				if(pids.empty())
+				{
+					auto exec_res = ::ShellExecuteW(nullptr, L"open", explorer_exe, nullptr, nullptr, SW_SHOWNORMAL);
+					return reinterpret_cast<INT_PTR>(exec_res) > 32;
+				}
+
+				for(auto pid : pids)
+				{
+					if(auto hProcess = ::OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, FALSE, pid); hProcess)
+					{
+						if(::TerminateProcess(hProcess, 0))
+						{
+							::WaitForSingleObject(hProcess, 3000);
+							res++;
+						}
+						::CloseHandle(hProcess);
+					}
+				}
+
+				if(res == 0)
+					return false;
+
+				// Give Windows AutoRestartShell a short window to bring the taskbar back;
+				// if it does not come back (e.g. AutoRestartShell=0), relaunch explorer.exe explicitly.
+				bool respawned = false;
+				for(int i = 0; i < 25; i++)
+				{
+					::Sleep(100);
+					if(Window::FindTaskbar() != nullptr)
+					{
+						respawned = true;
+						break;
+					}
+				}
+
+				if(!respawned)
+				{
+					auto exec_res = ::ShellExecuteW(nullptr, L"open", explorer_exe, nullptr, nullptr, SW_SHOWNORMAL);
+					respawned = reinterpret_cast<INT_PTR>(exec_res) > 32;
+				}
+
+				return respawned || res > 0;
 			}
 
 			static bool Restart0()

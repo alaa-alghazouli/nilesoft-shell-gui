@@ -56,11 +56,11 @@ export function createDefaultTheme(): ThemeConfig {
       color: null,
       opacity: null,
       radius: null,
-      padding: [0, 0, 0, 0],
+      padding: null,
     },
     shadow: {
       enabled: true,
-      size: 10,
+      size: 3,
       color: null,
       opacity: null,
       offset: null,

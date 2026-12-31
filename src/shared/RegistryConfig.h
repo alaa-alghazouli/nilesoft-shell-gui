@@ -197,27 +197,26 @@ namespace Nilesoft
 				int ret = 0;
 
 				ret += Registry::DeleteSubKey(HKCR, L"CLSID\\" CLS_FolderExtensions);
+				ret += Registry::DeleteSubKey(HKCU, L"Software\\Classes\\CLSID\\" CLS_FolderExtensions);
+				ret += Registry::DeleteSubKey(HKLM, L"SOFTWARE\\Classes\\CLSID\\" CLS_FolderExtensions);
 				ret += Registry::DeleteSubKey(HKLM, HKLM_DRIVE_FolderExtensions);
 
 				ret += Registry::DeleteSubKey(HKLM, HKLM_ICONOVERLAY);
-				// unregister COM-object Delete the HKCR\CLSID\{<CLSID>} key.
+				// unregister COM-object Delete the CLSID keys across HKCR/HKCU/HKLM.
 				ret += Registry::DeleteSubKey(HKCR, L"CLSID\\" CLS_IconOverlay);
+				ret += Registry::DeleteSubKey(HKCU, L"Software\\Classes\\CLSID\\" CLS_IconOverlay);
+				ret += Registry::DeleteSubKey(HKLM, L"SOFTWARE\\Classes\\CLSID\\" CLS_IconOverlay);
 
 				ret += Registry::DeleteKeyValue(HKLM, HKLM_APPROVED, CLS_ContextMenu);
-				// unregister COM-object Delete the HKCR\CLSID\{<CLSID>} key.
 				ret += Registry::DeleteSubKey(HKCR, L"CLSID\\" CLS_ContextMenu);
+				ret += Registry::DeleteSubKey(HKCU, L"Software\\Classes\\CLSID\\" CLS_ContextMenu);
+				ret += Registry::DeleteSubKey(HKLM, L"SOFTWARE\\Classes\\CLSID\\" CLS_ContextMenu);
 				ret += RegisterContextMenuHandler(false);
 
-				/*if(Windows::Version::Instance().IsWindows11OrGreater())
-				{
-					string key_treatas;
-					key_treatas.format(L"CLSID\\%s\\TreatAs", string::ToString(IID_FileExplorerContextMenu, 2).c_str());
-					Registry::DeleteSubKey(HKCR, key_treatas);
-				}
-				*/
 				Registry::DeleteSubKey(HKCR, L".nss");
+				Registry::DeleteSubKey(HKCU, L"Software\\Classes\\.nss");
 
-				return ret > 0;// == 5;
+				return ret > 0 || !IsRegistered();
 			}
 
 			// NOTE: The function add or removes the {{<CLSID>}} key under

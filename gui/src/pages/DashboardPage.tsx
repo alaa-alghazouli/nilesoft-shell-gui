@@ -68,7 +68,7 @@ export function DashboardPage() {
       const verifyError = res.success && opts?.verify ? opts.verify(after) : null;
       if (!res.success || verifyError) {
         notify(
-          verifyError || res.stderr || res.stdout || `${label} did not complete. Make sure you approve the Administrator prompt.`,
+          (!res.success && res.stderr) || verifyError || res.stdout || `${label} did not complete.`,
           'error',
         );
         return;

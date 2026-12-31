@@ -273,7 +273,11 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
   const restartExplorerNow = useCallback(async () => {
     setRestartingExplorer(true);
     try {
-      const res = await backend.runShellCli(['-restart', '-silent'], false, configRef.current.shellInstallDir);
+      let res = await backend.runShellCli(['-restart', '-silent'], false, configRef.current.shellInstallDir);
+      // If unelevated restart failed (e.g. an Explorer process is elevated), retry elevated with real HWND.
+      if (!res.success && !systemStatus?.isElevated) {
+        res = await backend.runShellCli(['-restart', '-silent'], true, configRef.current.shellInstallDir);
+      }
       if (res.success) {
         setExplorerRestart(null);
         await refreshSystem();
@@ -286,7 +290,7 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setRestartingExplorer(false);
     }
-  }, [notify, refreshSystem]);
+  }, [notify, refreshSystem, systemStatus?.isElevated]);
 
   const openRestoreDefaultDialog = useCallback(() => {
     setRestoreDefaultOpen(true);
@@ -342,9 +346,11 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
         if (after?.com.contextMenu) remaining.push('Right-Click Menu');
         if (after?.com.folderExtensions) remaining.push('Drive Support');
         if (after?.com.win11ClassicOverride) remaining.push('Win11 Full Menu override');
-        const detail = remaining.length
-          ? `Still active: ${remaining.join(', ')}. Make sure you approve the Administrator (UAC) prompt.`
-          : (res.stderr || res.stdout || 'Administrator permission was declined or failed.');
+        const detail = !res.success && res.stderr
+          ? res.stderr
+          : remaining.length
+            ? `Still active: ${remaining.join(', ')}. Restart Windows Explorer or retry.`
+            : (res.stdout || 'Administrator permission was declined or failed.');
         notify(`Could not fully restore Windows defaults. ${detail}`, 'error');
         return;
       }
@@ -504,7 +510,7 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
       setProfiles(await backend.listProfiles(snapshot.activeProfile, snapshot.shellInstallDir));
       const warnSuffix = res.warnings.length ? ` (${res.warnings.length} note${res.warnings.length === 1 ? '' : 's'})` : '';
       if (systemStatus?.com.contextMenu) {
-        notify(`Saved! Hold Ctrl + Right-click in File Explorer (or restart Explorer) to see your changes${warnSuffix}.`, res.warnings.length ? 'warning' : 'success');
+        notify(`Saved! Right-click in File Explorer to see your changes (hold Ctrl + Right-click or restart Explorer if cached)${warnSuffix}.`, res.warnings.length ? 'warning' : 'success');
       } else {
         notify(`Saved! Turn On Shell on the Home page when you're ready to activate your menu${warnSuffix}.`, res.warnings.length ? 'warning' : 'info');
       }

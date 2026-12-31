@@ -277,7 +277,12 @@ fn validate_shell_cli_args(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-pub fn run_shell_cli(shell_dir: &Path, args: &[String], elevate: bool) -> Result<CliResult, String> {
+pub fn run_shell_cli(
+    shell_dir: &Path,
+    args: &[String],
+    elevate: bool,
+    parent_hwnd: Option<isize>,
+) -> Result<CliResult, String> {
     validate_shell_cli_args(args)?;
     let exe = shell_dir.join("shell.exe");
     let cmd_line = format!("{} {}", exe.display(), args.join(" "));
@@ -288,7 +293,7 @@ pub fn run_shell_cli(shell_dir: &Path, args: &[String], elevate: bool) -> Result
             return Err(format!("shell.exe not found at '{}'.", exe.display()));
         }
         if elevate && !is_process_elevated_win() {
-            return shell_execute_elevated_win(&exe, args, &cmd_line);
+            return shell_execute_elevated_win(&exe, args, &cmd_line, parent_hwnd);
         }
         let output = std::process::Command::new(&exe)
             .args(args)
@@ -305,7 +310,7 @@ pub fn run_shell_cli(shell_dir: &Path, args: &[String], elevate: bool) -> Result
     }
     #[cfg(not(windows))]
     {
-        let _ = (elevate, shell_dir);
+        let _ = (elevate, shell_dir, parent_hwnd);
         Err(format!(
             "Cannot execute shell.exe on non-Windows host ({}). Command prepared: {cmd_line}",
             std::env::consts::OS
@@ -540,40 +545,98 @@ fn is_process_elevated_win() -> bool {
 }
 
 #[cfg(windows)]
-fn shell_execute_elevated_win(exe: &Path, args: &[String], cmd_line: &str) -> Result<CliResult, String> {
-    use windows_sys::Win32::UI::Shell::ShellExecuteW;
-    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+fn shell_execute_elevated_win(
+    exe: &Path,
+    args: &[String],
+    cmd_line: &str,
+    parent_hwnd: Option<isize>,
+) -> Result<CliResult, String> {
+    use windows_sys::Win32::Foundation::{
+        CloseHandle, GetLastError, ERROR_CANCELLED, HWND, WAIT_OBJECT_0, WAIT_TIMEOUT,
+    };
+    use windows_sys::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
+    use windows_sys::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SW_HIDE, SW_SHOWNORMAL};
+
     let verb = to_wide("runas");
     let file = to_wide(&exe.to_string_lossy());
     let quoted_args: Vec<String> = args.iter().map(|a| quote_windows_arg(a)).collect();
     let params = to_wide(&quoted_args.join(" "));
     let dir = exe.parent().map(|p| to_wide(&p.to_string_lossy()));
     let dir_ptr = dir.as_ref().map_or(std::ptr::null(), |v| v.as_ptr());
-    let res = unsafe {
-        ShellExecuteW(
-            std::ptr::null_mut(),
-            verb.as_ptr(),
-            file.as_ptr(),
-            params.as_ptr(),
-            dir_ptr,
-            SW_SHOWNORMAL,
-        )
+    let is_silent = args.iter().any(|a| a.eq_ignore_ascii_case("-silent") || a.eq_ignore_ascii_case("-s"));
+
+    let hwnd: HWND = match parent_hwnd {
+        Some(raw) if raw != 0 => raw as HWND,
+        _ => unsafe { GetForegroundWindow() },
     };
-    let ok = (res as isize) > 32;
+
+    let mut sei: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
+    sei.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+    sei.fMask = SEE_MASK_NOCLOSEPROCESS;
+    sei.hwnd = hwnd;
+    sei.lpVerb = verb.as_ptr();
+    sei.lpFile = file.as_ptr();
+    sei.lpParameters = params.as_ptr();
+    sei.lpDirectory = dir_ptr;
+    sei.nShow = if is_silent { SW_HIDE } else { SW_SHOWNORMAL };
+
+    let launched = unsafe { ShellExecuteExW(&mut sei) };
+    if launched == 0 {
+        let err = unsafe { GetLastError() };
+        let msg = if err == ERROR_CANCELLED {
+            "Administrator (UAC) approval was cancelled.".to_string()
+        } else {
+            format!("Failed to request Administrator approval (Windows error {err}).")
+        };
+        return Ok(CliResult {
+            command_line: cmd_line.to_string(),
+            exit_code: Some(err as i32),
+            success: false,
+            stdout: String::new(),
+            stderr: msg,
+        });
+    }
+
+    if sei.hProcess.is_null() {
+        return Ok(CliResult {
+            command_line: cmd_line.to_string(),
+            exit_code: Some(0),
+            success: true,
+            stdout: "Elevated shell.exe command dispatched via UAC.".into(),
+            stderr: String::new(),
+        });
+    }
+
+    let wait_res = unsafe { WaitForSingleObject(sei.hProcess, 60_000) };
+    let mut exit_code: u32 = 1;
+    let (ok, stderr) = if wait_res == WAIT_OBJECT_0 {
+        let got = unsafe { GetExitCodeProcess(sei.hProcess, &mut exit_code) };
+        if got != 0 && exit_code == 0 {
+            (true, String::new())
+        } else if got != 0 {
+            (false, format!("shell.exe exited with code {exit_code}."))
+        } else {
+            (false, "Could not read elevated shell.exe exit code.".to_string())
+        }
+    } else if wait_res == WAIT_TIMEOUT {
+        (false, "Timed out waiting for elevated shell.exe to finish.".to_string())
+    } else {
+        (false, format!("Failed waiting for elevated shell.exe (wait status {wait_res})."))
+    };
+
+    unsafe { CloseHandle(sei.hProcess) };
+
     Ok(CliResult {
         command_line: cmd_line.to_string(),
-        exit_code: if ok { Some(0) } else { Some(res as i32) },
+        exit_code: Some(exit_code as i32),
         success: ok,
         stdout: if ok {
-            "Elevated shell.exe command dispatched via UAC.".into()
+            "Elevated shell.exe command completed.".into()
         } else {
             String::new()
         },
-        stderr: if ok {
-            String::new()
-        } else {
-            "UAC elevation was declined or failed.".into()
-        },
+        stderr,
     })
 }
 

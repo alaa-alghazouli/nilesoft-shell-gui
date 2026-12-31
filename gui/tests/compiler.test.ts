@@ -487,7 +487,8 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
     expect(cfg.theme.name).toBe('system');
     expect(cfg.theme.background.opacity).toBe(100);
     expect(cfg.theme.background.effect).toBe(0);
-    expect(cfg.theme.border.padding).toEqual([0, 0, 0, 0]);
+    expect(cfg.theme.border.padding).toBeNull();
+    expect(cfg.theme.shadow.size).toBe(3);
     expect(cfg.cleanupRules.every((r) => !r.enabled)).toBe(true);
     expect(cfg.menus).toHaveLength(0);
 
@@ -499,7 +500,8 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
     expect(out.files['imports/gui/theme.nss']).toContain('name = "system"');
     expect(out.files['imports/gui/theme.nss']).toContain('opacity = 100');
     expect(out.files['imports/gui/theme.nss']).toContain('effect = 0');
-    expect(out.files['imports/gui/theme.nss']).toContain('padding = 0');
+    expect(out.files['imports/gui/theme.nss']).not.toContain('padding = 0');
+    expect(out.files['imports/gui/theme.nss']).toContain('size = 3');
     expect(out.files['imports/gui/modify.nss']).not.toContain('modify(');
     expect(out.files['imports/gui/menus.nss']).not.toContain('menu(');
     expect(out.files['imports/gui/menus.nss']).not.toContain('item(');
@@ -519,7 +521,8 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
     expect(cleanNss).toContain('name = "system"');
     expect(cleanNss).toContain('opacity = 100');
     expect(cleanNss).toContain('effect = 0');
-    expect(cleanNss).toContain('padding = 0');
+    expect(cleanNss).not.toContain('padding = 0');
+    expect(cleanNss).toContain('size = 3');
     expect(cleanNss).not.toContain('import ');
     expect(cleanNss).not.toContain('modify(');
     expect(cleanNss).not.toContain('menu(');

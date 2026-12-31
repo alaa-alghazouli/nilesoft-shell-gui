@@ -568,16 +568,14 @@ namespace Nilesoft
 					th.separator.color = 0xFFD7D7D7;
 					th.border.color = 0xFFE5E5E5;
 					th.background.color = 0xFFF9F9F9;
-					th.text.color = { 0xFF000000, 0xFFFFFFFF, 0xFF9F9F9F, 0xFF9F9F9F };
-					th.back.color = { 0xFFF9F9F9, Color::Swap(0xFF0078D4), 0xFFF9F9F9, 0xFFF0F0F0 };
+					th.text.color = { 0xFF000000, 0xFF000000, 0xFF9F9F9F, 0xFF9F9F9F };
+					th.back.color = { 0xFFF9F9F9, 0xFFE5E5E5, 0xFFF9F9F9, 0xFFF9F9F9 };
 					
-					th.border.padding.left = 4;
-					th.border.padding.right = 4;
+					th.border.padding = { 4, 4, 4, 4 };
 					th.border.radius = th.radius(2);
 					th.back.radius = th.radius(1);
-					th.back.padding.top = 0;
-					th.back.padding.bottom = 0;
-					th.back.margin = { 0, 4, 0, 4 };
+					th.back.padding = { 10, 3, 10, 3 };
+					th.back.margin = { 4, 1, 4, 1 };
 					th.shadow.size = 3;
 
 					if(enableTransparency)
@@ -641,15 +639,13 @@ namespace Nilesoft
 					th.border.color = 0xFF3E3E3E;
 					th.background.color = 0xFF2B2B2B;
 					th.text.color = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFF6D6D6D, 0xFF6D6D6D };
-					th.back.color = { 0xFF2B2B2B, Color::Swap(0xFF0078D4), 0xFF2B2B2B, 0xFF353535 };
+					th.back.color = { 0xFF2B2B2B, 0xFF414141, 0xFF2B2B2B, 0xFF2B2B2B };
 
-					th.border.padding.left = 4;
-					th.border.padding.right = 4;
+					th.border.padding = { 4, 4, 4, 4 };
 					th.border.radius = th.radius(2);
 					th.back.radius = th.radius(1);
-					th.back.padding.top = 0;
-					th.back.padding.bottom = 0;
-					th.back.margin = { 0, 4, 0, 4 };
+					th.back.padding = { 10, 3, 10, 3 };
+					th.back.margin = { 4, 1, 4, 1 };
 					th.shadow.size = 3;
 
 					if(enableTransparency)
