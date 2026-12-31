@@ -15,10 +15,6 @@ const VALID_TOP_LEVEL = new Set([
   'import',
   'lang',
   'loc',
-  'for',
-  'foreach',
-  'if',
-  'else',
 ]);
 
 /** Lightweight TypeScript mirror of `gui/src-tauri/src/parser/mod.rs`. */

@@ -1306,10 +1306,12 @@ namespace Nilesoft
 			add_custom_items(_new_items.Custom);
 			add_custom_items(_system_items.Custom);
 
-			// remove empty dynmic items 
-			for(auto i = items.begin(); i < items.end(); i++)
+			// remove empty dynamic/phantom items before trimming leading/trailing separators
+			for(auto i = items.begin(); i != items.end(); )
 			{
 				auto item = *i;
+				bool erase_item = false;
+
 				if(item->is_popup() && MENU::get_count(item->hSubMenu) == 0)
 				{
 					int cp = 0;
@@ -1322,15 +1324,28 @@ namespace Nilesoft
 
 					if(cp == 0)
 					{
-						if(item->dynamic)
-						{
-							if(item->owner_dynamic->items.empty())
-								items.erase(i--);
-						}
-
-						if(item->sys_items && item->sys_items->empty())
-							items.erase(i--);
+						if(item->dynamic && item->owner_dynamic->items.empty())
+							erase_item = true;
+						else if(item->sys_items && item->sys_items->empty())
+							erase_item = true;
 					}
+				}
+				else if(!item->is_separator() &&
+						!item->is_popup() &&
+						!item->is_spacer() &&
+						item->title.empty() &&
+						!item->has_image_or_draw() &&
+						!(item->fType & MFT_BITMAP) &&
+						!ident.equals(item->wID))
+				{
+					// Skip blank Windows/shell-extension padding rows that otherwise render as empty top/bottom items.
+					erase_item = true;
+				}
+
+				if(erase_item)
+				{
+					i = items.erase(i);
+					continue;
 				}
 
 				if(!item->is_separator())
@@ -1342,6 +1357,7 @@ namespace Nilesoft
 					menu->draw.images += item->has_image_or_draw();
 					menu->draw.popups += item->is_popup();
 				}
+				++i;
 			}
 
 			// remove leading separators
@@ -4286,27 +4302,23 @@ namespace Nilesoft
 
 							if(_settings.modify_items.remove.duplicate)
 							{
-								uint32_t indexof = 0;
-								for(auto im : menu->items)
+								for(size_t indexof = 0; indexof < menu->items.size(); indexof++)
 								{
+									auto im = menu->items[indexof];
 									if(im->hash == item->hash)
 									{
 										if(im->type == item->type)
 										{
 											found_duplicate = 1;
-											if(im->disabled)
+											if(im->disabled && !item->disabled)
 											{
-												if(!item->disabled)
-												{
-													found_duplicate = 2;
-													menu->items[indexof] = item.release();
-												}
+												found_duplicate = 2;
+												menu->items[indexof] = item.release();
 											}
 											break;
 										}
 									}
 								}
-								indexof++;
 							}
 							
 							if(found_duplicate == 1)
@@ -5436,9 +5448,20 @@ namespace Nilesoft
 					}
 
 					uint32_t tintColor = _theme.background.tintcolor;
-					if((tintColor & 0xFF000000u) == 0)
+					const uint32_t tintAlpha = (tintColor >> 24) & 0xFFu;
+					if(tintAlpha == 0)
 					{
-						tintColor = _theme.mode ? 0xCC2C2C2Cu : 0xCFFFFFFFu;
+						const uint32_t bgAlpha = _theme.background.opacity < 0xFF
+							? static_cast<uint32_t>(_theme.background.opacity)
+							: static_cast<uint32_t>(_theme.mode ? 0xCCu : 0xCFu);
+						const uint32_t rgb = tintColor & 0x00FFFFFFu;
+						tintColor = (bgAlpha << 24) | (rgb ? rgb : (_theme.mode ? 0x2C2C2Cu : 0xFFFFFFu));
+						_theme.background.tintcolor = tintColor;
+					}
+					else if(tintAlpha == 0xFF && _theme.background.opacity > 0 && _theme.background.opacity < 0xFF)
+					{
+						// 6-digit hex tintcolor defaults to alpha 0xFF; apply background.opacity so Blur/Acrylic stays translucent.
+						tintColor = (static_cast<uint32_t>(_theme.background.opacity) << 24) | (tintColor & 0x00FFFFFFu);
 						_theme.background.tintcolor = tintColor;
 					}
 
@@ -5771,10 +5794,10 @@ namespace Nilesoft
 							wp->cx += bz + theme->border.padding.width();
 							wp->cy += bz + theme->border.padding.height();
 
-							if((wp->cy + 100) > ctx->_rcMonitor.height())
+							if((wp->cy + 24) > ctx->_rcMonitor.height())
 							{
 								wnd->has_scroll = true;
-								wp->cy -= ctx->dpi(10);
+								wp->cy = ctx->_rcMonitor.height() - 24;
 							}
 
 							auto old_width = wnd->width;
@@ -5890,14 +5913,14 @@ namespace Nilesoft
 
 					if(wnd->has_scroll)
 					{
-						auto_gdi<HBRUSH> hbblack(CreateSolidBrush(0x000000));
+						auto_gdi<HBRUSH> hbscroll(CreateSolidBrush(ctx->_theme.background.color.to_BGR()));
 
 						int h = ctx->dpi(14);
 						Rect rc = { 0, 0, wnd->width, h };
-						::FillRect(wnd->hdc, rc, hbblack.get());
+						::FillRect(wnd->hdc, rc, hbscroll.get());
 						
 						rc = { 0, wnd->height - h, wnd->width, wnd->height };
-						::FillRect(wnd->hdc, rc, hbblack.get());
+						::FillRect(wnd->hdc, rc, hbscroll.get());
 						
 						auto txtfmt = DT_NOCLIP | DT_SINGLELINE | DT_VCENTER| DT_CENTER;
 
@@ -5906,9 +5929,6 @@ namespace Nilesoft
 
 						rc = { 0, wnd->height - h, wnd->width, wnd->height };
 						ctx->draw_string(wnd->hdc, ctx->font.icon, &rc, ctx->_theme.symbols.chevron.nor, L"\uE00A", 1, txtfmt);
-
-						//::ExcludeClipRect(wnd->hdc, 0, 0, wnd->width, 20);
-						//::ExcludeClipRect(wnd->hdc, 0, wnd->height - 20, wnd->width, wnd->height);
 					}
 
 					// exlude menu item rectangle to prevent drawing by windows after us

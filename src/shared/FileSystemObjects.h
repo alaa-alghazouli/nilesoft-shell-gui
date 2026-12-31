@@ -126,8 +126,13 @@ namespace Nilesoft
 
 			void set(BOOL any = TRUE)
 			{
-				count = FSO_SIZE - 1;
-				::memset(&Types, any, sizeof(Types));
+				const int32_t val = any ? TRUE : FALSE;
+				count = any ? (FSO_SIZE - 1) : 0;
+				any_types = (any != FALSE);
+				defined = (any != FALSE);
+				exclude = 0;
+				for(int32_t i = 0; i < FSO_MAX; i++)
+					Types[i] = val;
 			}
 
 			bool excluded(int32_t t) const

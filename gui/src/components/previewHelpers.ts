@@ -178,21 +178,23 @@ export function resolveEffectiveThemeMetrics(theme: ThemeConfig, isDark: boolean
     shadowOpacityDefault = 25;
     fontSizeDefault = 14;
   } else if (kind === 'classic') {
-    bgDefault = isDark ? '#2b2b2b' : '#f0f0f0';
+    // Per ContextMenu.cpp:2817, ThemeType::Classic delegates to Theme::Dark(false) / Theme::Light(false)
+    // which on Windows 11 uses borderRadius=8, itemRadius=4, and native neutral selection fills.
+    bgDefault = isDark ? '#2b2b2b' : '#f9f9f9';
     borderSizeDefault = 1;
-    borderColorDefault = isDark ? '#a0a0a0' : '#646464';
-    borderRadiusDefault = 0;
-    borderPadDefault = [0, 2, 0, 2];
-    itemRadiusDefault = 0;
+    borderColorDefault = isDark ? '#3e3e3e' : '#e5e5e5';
+    borderRadiusDefault = 8;
+    borderPadDefault = [2, 2, 2, 2];
+    itemRadiusDefault = 4;
     itemPadDefault = [8, 2, 8, 2];
     itemMarginDefault = [2, 0, 2, 0];
     textNormalDefault = isDark ? '#ffffff' : '#000000';
-    textDisabledDefault = isDark ? '#6d6d6d' : '#808080';
-    backSelectDefault = '#0078d4';
+    textDisabledDefault = isDark ? '#6d6d6d' : '#9f9f9f';
+    backSelectDefault = isDark ? '#414141' : '#e5e5e5';
     sepSizeDefault = 1;
-    sepColorDefault = isDark ? '#808080' : '#a0a0a0';
+    sepColorDefault = isDark ? '#3e3e3e' : '#d7d7d7';
     sepMarginDefault = [8, 3, 8, 3];
-    shadowOpacityDefault = 25;
+    shadowOpacityDefault = isDark ? 25 : 6;
     fontSizeDefault = 12;
   }
 
@@ -226,7 +228,7 @@ export function resolveEffectiveThemeMetrics(theme: ThemeConfig, isDark: boolean
 
   const textNormal = resolveColor(theme.item.text.normal, textNormalDefault);
   const textNormalDisabled = resolveColor(theme.item.text.normalDisabled, textDisabledDefault);
-  const textSelect = resolveColor(theme.item.text.select, kind === 'classic' && !theme.item.text.select ? '#ffffff' : textNormal);
+  const textSelect = resolveColor(theme.item.text.select, textNormal);
   const textSelectDisabled = resolveColor(theme.item.text.selectDisabled, textNormalDisabled);
 
   return {
@@ -272,10 +274,44 @@ export function resolveEffectiveThemeMetrics(theme: ThemeConfig, isDark: boolean
 }
 
 /**
+ * Removes leading, trailing, and consecutive duplicate separators so preview matches
+ * `OnInitMenuPopup` + `MENU::insert` cleanup (`ContextMenu.cpp:1347-1373`).
+ */
+export function normalizeSeparators<T extends { separator?: boolean; sepBefore?: boolean; sepAfter?: boolean }>(
+  list: T[],
+): T[] {
+  const out: T[] = [];
+  for (const row of list) {
+    if (row.separator) {
+      if (out.length === 0) continue;
+      const prev = out[out.length - 1];
+      if (prev.separator || prev.sepAfter) continue;
+      out.push(row);
+      continue;
+    }
+    const copy = { ...row };
+    if (out.length === 0 && copy.sepBefore) copy.sepBefore = false;
+    else if (copy.sepBefore) {
+      const prev = out[out.length - 1];
+      if (prev.separator || prev.sepAfter) copy.sepBefore = false;
+    }
+    out.push(copy);
+  }
+  while (out.length > 0 && out[out.length - 1].separator) {
+    out.pop();
+  }
+  if (out.length > 0 && out[out.length - 1].sepAfter) {
+    out[out.length - 1] = { ...out[out.length - 1], sepAfter: false };
+  }
+  return out;
+}
+
+/**
  * Mirrors custom item positioning in `src/dll/src/ContextMenu.cpp:1143-1245`:
  * - `pos="top"` -> before built-in items
  * - `pos="bottom"` -> after built-in items
  * - `pos="middle"` -> middle of the list
+ * - numeric `pos` (e.g. `1`, `2`) -> explicit 0-based index
  * - `pos="auto"` (default) -> bottom for `edit`, top for `taskbar` / `recyclebin`,
  *   otherwise at the separator nearest the middle (`findpos()`).
  */
@@ -289,12 +325,14 @@ export function placeCustomItems<T extends { pos?: string | null; separator?: bo
   const auto: T[] = [];
   const middle: T[] = [];
   const bottom: T[] = [];
+  const numeric: Array<{ index: number; row: T }> = [];
 
   for (const row of customRows) {
     const p = (row.pos ?? 'auto').trim().toLowerCase();
     if (p === 'top' || p === '0') top.push(row);
     else if (p === 'bottom') bottom.push(row);
     else if (p === 'middle') middle.push(row);
+    else if (/^\d+$/.test(p)) numeric.push({ index: Math.max(0, Number(p)), row });
     else auto.push(row);
   }
 
@@ -350,7 +388,30 @@ export function placeCustomItems<T extends { pos?: string | null; separator?: bo
     items.push(...bottom);
   }
 
-  return items;
+  for (const entry of numeric) {
+    const clamped = Math.min(entry.index, items.length);
+    items.splice(clamped, 0, entry.row);
+  }
+
+  return normalizeSeparators(items);
+}
+
+/**
+ * Mirrors C++ selection-mode & modifier filtering (`ContextMenu.cpp:305-360` + `Selections.cpp:362-375`).
+ * Note: omitted `mode` on a menu item defaults to `single` in `ContextMenu.cpp:349`.
+ */
+export function matchesSelectionMode(
+  itemMode: string | null | undefined,
+  activeMode: 'single' | 'multiple',
+  contextType: string,
+): boolean {
+  if (contextType === 'taskbar') return true;
+  const effective = (itemMode ?? 'single').trim().toLowerCase();
+  if (!effective || effective === 'none' || effective === 'multiple') return true;
+  if (effective === 'single') return activeMode === 'single';
+  if (effective === 'multi_single') return true;
+  if (effective === 'multi_unique') return activeMode === 'single';
+  return true;
 }
 
 /**

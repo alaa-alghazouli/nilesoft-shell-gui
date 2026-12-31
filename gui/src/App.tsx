@@ -68,6 +68,7 @@ function GuiShell() {
   const [previewContext, setPreviewContext] = useState<string>('file');
   const [customOnlyPreview, setCustomOnlyPreview] = useState(false);
   const [holdShiftPreview, setHoldShiftPreview] = useState(false);
+  const [multiSelectPreview, setMultiSelectPreview] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
   const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
 
@@ -327,15 +328,26 @@ function GuiShell() {
               >
                 {customOnlyPreview ? 'Custom Only: On' : 'Custom Only'}
               </button>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                <input
-                  type="checkbox"
-                  checked={holdShiftPreview}
-                  onChange={(e) => setHoldShiftPreview(e.target.checked)}
-                  className="accent-[var(--accent)]"
-                />
-                <span>Hold Shift</span>
-              </label>
+              <div className="flex items-center gap-2.5">
+                <label className="inline-flex cursor-pointer items-center gap-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <input
+                    type="checkbox"
+                    checked={multiSelectPreview}
+                    onChange={(e) => setMultiSelectPreview(e.target.checked)}
+                    className="accent-[var(--accent)]"
+                  />
+                  <span>Multi</span>
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <input
+                    type="checkbox"
+                    checked={holdShiftPreview}
+                    onChange={(e) => setHoldShiftPreview(e.target.checked)}
+                    className="accent-[var(--accent)]"
+                  />
+                  <span>Shift</span>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -356,6 +368,7 @@ function GuiShell() {
             priority={config.settings.priority}
             languageOverrides={config.language.overrides}
             contextType={previewContext}
+            selectionMode={multiSelectPreview ? 'multiple' : 'single'}
             mode={customOnlyPreview ? 'mine' : 'windows'}
             holdShift={holdShiftPreview}
             stacked

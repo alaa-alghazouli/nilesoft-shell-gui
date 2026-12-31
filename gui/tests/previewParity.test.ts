@@ -4,6 +4,8 @@ import {
   VIEW_DENSITY_PAD,
   filterDiscoveredForContext,
   matchesCleanupRule,
+  matchesSelectionMode,
+  normalizeSeparators,
   placeCustomItems,
   radiusToPx,
   resolveEffectiveThemeMetrics,
@@ -132,10 +134,11 @@ describe('Preview <-> C++ Theme.h parity', () => {
     const classic = createDefaultTheme();
     classic.name = 'classic';
     const cm = resolveEffectiveThemeMetrics(classic, false);
-    expect(cm.borderRadius).toBe(0);
-    expect(cm.itemRadius).toBe(0);
-    expect(cm.backSelect).toBe('#0078d4');
-    expect(cm.textSelect).toBe('#ffffff');
+    // Per ContextMenu.cpp:2817, Classic delegates to Theme::Light(false)/Dark(false)
+    expect(cm.borderRadius).toBe(8);
+    expect(cm.itemRadius).toBe(4);
+    expect(cm.backSelect).toBe('#e5e5e5');
+    expect(cm.textSelect).toBe('#000000');
   });
 
   it('resolves every catalog preset with valid numeric geometry', () => {
@@ -210,6 +213,41 @@ describe('Preview <-> C++ ContextMenu.cpp item placement parity', () => {
     const idx = fileOut.findIndex((r) => r.label === 'Custom');
     expect(idx).toBeGreaterThan(1);
     expect(idx).toBeLessThan(fileOut.length - 1);
+  });
+
+  it('supports numeric pos and strips leading/trailing/duplicate separators', () => {
+    const out = placeCustomItems(
+      winRows,
+      [{ label: 'IndexOne', pos: '1' }],
+      'file',
+      sep,
+    );
+    expect(out[1].label).toBe('IndexOne');
+    expect(out[0].separator).toBeFalsy();
+    expect(out[out.length - 1].separator).toBeFalsy();
+
+    const cleaned = normalizeSeparators([
+      { label: '---', separator: true },
+      { label: 'First', sepBefore: true },
+      { label: '---', separator: true },
+      { label: '---', separator: true },
+      { label: 'Last', sepAfter: true },
+      { label: '---', separator: true },
+    ]);
+    expect(cleaned.map((r) => r.label)).toEqual(['First', '---', 'Last']);
+    expect(cleaned[0].sepBefore).toBe(false);
+    expect(cleaned[cleaned.length - 1].sepAfter).toBe(false);
+  });
+
+  it('mirrors C++ selection mode matching (ContextMenu.cpp:349 + Selections.cpp:362)', () => {
+    // Omitted mode defaults to single in C++
+    expect(matchesSelectionMode(null, 'single', 'file')).toBe(true);
+    expect(matchesSelectionMode(null, 'multiple', 'file')).toBe(false);
+    // Explicit multiple shows for both single and multiple selections
+    expect(matchesSelectionMode('multiple', 'single', 'file')).toBe(true);
+    expect(matchesSelectionMode('multiple', 'multiple', 'file')).toBe(true);
+    // Taskbar always allows
+    expect(matchesSelectionMode('single', 'multiple', 'taskbar')).toBe(true);
   });
 });
 

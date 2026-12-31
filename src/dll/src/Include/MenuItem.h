@@ -1006,7 +1006,7 @@ namespace Nilesoft
 				if(this->insert(mii, pos, byPosition))
 				{
 
-					if(mii->is_sep_before() && !is_last_sep && index != 0)
+					if(mii->is_sep_before() && !is_last_sep && pos > 0 && index != 0)
 						inserted += this->insert_separator(pos + inserted, mii->is_ownerdraw());
 
 					inserted++;

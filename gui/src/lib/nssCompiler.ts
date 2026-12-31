@@ -488,9 +488,13 @@ function compileModify(rules: CleanupRule[], warnings: string[]): string {
   return out;
 }
 
-function compileConditions(cond: ConditionConfig, props: string[]) {
+function compileConditions(cond: ConditionConfig, props: string[], defaultAllTypes = false) {
   const fso = formatFsoPipe(cond.types, cond.excludeTypes);
   if (fso) props.push(`type="${fso}"`);
+  else if (defaultAllTypes) {
+    // Explicit type="*" ensures fso.any_types=true / fso.defined=true in all shell.dll builds.
+    props.push('type="*"');
+  }
   if (cond.mode && cond.mode !== 'none') props.push(`mode=mode.${cond.mode}`);
 
   const findParts: string[] = [];
@@ -537,17 +541,14 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
   }
 
   if (node.kind === 'loop') {
-    let out = '';
-    if (node.comment?.trim()) out += `${ind}// ${node.comment.trim()}\n`;
+    // Per Parser.cpp:1220, for()/foreach() blocks are not supported by shell.dll and break menus.nss loading.
     const kw = node.loopKind === 'foreach' ? 'foreach' : 'for';
-    out += `${ind}${kw}(${node.header.trim()})\n${ind}{\n`;
-    for (const c of node.children) out += compileNode(c, depth + 1, warnings);
-    out += `${ind}}\n`;
-    return out;
+    warnings.push(`Loop '${node.id}' skipped because ${kw}() blocks are not supported by shell.dll (Parser.cpp).`);
+    return `${ind}// Skipped unsupported loop: ${kw}(${node.header.trim()})\n`;
   }
 
   const props: string[] = [];
-  compileConditions(node.conditions, props);
+  compileConditions(node.conditions, props, depth === 0);
   if (node.titleExpr?.trim()) props.push(`title=${node.titleExpr.trim()}`);
   else if (node.title.trim()) props.push(`title=${quoteSmart(node.title)}`);
 
@@ -570,7 +571,14 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
   if (!node.title.trim() && !node.titleExpr?.trim() && (!node.image || node.image.kind === 'none')) {
     warnings.push(`${node.kind === 'menu' ? 'Menu' : 'Item'} '${node.id}' has neither title nor icon.`);
   }
-  if (node.keys?.trim()) props.push(`keys=${quoteSmart(node.keys)}`);
+  // Per Verification.cpp:225-275, keys= is only allowed on item(), not menu().
+  if (node.keys?.trim()) {
+    if (node.kind === 'menu') {
+      warnings.push(`Menu '${node.id}' omitted keys= because shortcut labels are only supported on items (Verification.cpp).`);
+    } else {
+      props.push(`keys=${quoteSmart(node.keys)}`);
+    }
+  }
   if (node.tip?.text.trim()) props.push(`tip=${formatTip(node.tip)}`);
   if (node.vis && node.vis !== 'normal') props.push(`vis=vis.${node.vis}`);
   if (node.sep && node.sep !== 'none') props.push(`sep=sep.${node.sep}`);

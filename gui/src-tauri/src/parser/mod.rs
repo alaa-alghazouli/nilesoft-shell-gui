@@ -32,10 +32,6 @@ const VALID_TOP_LEVEL: &[&str] = &[
     "import",
     "lang",
     "loc",
-    "for",
-    "foreach",
-    "if",
-    "else",
 ];
 
 /// Lightweight NSS lexer & structural validator mirroring `Lexer.cpp` + `Parser.cpp`.

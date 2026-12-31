@@ -414,9 +414,128 @@ mod tests {
         assert!(th.contains("margin = [4, 0]"));
         assert!(th.contains("padding = [0, 4]"));
         assert!(out.files["imports/gui/menus.nss"].contains("pos=\"top\""));
+        assert!(out.files["imports/gui/menus.nss"].contains("type=\"*\""));
         for (name, content) in &out.files {
             let v = crate::parser::validate_nss(content);
             assert!(v.valid, "Expected {name} valid, got: {:?}", v.diagnostics);
+        }
+    }
+
+    #[test]
+    fn test_new_item_emits_wildcard_type_and_guards_menu_keys_and_loops() {
+        let mut cfg = GuiConfig::default();
+        cfg.menus.push(MenuTreeNode::Item(ItemNodeData {
+            id: "new-item".into(),
+            enabled: true,
+            title: "My Custom Item".into(),
+            title_expr: None,
+            image: Some(IconRef { kind: "cmd".into(), value: "".into(), color: None, index: None }),
+            image_select: None,
+            keys: Some("Ctrl+M".into()),
+            tip: None,
+            vis: None,
+            sep: None,
+            pos: None,
+            parent: None,
+            col: None,
+            checked: None,
+            checked_expr: None,
+            is_default: false,
+            conditions: ConditionConfig {
+                mode: Some("multiple".into()),
+                ..ConditionConfig::default()
+            },
+            cmd_type: "cmd".into(),
+            cmd: "notepad.exe".into(),
+            args: Some("\"@sel.path\"".into()),
+            dir: None,
+            invoke: None,
+            window: None,
+            admin: false,
+            admin_expr: None,
+            verb: None,
+            wait: false,
+            multi_commands: vec![],
+        }));
+        cfg.menus.push(MenuTreeNode::Menu(MenuNodeData {
+            id: "menu-with-keys".into(),
+            enabled: true,
+            title: "Tools".into(),
+            title_expr: None,
+            image: None,
+            image_select: None,
+            keys: Some("Ctrl+Shift+T".into()),
+            tip: None,
+            vis: None,
+            sep: None,
+            pos: None,
+            parent: None,
+            col: None,
+            expanded: false,
+            checked: None,
+            is_default: false,
+            conditions: ConditionConfig {
+                mode: Some("multiple".into()),
+                ..ConditionConfig::default()
+            },
+            starter_pack: None,
+            children: vec![MenuTreeNode::Item(ItemNodeData {
+                id: "child-item".into(),
+                enabled: true,
+                title: "Child".into(),
+                title_expr: None,
+                image: None,
+                image_select: None,
+                keys: None,
+                tip: None,
+                vis: None,
+                sep: None,
+                pos: None,
+                parent: None,
+                col: None,
+                checked: None,
+                checked_expr: None,
+                is_default: false,
+                conditions: ConditionConfig::default(),
+                cmd_type: "cmd".into(),
+                cmd: "cmd.exe".into(),
+                args: None,
+                dir: None,
+                invoke: None,
+                window: None,
+                admin: false,
+                admin_expr: None,
+                verb: None,
+                wait: false,
+                multi_commands: vec![],
+            })],
+        }));
+        cfg.menus.push(MenuTreeNode::Loop(LoopNodeData {
+            id: "unsupported-loop".into(),
+            enabled: true,
+            loop_kind: "for".into(),
+            header: "$i = 0; $i < 3; $i++".into(),
+            comment: None,
+            children: vec![],
+        }));
+
+        let out = compile_config(&cfg);
+        let menus = &out.files["imports/gui/menus.nss"];
+        assert!(menus.contains("type=\"*\" mode=mode.multiple title='My Custom Item'"));
+        assert!(menus.contains("keys='Ctrl+M'"));
+        assert!(!menus.contains("Ctrl+Shift+T"));
+        assert!(!menus.contains("\nfor("));
+        assert!(menus.contains("// Skipped unsupported loop: for("));
+        assert!(out.warnings.iter().any(|w| w.contains("menu-with-keys") && w.contains("keys=")));
+        assert!(out.warnings.iter().any(|w| w.contains("unsupported-loop") && w.contains("for()")));
+        for (name, content) in &out.files {
+            let v = crate::parser::validate_nss(content);
+            assert!(v.valid, "Expected {name} valid, got: {:?}", v.diagnostics);
+            assert!(
+                !v.diagnostics.iter().any(|d| d.severity == "warning"),
+                "Unexpected warnings in {name}: {:?}",
+                v.diagnostics
+            );
         }
     }
 }

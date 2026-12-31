@@ -470,6 +470,57 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
     expectAllFilesValid(out);
   });
 
+  it('emits wildcard type="*" on top-level items, omits keys= on menu(), and skips unsupported loops', () => {
+    const cfg = createDefaultConfig();
+    cfg.menus = [
+      {
+        kind: 'item',
+        id: 'new-top-item',
+        enabled: true,
+        title: 'Quick Action',
+        keys: 'Ctrl+Q',
+        image: { kind: 'cmd', value: '' },
+        cmdType: 'cmd',
+        cmd: 'notepad.exe',
+        args: '"@sel.path"',
+        admin: false,
+        wait: false,
+        isDefault: false,
+        conditions: emptyConditions({ mode: 'multiple' }),
+        multiCommands: [],
+      },
+      {
+        kind: 'menu',
+        id: 'submenu-keys',
+        enabled: true,
+        title: 'My Group',
+        keys: 'Ctrl+G',
+        expanded: false,
+        isDefault: false,
+        conditions: emptyConditions({ mode: 'multiple' }),
+        children: [],
+      },
+      {
+        kind: 'loop',
+        id: 'loop-1',
+        enabled: true,
+        loopKind: 'foreach',
+        header: '$x in [1,2]',
+        children: [],
+      },
+    ];
+    const out = compileConfigTs(cfg);
+    const menus = out.files['imports/gui/menus.nss'];
+    expect(menus).toContain('type="*" mode=mode.multiple title=\'Quick Action\'');
+    expect(menus).toContain("keys='Ctrl+Q'");
+    expect(menus).not.toContain('Ctrl+G');
+    expect(menus).not.toContain('\nforeach(');
+    expect(menus).toContain('// Skipped unsupported loop: foreach(');
+    expect(out.warnings.some((w) => w.includes('submenu-keys') && w.includes('keys='))).toBe(true);
+    expect(out.warnings.some((w) => w.includes('loop-1') && w.includes('foreach()'))).toBe(true);
+    expectAllFilesValid(out);
+  });
+
   it('produces deterministic identical output on repeated compiles', () => {
     const cfg = createDefaultConfig();
     expect(compileConfigTs(cfg).files).toEqual(compileConfigTs(cfg).files);

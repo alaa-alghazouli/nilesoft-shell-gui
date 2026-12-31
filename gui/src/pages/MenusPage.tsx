@@ -29,6 +29,7 @@ import {
 import { useGui } from '../state/store';
 import { emptyConditions, STARTER_PACKS, uid } from '../lib/defaults';
 import { commandsCatalog } from '../lib/catalogs';
+import { resolveIsDark } from '../lib/themeUtils';
 import { IconGlyph } from '../components/IconGlyph';
 import { IconPickerDialog } from '../components/IconPickerDialog';
 import { ConditionPicker } from '../components/ConditionPicker';
@@ -249,7 +250,7 @@ export function MenusPage() {
       ? selectedNode.id
       : null;
 
-  const isDark = config.theme.dark === true ? true : config.theme.dark === false ? false : (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) ?? true;
+  const isDark = useMemo(() => resolveIsDark(config.theme.dark), [config.theme.dark]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -280,7 +281,7 @@ export function MenusPage() {
         image: { kind: 'glyph', value: 'E1F4' },
         expanded: false,
         isDefault: false,
-        conditions: emptyConditions(),
+        conditions: emptyConditions({ mode: 'multiple' }),
         children: [],
       };
       node = m;
@@ -297,7 +298,7 @@ export function MenusPage() {
         admin: false,
         wait: false,
         isDefault: false,
-        conditions: emptyConditions(),
+        conditions: emptyConditions({ mode: 'multiple' }),
         multiCommands: [],
       };
       node = it;
@@ -399,11 +400,11 @@ export function MenusPage() {
           </button>
           <button
             type="button"
-            className="gui-btn text-xs"
+            className="gui-btn text-xs opacity-65"
             onClick={() => addNode('loop')}
-            title="Add a for or foreach loop block to generate dynamic menu items"
+            title="Loop blocks are currently skipped by the compiler because shell.dll Parser.cpp does not support for()/foreach()."
           >
-            <Repeat size={14} /> Loop
+            <Repeat size={14} /> Loop (beta)
           </button>
         </div>
       </div>
@@ -595,21 +596,23 @@ export function MenusPage() {
 
                   {/* Quick properties grid */}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
+                    {selectedNode.kind === 'item' && (
                     <label className="space-y-1">
                       <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
                         Shortcut Label
                         <InfoHint label="About Shortcut Label">
-                          Display hint shown on the right side of the menu row (e.g. <code>Ctrl+T</code>). Cosmetic only — does not register a global hotkey.
+                          Display hint shown on the right side of the menu row (e.g. <code>Ctrl+T</code>). Cosmetic only — does not register a global hotkey. Only supported on items, not submenus.
                         </InfoHint>
                       </span>
                       <input
                         type="text"
                         value={selectedNode.keys ?? ''}
-                        onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, keys: e.target.value || null } : n))}
+                        onChange={(e) => patchSelected((n) => (n.kind === 'item' ? { ...n, keys: e.target.value || null } : n))}
                         placeholder="Ctrl+T"
                         className="gui-input py-1 text-xs"
                       />
                     </label>
+                    )}
                     <label className="space-y-1">
                       <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
                         Show As

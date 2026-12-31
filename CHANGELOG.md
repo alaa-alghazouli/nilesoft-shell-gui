@@ -2,6 +2,31 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.4] - 2026-12-31
+
+### Fixed
+- **Added items not appearing in the Windows menu:**
+  - Fixed `FileSystemObjects::set(BOOL)` (`src/shared/FileSystemObjects.h`) using `::memset` byte fill (`0x01010101`) and leaving `any_types` / `defined` as `false`, which caused `Selections::verify_types()` to hide items without explicit `type="..."` on Desktop and empty backgrounds.
+  - Fixed copy-paste bug in `Selections::verify_types()` (`src/dll/src/Selections.cpp`) where `_fso.file` checked `Types[FSO_DIRECTORY]` instead of `Types[FSO_FILE]`.
+  - Omitted invalid `keys=` on `menu()` blocks (rejected by `Verification.cpp`) and skipped unsupported `for()`/`foreach()` loop blocks (rejected by `Parser.cpp`) in both Rust and TypeScript compilers with warnings, preventing a single error from aborting all of `menus.nss`.
+  - Emitted explicit `type="*"` on top-level `menu()`/`item()` nodes with no explicit `type` filter so they appear across all Windows contexts even on older `shell.dll` builds.
+  - Defaulted newly added items and submenus in **Menus** to `mode: 'multiple'` (instead of `null`, which C++ treats as `single`-only) and hid the Shortcut Label field for submenus.
+  - Surfaced the first compiler warning directly inside the **Save & Apply** toast.
+- **Empty item on top and bottom of the Windows menu:**
+  - Filtered blank non-separator, non-popup, non-image padding rows in `OnInitMenuPopup` before leading/trailing separator trimming (`src/dll/src/ContextMenu.cpp`).
+  - Fixed `has_scroll` triggering prematurely (`wp->cy + 100 > monitorHeight`) and painting solid black scroll bars (`0x000000`) at the top and bottom of tall menus; scroll strips now use the active theme background color.
+  - Added a `pos > 0` guard in `MENU::insert()` (`src/dll/src/Include/MenuItem.h`) before inserting a leading separator.
+  - Fixed `remove.duplicate` overwriting `menu->items[0]` when replacing a disabled duplicate (`indexof++` was outside the loop).
+- **Live preview & theme parity with Windows menu:**
+  - Fixed `CreateLayer()` (`src/dll/src/ContextMenu.cpp`) ignoring `background.opacity` when a preset sets a 6-digit hex `tintcolor` (default alpha `0xFF`), which previously rendered Blur/Acrylic menus as flat opaque blocks in Windows.
+  - Aligned the `classic` built-in theme in `previewHelpers.ts` with C++ `ContextMenu.cpp` (`Theme::Light(false)` / `Theme::Dark(false)`).
+  - Updated **LiveMenuPreview** to filter by selection mode (added a **Multi** toggle beside **Shift**), `holdCtrl`/`holdAlt`, and `excludeTypes`; respect `parent` on custom items; support numeric `pos`; normalize leading/trailing/duplicate separators; hide unsupported loop blocks; and use `box-shadow: inset` instead of `border: 1px` so row heights match Windows.
+
+### Tests
+- Added Rust compiler regression test `test_new_item_emits_wildcard_type_and_guards_menu_keys_and_loops` (`gui/src-tauri/src/compiler/mod.rs`).
+- Added mirrored TypeScript compiler regression test (`gui/tests/compiler.test.ts`).
+- Updated `classic` theme parity test and added tests for numeric `pos`, `normalizeSeparators()`, and `matchesSelectionMode()` (`gui/tests/previewParity.test.ts`).
+
 ## [0.2.3] - 2026-12-31
 
 ### Added

@@ -167,9 +167,13 @@ pub(super) fn compile_modify(rules: &[CleanupRule], warnings: &mut Vec<String>) 
     out
 }
 
-fn compile_conditions(cond: &ConditionConfig, props: &mut Vec<String>) {
+fn compile_conditions(cond: &ConditionConfig, props: &mut Vec<String>, default_all_types: bool) {
     if let Some(fso) = format_fso_pipe(&cond.types, &cond.exclude_types) {
         props.push(format!("type=\"{fso}\""));
+    } else if default_all_types {
+        // Explicit type="*" ensures fso.any_types=true / fso.defined=true in all shell.dll builds
+        // so top-level items show on Desktop, empty folders, drives, files, and taskbar.
+        props.push("type=\"*\"".to_string());
     }
     if let Some(mode) = cond.mode.as_deref().filter(|s| !s.is_empty() && *s != "none") {
         props.push(format!("mode=mode.{mode}"));
@@ -243,7 +247,7 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                 return;
             }
             let mut props = Vec::new();
-            compile_conditions(&s.conditions, &mut props);
+            compile_conditions(&s.conditions, &mut props, false);
             if props.is_empty() {
                 out.push_str(&format!("{ind}separator\n"));
             } else {
@@ -255,7 +259,7 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                 return;
             }
             let mut props = Vec::new();
-            compile_conditions(&m.conditions, &mut props);
+            compile_conditions(&m.conditions, &mut props, depth == 0);
             if let Some(expr) = m.title_expr.as_deref().filter(|s| !s.trim().is_empty()) {
                 props.push(format!("title={expr}"));
             } else if !m.title.trim().is_empty() {
@@ -281,8 +285,12 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
             {
                 warnings.push(format!("Menu '{}' has neither title nor icon.", m.id));
             }
-            if let Some(keys) = m.keys.as_deref().filter(|s| !s.trim().is_empty()) {
-                props.push(format!("keys={}", quote_smart(keys)));
+            // Per Verification.cpp:225-275, keys= is only allowed on item(), not menu().
+            if m.keys.as_deref().is_some_and(|s| !s.trim().is_empty()) {
+                warnings.push(format!(
+                    "Menu '{}' omitted keys= because shortcut labels are only supported on items (Verification.cpp).",
+                    m.id
+                ));
             }
             if let Some(tip) = &m.tip {
                 if !tip.text.trim().is_empty() {
@@ -329,7 +337,7 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
                 return;
             }
             let mut props = Vec::new();
-            compile_conditions(&it.conditions, &mut props);
+            compile_conditions(&it.conditions, &mut props, depth == 0);
             if let Some(expr) = it.title_expr.as_deref().filter(|s| !s.trim().is_empty()) {
                 props.push(format!("title={expr}"));
             } else if !it.title.trim().is_empty() {
@@ -509,15 +517,15 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
             if !lp.enabled {
                 return;
             }
-            if let Some(cmt) = lp.comment.as_deref().filter(|s| !s.trim().is_empty()) {
-                out.push_str(&format!("{ind}// {cmt}\n"));
-            }
+            // Per Parser.cpp:1220, for()/foreach() blocks are not yet supported in shell.dll
+            // and would abort loading all custom menus in menus.nss.
+            warnings.push(format!(
+                "Loop '{}' skipped because {}() blocks are not supported by shell.dll (Parser.cpp).",
+                lp.id,
+                if lp.loop_kind == "foreach" { "foreach" } else { "for" }
+            ));
             let kw = if lp.loop_kind == "foreach" { "foreach" } else { "for" };
-            out.push_str(&format!("{ind}{kw}({})\n{ind}{{\n", lp.header.trim()));
-            for child in &lp.children {
-                compile_node(child, depth + 1, out, warnings);
-            }
-            out.push_str(&format!("{ind}}}\n"));
+            out.push_str(&format!("{ind}// Skipped unsupported loop: {kw}({})\n", lp.header.trim()));
         }
     }
 }

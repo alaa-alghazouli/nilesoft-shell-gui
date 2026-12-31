@@ -6,6 +6,8 @@ import {
   filterDiscoveredForContext,
   hexWithOpacity,
   matchesCleanupRule,
+  matchesSelectionMode,
+  normalizeSeparators,
   placeCustomItems,
   resolveColor,
   resolveEffectiveThemeMetrics,
@@ -106,6 +108,7 @@ export interface LiveMenuPreviewProps {
   priority?: number;
   languageOverrides?: Record<string, string>;
   contextType?: string;
+  selectionMode?: 'single' | 'multiple';
   mode?: 'windows' | 'mine';
   holdShift?: boolean;
   stacked?: boolean;
@@ -204,6 +207,7 @@ interface PreviewRow {
   sepBefore?: boolean;
   sepAfter?: boolean;
   pos?: string | null;
+  parent?: string | null;
   admin?: boolean;
   col?: number | null;
   tipText?: string;
@@ -228,6 +232,7 @@ export function LiveMenuPreview({
   modifyParent = true,
   languageOverrides,
   contextType = 'file',
+  selectionMode = 'single',
   mode = 'windows',
   holdShift = false,
   stacked = false,
@@ -352,20 +357,17 @@ export function LiveMenuPreview({
       if (n.kind !== 'loop') {
         if (!matchesFsoContext(n.conditions.types, contextType)) continue;
         if (n.conditions.excludeTypes.length > 0 && matchesFsoContext(n.conditions.excludeTypes, contextType)) continue;
+        if (!matchesSelectionMode(n.conditions.mode, selectionMode, contextType)) continue;
         if (n.conditions.desktopOnly && !isDesktopContext) continue;
         if (n.conditions.holdShift && !holdShift) continue;
+        if (n.conditions.holdCtrl || n.conditions.holdAlt) continue;
       }
       if (n.kind === 'separator') {
         mapped.push({ label: '', source: 'custom', separator: true });
         continue;
       }
       if (n.kind === 'loop') {
-        mapped.push({
-          label: `${n.loopKind}(${n.header || '...'})`,
-          source: 'custom',
-          submenu: true,
-          children: ['Dynamic item 1', 'Dynamic item 2'],
-        });
+        // Loop blocks are skipped by compiler because shell.dll Parser.cpp does not support for()/foreach().
         continue;
       }
       if (n.vis === 'hidden' && !holdShift) continue;
@@ -405,6 +407,7 @@ export function LiveMenuPreview({
         sepBefore: n.sep === 'top' || n.sep === 'both',
         sepAfter: n.sep === 'bottom' || n.sep === 'both',
         pos: n.pos ?? null,
+        parent: n.parent ?? null,
         admin: n.kind === 'item' ? n.admin : false,
         col: n.col ?? null,
         tipText: n.tip?.text,
@@ -413,12 +416,12 @@ export function LiveMenuPreview({
       });
     }
     return mapped;
-  }, [contextType, holdShift, isDesktopContext, languageOverrides, newItemsEnabled, newItemsImage, sampleNodes]);
+  }, [contextType, holdShift, isDesktopContext, languageOverrides, newItemsEnabled, newItemsImage, sampleNodes, selectionMode]);
 
   // Simulate real Windows context menu for the selected case + live Cleanup rules + merge moved items into submenus
   const { rows, removedCount, movedCount, hiddenCount } = useMemo(() => {
     if (mode === 'mine') {
-      return { rows: customRows, removedCount: 0, movedCount: 0, hiddenCount: 0 };
+      return { rows: normalizeSeparators(customRows), removedCount: 0, movedCount: 0, hiddenCount: 0 };
     }
 
     const enabledRules = modifyEnabled
@@ -432,13 +435,38 @@ export function LiveMenuPreview({
       : [];
     const customMap = new Map<string, PreviewRow>();
     const topCustomRows: PreviewRow[] = [];
+    const virtualSubmenus = new Map<string, PreviewRow>();
     for (const c of customRows) {
       const copy: PreviewRow = { ...c, children: c.children ? [...c.children] : undefined };
-      topCustomRows.push(copy);
       if (copy.submenu) customMap.set(copy.label.toLowerCase(), copy);
     }
+    for (const c of customRows) {
+      const copy: PreviewRow = { ...c, children: c.children ? [...c.children] : undefined };
+      const parentTarget = copy.parent?.trim();
+      if (parentTarget) {
+        const key = parentTarget.toLowerCase();
+        const existingCustom = customMap.get(key);
+        if (existingCustom) {
+          existingCustom.children = [...(existingCustom.children ?? []), copy.label];
+          continue;
+        }
+        let group = virtualSubmenus.get(key);
+        if (!group) {
+          group = {
+            label: parentTarget,
+            source: 'group',
+            submenu: true,
+            children: [],
+            winIcon: key.includes('pin') ? 'pin' : 'group',
+          };
+          virtualSubmenus.set(key, group);
+        }
+        group.children = [...(group.children ?? []), copy.label];
+        continue;
+      }
+      topCustomRows.push(copy.submenu ? (customMap.get(copy.label.toLowerCase()) ?? copy) : copy);
+    }
 
-    const virtualSubmenus = new Map<string, PreviewRow>();
     const visibleWinRows: PreviewRow[] = [];
     let removed = 0;
     let moved = 0;
@@ -581,7 +609,7 @@ export function LiveMenuPreview({
       combined.push(...groupedRows);
     }
 
-    return { rows: combined, removedCount: removed, movedCount: moved, hiddenCount: hidden };
+    return { rows: normalizeSeparators(combined), removedCount: removed, movedCount: moved, hiddenCount: hidden };
   }, [cleanupRules, contextItems, contextType, customRows, discoveredItems, holdShift, isDesktopContext, mode, modifyEnabled, modifyImage, modifyParent, modifyTitle, modifyVisibility]);
 
   const safeHoveredIdx = rows.length > 0 ? Math.min(hoveredIdx, rows.length - 1) : -1;
@@ -830,7 +858,8 @@ export function LiveMenuPreview({
                       margin: `${itemMargin[1]}px ${itemMargin[2]}px ${itemMargin[3]}px ${itemMargin[0]}px`,
                       width: `calc(100% - ${itemMargin[0] + itemMargin[2]}px)`,
                       background: active && m.itemOpacity < 100 ? hexWithOpacity(bg, m.itemOpacity) : bg,
-                      border: `1px solid ${brd}`,
+                      boxShadow: brd && brd !== 'transparent' ? `inset 0 0 0 1px ${brd}` : undefined,
+                      border: 'none',
                       color: fg,
                       gap: imgGap,
                       fontWeight: row.bold ? Math.max(600, fontWeight) : row.labelOnly ? 600 : fontWeight,

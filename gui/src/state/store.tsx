@@ -597,11 +597,13 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
       setExistingFiles(await backend.readExistingFiles(Object.keys(out.files), snapshot.shellInstallDir));
       setBackups(await backend.listBackups(snapshot.shellInstallDir));
       setProfiles(await backend.listProfiles(snapshot.activeProfile, snapshot.shellInstallDir));
-      const warnSuffix = res.warnings.length ? ` (${res.warnings.length} note${res.warnings.length === 1 ? '' : 's'})` : '';
+      const warnSuffix = res.warnings.length
+        ? ` — ${res.warnings[0]}${res.warnings.length > 1 ? ` (+${res.warnings.length - 1} more)` : ''}`
+        : '';
       if (systemStatus?.com.contextMenu) {
-        notify(`Saved! Right-click in File Explorer to see your changes (hold Ctrl + Right-click or restart Explorer if cached)${warnSuffix}.`, res.warnings.length ? 'warning' : 'success');
+        notify(`Saved! Right-click in File Explorer to see your changes (hold Ctrl + Right-click or restart Explorer if cached)${warnSuffix}`, res.warnings.length ? 'warning' : 'success');
       } else {
-        notify(`Saved! Turn On Shell on the Home page when you're ready to activate your menu${warnSuffix}.`, res.warnings.length ? 'warning' : 'info');
+        notify(`Saved! Turn On Shell on the Home page when you're ready to activate your menu${warnSuffix}`, res.warnings.length ? 'warning' : 'info');
       }
     } catch (err) {
       notify(`Apply failed: ${String(err)}`, 'error');
