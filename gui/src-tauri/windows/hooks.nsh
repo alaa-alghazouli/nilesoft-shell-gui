@@ -140,7 +140,8 @@ Var IsAppUpdate
     DetailPrint "Unregistering Nilesoft Shell..."
     nsExec::ExecToLog '"$INSTDIR\shell.exe" -unregister -silent'
   nss_uninst_done:
-  ; Remove any leftover temp update artifacts or orphaned staging files
+
+  ; Always remove leftover temp update artifacts and orphaned staging files
   Delete "$TEMP\nilesoft-shell-gui-shell.nss.bak"
   Delete "$TEMP\nilesoft-shell-studio-shell.nss.bak"
   Delete "$INSTDIR\*.tmp"
@@ -149,6 +150,46 @@ Var IsAppUpdate
   Delete "$INSTDIR\.gui\*.tmp"
   Delete "$INSTDIR\.backups\*.tmp"
   RMDir /r "$TEMP\nilesoft-shell-studio-update"
+  System::Call 'kernel32::SetEnvironmentVariableW(w "NSS_INSTDIR", w "$INSTDIR")'
   System::Call 'kernel32::SetEnvironmentVariableW(w "NSS_SELF_EXE", w "$EXEPATH")'
-  nsExec::ExecToLog `powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "$self = if ($env:NSS_SELF_EXE) { Split-Path -Parent $env:NSS_SELF_EXE } else { '' }; Get-ChildItem -LiteralPath $env:TEMP -Filter 'nilesoft-shell-gui-update-*' -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -ne $self } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue"`
+  System::Call 'kernel32::SetEnvironmentVariableW(w "NSS_DOCS_DIR", w "$DOCUMENTS")'
+  nsExec::ExecToLog `powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "$self = if ($env:NSS_SELF_EXE) { Split-Path -Parent $env:NSS_SELF_EXE } else { '' }; Get-ChildItem -LiteralPath $env:TEMP -Filter 'nilesoft-shell-gui-update-*' -Directory -ErrorAction SilentlyContinue | Where-Object { $_.FullName -ne $self } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue; if ($env:NSS_INSTDIR) { $imp = Join-Path $env:NSS_INSTDIR 'imports'; if (Test-Path -LiteralPath $imp) { Get-ChildItem -LiteralPath $imp -Filter '.restore-*.tmp' -Directory -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue } }"`
+
+  ; Skip interactive data-wipe prompt during silent uninstalls (used by in-place upgrades)
+  IfSilent nss_uninst_data_done 0
+    MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON1 "Do you want to keep a backup of your custom menus and settings in Documents\Nilesoft Shell Backups before uninstalling?$\r$\n$\r$\nYes — Save backup and remove all other app data$\r$\nNo — Remove everything with nothing left behind" IDYES nss_uninst_backup IDNO nss_uninst_wipe
+
+    nss_uninst_backup:
+      DetailPrint "Saving user custom data backup to Documents\Nilesoft Shell Backups..."
+      nsExec::ExecToLog `powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "$ts = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'; $dst = Join-Path (Join-Path $env:NSS_DOCS_DIR 'Nilesoft Shell Backups') $ts; $src = $env:NSS_INSTDIR; $items = @('shell.nss', '.gui', 'imports\custom', '.backups'); $copied = $false; foreach ($rel in $items) { $p = Join-Path $src $rel; if (Test-Path -LiteralPath $p) { $target = Join-Path $dst $rel; $parent = Split-Path -Parent $target; New-Item -ItemType Directory -Force -Path $parent | Out-Null; Copy-Item -LiteralPath $p -Destination $target -Recurse -Force -ErrorAction SilentlyContinue; $copied = $true } }; if ($copied) { Write-Output ('Saved backup to: ' + $dst) }"`
+
+    nss_uninst_wipe:
+      DetailPrint "Removing all application data, caches, and legacy files..."
+      ; Remove user/config data inside $INSTDIR
+      Delete "$INSTDIR\shell.nss"
+      Delete "$INSTDIR\shell.log"
+      Delete "$INSTDIR\Nilesoft Shell Studio.exe"
+      RMDir /r "$INSTDIR\.gui"
+      RMDir /r "$INSTDIR\.studio"
+      RMDir /r "$INSTDIR\.backups"
+      RMDir /r "$INSTDIR\imports\gui"
+      RMDir /r "$INSTDIR\imports\custom"
+
+      ; Remove WebView2 / AppData caches (current and legacy pre-rename identifiers)
+      RMDir /r "$LOCALAPPDATA\org.nilesoft.shell-gui"
+      RMDir /r "$APPDATA\org.nilesoft.shell-gui"
+      RMDir /r "$LOCALAPPDATA\org.nilesoft.shell-studio"
+      RMDir /r "$APPDATA\org.nilesoft.shell-studio"
+
+      ; Remove legacy shortcuts
+      Delete "$SMPROGRAMS\Nilesoft Shell\Nilesoft Shell Studio.lnk"
+      Delete "$DESKTOP\Nilesoft Shell Studio.lnk"
+  nss_uninst_data_done:
+!macroend
+
+!macro NSIS_HOOK_POSTUNINSTALL
+  ; Remove remaining empty folders after Tauri finishes removing installed binaries
+  RMDir "$INSTDIR\imports"
+  RMDir "$INSTDIR"
+  RMDir "$SMPROGRAMS\Nilesoft Shell"
 !macroend
