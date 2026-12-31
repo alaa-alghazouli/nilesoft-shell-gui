@@ -59,7 +59,7 @@ function StudioShell() {
   if (!ready) {
     return (
       <div className="flex h-full items-center justify-center text-sm" style={{ color: 'var(--text-muted)' }}>
-        Loading Nilesoft Shell Studio…
+        Loading Nilesoft Shell GUI…
       </div>
     );
   }
@@ -120,7 +120,7 @@ function StudioShell() {
             <img src="/favicon.png" alt="" width={20} height={20} aria-hidden="true" />
           </div>
           <div className="leading-tight">
-            <div className="whitespace-nowrap text-sm font-semibold tracking-tight">Shell Studio</div>
+            <div className="whitespace-nowrap text-sm font-semibold tracking-tight">Shell GUI</div>
             <div className="hidden whitespace-nowrap text-[10px] sm:block" style={{ color: 'var(--text-muted)' }}>
               {config.activeProfile} · {config.developerMode ? 'Dev' : 'Simple'}
             </div>

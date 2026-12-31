@@ -1,8 +1,8 @@
 {
-  "name": "nilesoft-shell-studio",
+  "name": "nilesoft-shell-gui",
   "private": true,
   "version": "0.1.0",
-  "description": "Modern no-code Windows GUI and unified installer companion for Nilesoft Shell",
+  "description": "Visual Windows app for customizing your File Explorer right-click menu with Nilesoft Shell",
   "license": "MIT",
   "repository": {
     "type": "git",

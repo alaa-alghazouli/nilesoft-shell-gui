@@ -86,6 +86,7 @@ pub fn detect_shell_dir(override_dir: Option<&str>) -> Option<PathBuf> {
             }
         }
         let candidates = [
+            r"C:\Program Files\Nilesoft Shell GUI",
             r"C:\Program Files\Nilesoft Shell Studio",
             r"C:\Program Files\Nilesoft Shell",
             r"C:\Program Files (x86)\Nilesoft Shell",

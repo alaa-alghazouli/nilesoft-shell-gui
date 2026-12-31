@@ -1,5 +1,5 @@
 name: Feature Request
-description: Suggest an improvement for Nilesoft Shell Studio
+description: Suggest an improvement for Nilesoft Shell GUI
 labels: ["enhancement"]
 body:
   - type: textarea

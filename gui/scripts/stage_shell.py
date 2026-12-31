@@ -14,8 +14,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SRC_BIN = REPO_ROOT / "src" / "bin"
 DEST = REPO_ROOT / "gui" / "src-tauri" / "resources" / "shell"
 
-CLEAN_SHELL_NSS = """// Nilesoft Shell Studio — Clean Default Configuration
-// Leaves default Windows context menu items untouched until you customize them in Studio.
+CLEAN_SHELL_NSS = """// Nilesoft Shell GUI — Clean Default Configuration
+// Leaves default Windows context menu items untouched until you customize them in the GUI.
 
 settings
 {

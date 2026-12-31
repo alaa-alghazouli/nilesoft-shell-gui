@@ -128,7 +128,7 @@ export function ThemePage() {
       </div>
 
       {/* Section tabs (preview stays pinned in left rail) */}
-      <div role="tablist" aria-label="Theme studio sections" className="flex flex-wrap border-b" style={{ borderColor: 'var(--border-color)' }}>
+      <div role="tablist" aria-label="Theme editor sections" className="flex flex-wrap border-b" style={{ borderColor: 'var(--border-color)' }}>
         {tabs.map((tab) => (
           <button
             key={tab.id}

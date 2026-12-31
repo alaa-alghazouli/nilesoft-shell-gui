@@ -428,7 +428,7 @@ export function DashboardPage() {
                 Backups
               </h2>
               <InfoHint label="About Backups">
-                Studio automatically snapshots your previous <code>shell.nss</code> before every Save &amp; Apply. Click <strong>Restore</strong> to roll back anytime.
+                Nilesoft Shell GUI automatically snapshots your previous <code>shell.nss</code> before every Save &amp; Apply. Click <strong>Restore</strong> to roll back anytime.
               </InfoHint>
             </div>
             <button type="button" className="studio-btn px-2.5 py-1 text-xs" onClick={() => void createBackupNow('manual')}>

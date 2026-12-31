@@ -1,8 +1,8 @@
 [package]
 name = "nilesoft-shell-studio"
 version = "0.1.0"
-description = "Modern no-code Windows GUI and unified installer companion for Nilesoft Shell"
-authors = ["Nilesoft Shell Studio Contributors"]
+description = "Visual Windows app for customizing your File Explorer right-click menu with Nilesoft Shell"
+authors = ["Nilesoft Shell GUI Contributors"]
 license = "MIT"
 repository = "https://github.com/alaa-alghazouli/nilesoft-shell-gui"
 keywords = ["nilesoft", "shell", "windows", "context-menu", "tauri"]

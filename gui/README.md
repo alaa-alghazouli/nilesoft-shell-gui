@@ -1,4 +1,4 @@
-# Nilesoft Shell Studio (`gui/`)
+# Nilesoft Shell GUI (`gui/`)
 
 Companion desktop GUI for **[Nilesoft Shell](https://github.com/moudey/Shell)** (`moudey/Shell`), built with **Tauri v2**, **Rust**, **React 19**, **TypeScript**, and **Tailwind CSS v4**.
 
@@ -7,8 +7,8 @@ Companion desktop GUI for **[Nilesoft Shell](https://github.com/moudey/Shell)** 
 ## Architecture
 - **One-way compilation:** GUI controls update `.studio/config.json`, which compiles deterministically to `shell.nss` and `imports/gui/*.nss`.
 - **Safe coexistence:** Automatic timestamped backups are saved to `.backups/` before every Save & Apply. Hand-written scripts in `imports/custom/` are never overwritten.
-- **Unified Windows installer:** Packages `shell.dll`, `shell.exe`, `shell.nss`, `imports/`, `LICENSE`, and `readme.txt` alongside `Nilesoft Shell Studio.exe` into `C:\Program Files\Nilesoft Shell Studio` (per-machine so users cannot accidentally move or delete registered binaries).
-  - [src-tauri/windows/hooks.nsh](./src-tauri/windows/hooks.nsh) preserves `shell.nss` on upgrade, grants `BUILTIN\Users` Modify access **only** on `shell.nss`, `imports\gui`, `imports\custom`, `.studio`, and `.backups`, leaves Windows Explorer and default context menus untouched on install until the user enables/customizes Shell in Studio, and runs `shell.exe -unregister -silent` on uninstall.
+- **Unified Windows installer:** Packages `shell.dll`, `shell.exe`, `shell.nss`, `imports/`, `LICENSE`, and `readme.txt` alongside `Nilesoft Shell GUI.exe` into `C:\Program Files\Nilesoft Shell GUI` (per-machine so users cannot accidentally move or delete registered binaries).
+  - [src-tauri/windows/hooks.nsh](./src-tauri/windows/hooks.nsh) preserves `shell.nss` on upgrade, grants `BUILTIN\Users` Modify access **only** on `shell.nss`, `imports\gui`, `imports\custom`, `.studio`, and `.backups`, leaves Windows Explorer and default context menus untouched on install until the user enables/customizes Shell in Nilesoft Shell GUI, and runs `shell.exe -unregister -silent` on uninstall.
   - Automated Windows `x64` and `arm64` builds run in [../.github/workflows/gui-build.yml](../.github/workflows/gui-build.yml).
 
 ## Directory Layout
@@ -29,6 +29,7 @@ gui/
 │   │   ├── compiler/          # Deterministic JSON -> .nss compiler & Lexer-accurate escaping
 │   │   ├── parser/            # Lightweight .nss lexer & syntax validator
 │   │   ├── state/             # Versioned config schema, atomic writes, backups, profiles
+│   │   ├── updater/           # GitHub Releases OTA updater (SHA-256 verified, progress events)
 │   │   ├── watcher/           # shell.log reader & screenshot gallery
 │   │   └── win/               # Win32 COM/Registry status, UAC, fonts, active window, icon extractor
 │   ├── windows/hooks.nsh      # NSIS pre/post-install and pre-uninstall hooks

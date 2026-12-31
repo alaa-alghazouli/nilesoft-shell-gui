@@ -97,7 +97,7 @@ test: off
 
 artifacts:
   - path: dist-release\*
-    name: nilesoft-shell-studio-installer
+    name: nilesoft-shell-gui-installer
 
 # Optional: uncomment and add your encrypted GitHub PAT in AppVeyor
 # (Settings -> Encrypt YAML) to auto-publish GitHub Releases on v* tags.
@@ -106,7 +106,7 @@ artifacts:
 #   provider: GitHub
 #   auth_token:
 #     secure: YOUR_ENCRYPTED_GITHUB_TOKEN
-#   artifact: nilesoft-shell-studio-installer
+#   artifact: nilesoft-shell-gui-installer
 #   draft: false
 #   prerelease: false
 #   on:

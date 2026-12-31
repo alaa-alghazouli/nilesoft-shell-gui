@@ -166,7 +166,7 @@ export function ActionBuilder({ item, onPatch }: ActionBuilderProps) {
         <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold">
           Action — What should this item do?
           <InfoHint label="About Action Builder">
-            Pick a friendly action below and fill in the fields — Studio builds valid Nilesoft Shell syntax for you automatically. Use <strong>Custom / Raw</strong> for direct scripting.
+            Pick a friendly action below and fill in the fields — Nilesoft Shell GUI builds valid Nilesoft Shell syntax for you automatically. Use <strong>Custom / Raw</strong> for direct scripting.
           </InfoHint>
         </h3>
       </div>

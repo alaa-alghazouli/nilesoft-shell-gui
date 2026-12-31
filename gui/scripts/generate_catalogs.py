@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Nilesoft Shell Studio JSON catalogs directly from upstream repo files.
+"""Generate Nilesoft Shell GUI JSON catalogs directly from upstream repo files.
 
 Reads:
   - src/shared/FileSystemObjects.h

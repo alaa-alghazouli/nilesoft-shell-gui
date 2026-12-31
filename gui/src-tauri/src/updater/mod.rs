@@ -262,7 +262,7 @@ fn bytes_to_hex(bytes: &[u8]) -> String {
 
 fn build_api_client() -> Result<Client, String> {
     Client::builder()
-        .user_agent(format!("NilesoftShellStudio/{CURRENT_VERSION}"))
+        .user_agent(format!("NilesoftShellGUI/{CURRENT_VERSION}"))
         .timeout(Duration::from_secs(20))
         .build()
         .map_err(|e| format!("Failed to initialize HTTP client: {e}"))
@@ -279,7 +279,7 @@ fn build_download_client() -> Result<Client, String> {
         attempt.follow()
     });
     Client::builder()
-        .user_agent(format!("NilesoftShellStudio/{CURRENT_VERSION}"))
+        .user_agent(format!("NilesoftShellGUI/{CURRENT_VERSION}"))
         .connect_timeout(Duration::from_secs(20))
         .redirect(policy)
         .build()
@@ -588,7 +588,7 @@ pub async fn download_and_install_update(
             total_bytes: total_bytes.or(Some(downloaded)),
             percent: Some(100),
             speed_bps: 0,
-            message: "Launching installer and restarting Studio…".into(),
+            message: "Launching installer and restarting app…".into(),
         },
     );
 
@@ -648,15 +648,15 @@ mod tests {
 
 | File | SHA256 |
 | --- | --- |
-| `Nilesoft Shell Studio_0.2.0_x64-setup.exe` | `0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef` |
-| `Nilesoft Shell Studio_0.2.0_arm64-setup.exe` | `fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210` |
+| `Nilesoft Shell GUI_0.2.0_x64-setup.exe` | `0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef` |
+| `Nilesoft Shell GUI_0.2.0_arm64-setup.exe` | `fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210` |
 "#;
         assert_eq!(
-            extract_sha256_for_asset(body, "Nilesoft Shell Studio_0.2.0_x64-setup.exe").as_deref(),
+            extract_sha256_for_asset(body, "Nilesoft Shell GUI_0.2.0_x64-setup.exe").as_deref(),
             Some("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
         );
         assert_eq!(
-            extract_sha256_for_asset(body, "Nilesoft Shell Studio_0.2.0_arm64-setup.exe").as_deref(),
+            extract_sha256_for_asset(body, "Nilesoft Shell GUI_0.2.0_arm64-setup.exe").as_deref(),
             Some("fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210")
         );
         assert!(extract_sha256_for_asset(body, "missing.exe").is_none());
@@ -666,12 +666,12 @@ mod tests {
     fn test_select_installer_asset_by_arch() {
         let assets = vec![
             GhAsset {
-                name: "Nilesoft Shell Studio_0.2.0_x64-setup.exe".into(),
+                name: "Nilesoft Shell GUI_0.2.0_x64-setup.exe".into(),
                 browser_download_url: "https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/v0.2.0/x64.exe".into(),
                 size: 10,
             },
             GhAsset {
-                name: "Nilesoft Shell Studio_0.2.0_arm64-setup.exe".into(),
+                name: "Nilesoft Shell GUI_0.2.0_arm64-setup.exe".into(),
                 browser_download_url: "https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/v0.2.0/arm64.exe".into(),
                 size: 10,
             },

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Nilesoft Shell Studio",
+  "productName": "Nilesoft Shell GUI",
   "version": "0.1.0",
   "identifier": "org.nilesoft.shell-studio",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Nilesoft Shell Studio",
+        "title": "Nilesoft Shell GUI",
         "width": 1280,
         "height": 820,
         "minWidth": 960,
@@ -29,13 +29,13 @@
     "active": true,
     "targets": ["nsis"],
     "category": "Utility",
-    "publisher": "Nilesoft Shell Studio (Community Fork)",
-    "copyright": "Nilesoft Shell (c) Nilesoft; Studio GUI (c) Nilesoft Shell Studio Contributors",
+    "publisher": "Nilesoft Shell GUI (Community Fork)",
+    "copyright": "Nilesoft Shell (c) Nilesoft; Nilesoft Shell GUI (c) Nilesoft Shell GUI Contributors",
     "license": "MIT",
     "licenseFile": "../../LICENSE",
     "homepage": "https://github.com/alaa-alghazouli/nilesoft-shell-gui",
-    "shortDescription": "Visual Windows context menu manager powered by Nilesoft Shell",
-    "longDescription": "Nilesoft Shell Studio is a community-maintained, no-code desktop GUI and unified installer for the MIT-licensed Nilesoft Shell context menu extender.",
+    "shortDescription": "Customize your Windows right-click menu visually with Nilesoft Shell",
+    "longDescription": "Nilesoft Shell GUI lets you customize your Windows File Explorer right-click menu visually with Nilesoft Shell, without editing scripts.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

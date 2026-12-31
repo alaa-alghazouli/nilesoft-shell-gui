@@ -1,5 +1,5 @@
-; Nilesoft Shell Studio — Unified NSIS Installer Hooks
-; Installs Nilesoft Shell (shell.dll, shell.exe, imports/) alongside Studio in $INSTDIR
+; Nilesoft Shell GUI — Unified NSIS Installer Hooks
+; Installs Nilesoft Shell (shell.dll, shell.exe, imports/) alongside the GUI in $INSTDIR
 ; (per-machine under Program Files so users cannot accidentally move or delete them).
 
 !include "LogicLib.nsh"
@@ -81,7 +81,7 @@ Var IsAppUpdate
   ${EndIf}
 
   ; Leave Windows Explorer and default context menus untouched on install.
-  ; Users can enable and customize Nilesoft Shell from Nilesoft Shell Studio when ready.
+  ; Users can enable and customize Nilesoft Shell from Nilesoft Shell GUI when ready.
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL

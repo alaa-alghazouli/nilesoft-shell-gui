@@ -35,5 +35,5 @@ pub fn run() {
             commands::open_url,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Nilesoft Shell Studio");
+        .expect("error while running Nilesoft Shell GUI");
 }

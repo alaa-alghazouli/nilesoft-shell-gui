@@ -2,7 +2,7 @@
 <!-- Briefly describe what this PR changes and why. -->
 
 ## Area
-- [ ] Studio Frontend (`gui/src/`)
+- [ ] GUI Frontend (`gui/src/`)
 - [ ] Tauri / Rust Backend (`gui/src-tauri/`)
 - [ ] Catalogs / Scripts (`gui/scripts/`)
 - [ ] Installer / CI (`.github/`, `hooks.nsh`)

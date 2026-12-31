@@ -352,7 +352,7 @@ export const backend = {
     return {
       currentVersion: '0.1.0',
       latestVersion: channel === 'beta' ? '0.2.0-beta.1' : '0.1.0',
-      releaseName: channel === 'beta' ? 'Nilesoft Shell Studio (Latest Build)' : 'v0.1.0',
+      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.1.0',
       tagName: channel === 'beta' ? 'latest' : 'v0.1.0',
       isPrerelease: channel === 'beta',
       updateAvailable: channel === 'beta',
@@ -362,7 +362,7 @@ export const backend = {
           ? '### Highlights\n- One-click over-the-air updates from GitHub Releases\n- Clean default installation that keeps Windows menus untouched\n- SHA-256 verified downloads with live progress'
           : '',
       releaseUrl: 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases',
-      assetName: channel === 'beta' ? 'Nilesoft Shell Studio_0.2.0_x64-setup.exe' : null,
+      assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.0_x64-setup.exe' : null,
       assetUrl:
         channel === 'beta'
           ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_Studio_0.2.0_x64-setup.exe'

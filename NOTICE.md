@@ -2,11 +2,11 @@
 
 This repository is an **independent community fork** of **[Nilesoft Shell](https://github.com/moudey/Shell)** (`https://nilesoft.org`), originally created and maintained by **Nilesoft (moudey)**.
 
-> **Unofficial Fork Disclaimer:** Nilesoft Shell Studio is **not** an official product of Nilesoft and is not affiliated with, sponsored by, or endorsed by Nilesoft. Official Nilesoft Shell releases, documentation, and support live at [nilesoft.org](https://nilesoft.org) and [github.com/moudey/Shell](https://github.com/moudey/Shell).
+> **Unofficial Fork Disclaimer:** Nilesoft Shell GUI is **not** an official product of Nilesoft and is not affiliated with, sponsored by, or endorsed by Nilesoft. Official Nilesoft Shell releases, documentation, and support live at [nilesoft.org](https://nilesoft.org) and [github.com/moudey/Shell](https://github.com/moudey/Shell).
 
 ## License
 
-Both the upstream **Nilesoft Shell** project and the **Nilesoft Shell Studio** companion GUI (`gui/`) are distributed under the **MIT License**.
+Both the upstream **Nilesoft Shell** project and **Nilesoft Shell GUI** (`gui/`) are distributed under the **MIT License**.
 
 The full original copyright and permission notice is preserved unchanged in [LICENSE](./LICENSE):
 

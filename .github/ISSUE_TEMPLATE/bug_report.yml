@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in Nilesoft Shell Studio or the unified installer
+description: Report a bug in Nilesoft Shell GUI or the unified installer
 labels: ["bug"]
 body:
   - type: markdown
@@ -11,9 +11,8 @@ body:
     attributes:
       label: Component
       options:
-        - Nilesoft Shell Studio (GUI)
+        - Nilesoft Shell GUI
         - Unified Windows Installer (NSIS)
-        - Portable Executable
         - Generated .nss / Compiler
         - Core Shell (shell.dll / shell.exe)
     validations:
@@ -48,7 +47,7 @@ body:
     attributes:
       label: Steps to Reproduce
       placeholder: |
-        1. Open Nilesoft Shell Studio
+        1. Open Nilesoft Shell GUI
         2. Go to ...
         3. Click ...
     validations:

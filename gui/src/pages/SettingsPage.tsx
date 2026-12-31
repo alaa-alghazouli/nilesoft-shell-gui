@@ -124,7 +124,7 @@ export function SettingsPage() {
                 Auto-check for updates
               </span>
               <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                Quietly check GitHub when Studio starts (every 6 hours)
+                Quietly check GitHub when the app starts (every 6 hours)
               </span>
             </span>
             <input
@@ -247,7 +247,7 @@ export function SettingsPage() {
         )}
       </section>
 
-      {/* Studio Preferences & Developer Mode */}
+      {/* GUI Preferences & Developer Mode */}
       <section className="studio-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -282,9 +282,9 @@ export function SettingsPage() {
         <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-color)' }}>
           <fieldset className="space-y-1.5">
             <legend className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-              Studio Appearance
-              <InfoHint label="About Studio Appearance">
-                Changes the look of this Studio window only (Light, Dark, or follow Windows). To change your right-click menu colors, visit the Appearance tab.
+              App Appearance
+              <InfoHint label="About App Appearance">
+                Changes the look of this app window only (Light, Dark, or follow Windows). To change your right-click menu colors, visit the Appearance tab.
               </InfoHint>
             </legend>
             <div className="flex gap-2">

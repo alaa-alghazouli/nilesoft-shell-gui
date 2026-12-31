@@ -1,4 +1,4 @@
-# Contributing to Nilesoft Shell Studio
+# Contributing to Nilesoft Shell GUI
 
 Thank you for contributing to this community fork of **[Nilesoft Shell](https://github.com/moudey/Shell)**!
 
