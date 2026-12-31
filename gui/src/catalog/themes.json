@@ -290,6 +290,922 @@
     }
   },
   {
+    "id": "midnight-glass",
+    "label": "Midnight Glass",
+    "source": "community",
+    "description": "Deep indigo acrylic glass with crisp violet-indigo selection glow.",
+    "theme": {
+      "presetId": "midnight-glass",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#0f1224",
+        "opacity": 72,
+        "effect": 3,
+        "tintColor": "#0b0d1e",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 3,
+        "text": {
+          "normal": "#eef2ff",
+          "normalDisabled": "#6b7280",
+          "select": "#ffffff",
+          "selectDisabled": "#818cf8",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#312e81",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#818cf8",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#6366f1",
+        "opacity": 38,
+        "radius": 3
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 16,
+        "color": "#020617",
+        "opacity": 65,
+        "offset": 6
+      },
+      "separator": {
+        "size": 1,
+        "color": "#4338ca",
+        "opacity": 35
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#c7d2fe",
+          "#818cf8",
+          "#1e1b4b"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "emerald-glass",
+    "label": "Emerald Glass",
+    "source": "community",
+    "description": "Obsidian-teal frosted acrylic with vibrant emerald highlights.",
+    "theme": {
+      "presetId": "emerald-glass",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#0b1816",
+        "opacity": 70,
+        "effect": 3,
+        "tintColor": "#04100e",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 3,
+        "text": {
+          "normal": "#ecfdf5",
+          "normalDisabled": "#5c7a72",
+          "select": "#ffffff",
+          "selectDisabled": "#6ee7b7",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#065f46",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#34d399",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#34d399",
+        "opacity": 35,
+        "radius": 3
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 16,
+        "color": "#000a08",
+        "opacity": 62,
+        "offset": 6
+      },
+      "separator": {
+        "size": 1,
+        "color": "#10b981",
+        "opacity": 28
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#a7f3d0",
+          "#34d399",
+          "#064e3b"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "aurora-glass",
+    "label": "Aurora Glass",
+    "source": "community",
+    "description": "Glassy acrylic gradient fading from deep navy into violet.",
+    "theme": {
+      "presetId": "aurora-glass",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#0c1428",
+        "opacity": 74,
+        "effect": 3,
+        "tintColor": "#091026",
+        "image": null,
+        "gradient": {
+          "enabled": true,
+          "mode": "linear",
+          "linear": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "radial": [
+            0.5,
+            0.5,
+            0.8,
+            0.5,
+            0.5
+          ],
+          "stops": [
+            {
+              "offset": 0,
+              "color": "#0f172a",
+              "opacity": 82
+            },
+            {
+              "offset": 1,
+              "color": "#1e1b4b",
+              "opacity": 80
+            }
+          ]
+        }
+      },
+      "item": {
+        "radius": 3,
+        "text": {
+          "normal": "#f0f9ff",
+          "normalDisabled": "#64748b",
+          "select": "#ffffff",
+          "selectDisabled": "#7dd3fc",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#0c4a6e",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#38bdf8",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#7dd3fc",
+        "opacity": 38,
+        "radius": 3
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 18,
+        "color": "#020617",
+        "opacity": 65,
+        "offset": 6
+      },
+      "separator": {
+        "size": 1,
+        "color": "#38bdf8",
+        "opacity": 28
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#bae6fd",
+          "#38bdf8",
+          "#4c1d95"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "velvet-violet",
+    "label": "Velvet Violet",
+    "source": "community",
+    "description": "Rich plum-black acrylic glass with soft lavender accents.",
+    "theme": {
+      "presetId": "velvet-violet",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#151022",
+        "opacity": 72,
+        "effect": 3,
+        "tintColor": "#120d1f",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 3,
+        "text": {
+          "normal": "#f5f3ff",
+          "normalDisabled": "#7c7292",
+          "select": "#ffffff",
+          "selectDisabled": "#c4b5fd",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#4c1d95",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#a78bfa",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#a78bfa",
+        "opacity": 38,
+        "radius": 3
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 16,
+        "color": "#090412",
+        "opacity": 65,
+        "offset": 6
+      },
+      "separator": {
+        "size": 1,
+        "color": "#7c3aed",
+        "opacity": 30
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#ddd6fe",
+          "#a78bfa",
+          "#3b0764"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "tokyo-night-glass",
+    "label": "Tokyo Night Glass",
+    "source": "community",
+    "description": "Translucent night-blue acrylic inspired by Tokyo Night.",
+    "theme": {
+      "presetId": "tokyo-night-glass",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#16161e",
+        "opacity": 76,
+        "effect": 3,
+        "tintColor": "#1a1b26",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 2,
+        "text": {
+          "normal": "#c0caf5",
+          "normalDisabled": "#565f89",
+          "select": "#ffffff",
+          "selectDisabled": "#565f89",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#283457",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#7aa2f7",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#414868",
+        "opacity": 60,
+        "radius": 2
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 14,
+        "color": "#0b0c12",
+        "opacity": 62,
+        "offset": 5
+      },
+      "separator": {
+        "size": 1,
+        "color": "#3b4261",
+        "opacity": 60
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#7aa2f7",
+          "#bb9af7",
+          "#1f2335"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "frosted-slate",
+    "label": "Frosted Slate",
+    "source": "community",
+    "description": "Airy cool-steel blur glass with crisp sky focus rings.",
+    "theme": {
+      "presetId": "frosted-slate",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#111827",
+        "opacity": 68,
+        "effect": 2,
+        "tintColor": "#0f172a",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 3,
+        "text": {
+          "normal": "#f1f5f9",
+          "normalDisabled": "#64748b",
+          "select": "#ffffff",
+          "selectDisabled": "#94a3b8",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#1e3a5f",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#60a5fa",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#94a3b8",
+        "opacity": 32,
+        "radius": 3
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 14,
+        "color": "#020617",
+        "opacity": 55,
+        "offset": 5
+      },
+      "separator": {
+        "size": 1,
+        "color": "#475569",
+        "opacity": 42
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#cbd5e1",
+          "#60a5fa",
+          "#1e293b"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "nord-frost",
+    "label": "Nord Frost",
+    "source": "community",
+    "description": "Polar Night blurred glass paired with Frost cyan highlights.",
+    "theme": {
+      "presetId": "nord-frost",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#242933",
+        "opacity": 80,
+        "effect": 2,
+        "tintColor": "#2e3440",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 2,
+        "text": {
+          "normal": "#eceff4",
+          "normalDisabled": "#616e88",
+          "select": "#ffffff",
+          "selectDisabled": "#7b88a1",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#3b4252",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#88c0d0",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#4c566a",
+        "opacity": 70,
+        "radius": 2
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 12,
+        "color": "#0e1116",
+        "opacity": 50,
+        "offset": 4
+      },
+      "separator": {
+        "size": 1,
+        "color": "#434c5e",
+        "opacity": 70
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#d8dee9",
+          "#88c0d0",
+          "#3b4252"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "catppuccin-mocha",
+    "label": "Catppuccin Mocha",
+    "source": "community",
+    "description": "Soft dark Mocha palette with subtle blur and mauve accents.",
+    "theme": {
+      "presetId": "catppuccin-mocha",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#1e1e2e",
+        "opacity": 88,
+        "effect": 2,
+        "tintColor": "#181825",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 2,
+        "text": {
+          "normal": "#cdd6f4",
+          "normalDisabled": "#6c7086",
+          "select": "#ffffff",
+          "selectDisabled": "#6c7086",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#313244",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#cba6f7",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#45475a",
+        "opacity": 80,
+        "radius": 2
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 12,
+        "color": "#11111b",
+        "opacity": 55,
+        "offset": 4
+      },
+      "separator": {
+        "size": 1,
+        "color": "#313244",
+        "opacity": 90
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#bac2de",
+          "#cba6f7",
+          "#313244"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "mica-charcoal",
+    "label": "Mica Charcoal",
+    "source": "community",
+    "description": "Native Windows 11 dark Mica surface with crisp blue focus.",
+    "theme": {
+      "presetId": "mica-charcoal",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#1b1d24",
+        "opacity": 88,
+        "effect": 4,
+        "tintColor": "#171920",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 2,
+        "text": {
+          "normal": "#f3f4f6",
+          "normalDisabled": "#6b7280",
+          "select": "#ffffff",
+          "selectDisabled": "#9ca3af",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#2b303c",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#3b82f6",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#323746",
+        "opacity": 80,
+        "radius": 2
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 12,
+        "color": "#000000",
+        "opacity": 48,
+        "offset": 4
+      },
+      "separator": {
+        "size": 1,
+        "color": "#2f3442",
+        "opacity": 85
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#cbd5e1",
+          "#60a5fa",
+          "#1e293b"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "tabbed-graphite",
+    "label": "Tabbed Graphite",
+    "source": "community",
+    "description": "Sleek Windows 11 Tabbed backdrop in neutral dark graphite.",
+    "theme": {
+      "presetId": "tabbed-graphite",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#181a1f",
+        "opacity": 86,
+        "effect": 5,
+        "tintColor": "#14161a",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 2,
+        "text": {
+          "normal": "#e4e4e7",
+          "normalDisabled": "#71717a",
+          "select": "#ffffff",
+          "selectDisabled": "#71717a",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#272a32",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#52525b",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#3f3f46",
+        "opacity": 75,
+        "radius": 2
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 12,
+        "color": "#000000",
+        "opacity": 50,
+        "offset": 4
+      },
+      "separator": {
+        "size": 1,
+        "color": "#2e3138",
+        "opacity": 85
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#a1a1aa",
+          "#e4e4e7",
+          "#27272a"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "amber-slate",
+    "label": "Amber Slate",
+    "source": "community",
+    "description": "Warm dark Mica slate paired with crisp amber highlights.",
+    "theme": {
+      "presetId": "amber-slate",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#18181b",
+        "opacity": 88,
+        "effect": 4,
+        "tintColor": "#141416",
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 2,
+        "text": {
+          "normal": "#fafaf9",
+          "normalDisabled": "#78716c",
+          "select": "#ffffff",
+          "selectDisabled": "#78716c",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#2c2822",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#f59e0b",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#3f3a32",
+        "opacity": 80,
+        "radius": 2
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 12,
+        "color": "#000000",
+        "opacity": 52,
+        "offset": 4
+      },
+      "separator": {
+        "size": 1,
+        "color": "#33302c",
+        "opacity": 85
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#d6d3d1",
+          "#fbbf24",
+          "#451a03"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
+    "id": "carbon-rose",
+    "label": "Carbon Rose",
+    "source": "community",
+    "description": "Matte carbon dark menu accented with muted rose borders.",
+    "theme": {
+      "presetId": "carbon-rose",
+      "name": "modern",
+      "dark": true,
+      "view": "auto",
+      "background": {
+        "color": "#141417",
+        "opacity": 100,
+        "effect": 0,
+        "tintColor": null,
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "radius": 2,
+        "text": {
+          "normal": "#f4f4f5",
+          "normalDisabled": "#71717a",
+          "select": "#ffffff",
+          "selectDisabled": "#71717a",
+          "align": null
+        },
+        "back": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#2c1920",
+          "selectDisabled": "transparent"
+        },
+        "border": {
+          "normal": "transparent",
+          "normalDisabled": "transparent",
+          "select": "#fb7185",
+          "selectDisabled": "transparent"
+        }
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": "#3f2730",
+        "opacity": 95,
+        "radius": 2
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 14,
+        "color": "#000000",
+        "opacity": 60,
+        "offset": 4
+      },
+      "separator": {
+        "size": 1,
+        "color": "#2e2e36",
+        "opacity": 100
+      },
+      "image": {
+        "enabled": true,
+        "colors": [
+          "#d4d4d8",
+          "#fb7185",
+          "#4c0519"
+        ],
+        "gap": null,
+        "size": null,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      }
+    }
+  },
+  {
     "id": "classic",
     "label": "Classic",
     "source": "builtin",

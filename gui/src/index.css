@@ -183,8 +183,199 @@
   --accent-grad: var(--accent-grad-dark);
 }
 
+:root[data-theme="midnight-glass"] {
+  color-scheme: dark;
+  --surface-bg: #08091a;
+  --ambient-bg:
+    radial-gradient(780px 520px at 10% -10%, rgba(99, 102, 241, 0.22), transparent 66%),
+    radial-gradient(700px 500px at 92% 8%, rgba(168, 85, 247, 0.16), transparent 68%),
+    radial-gradient(560px 420px at 50% 108%, rgba(56, 189, 248, 0.10), transparent 72%),
+    linear-gradient(160deg, #070818 0%, #0d102b 48%, #070917 100%);
+  --surface-panel: rgba(18, 21, 50, 0.56);
+  --surface-panel-solid: #131633;
+  --surface-elevated: rgba(27, 32, 69, 0.52);
+  --surface-subtle: rgba(49, 56, 108, 0.50);
+  --surface-sidebar: rgba(11, 13, 33, 0.60);
+  --surface-header: rgba(12, 14, 36, 0.60);
+  --surface-input: rgba(11, 14, 34, 0.68);
+  --border-color: rgba(165, 180, 252, 0.15);
+  --border-strong: rgba(165, 180, 252, 0.28);
+  --glass-highlight: rgba(224, 231, 255, 0.12);
+  --glass-shadow: 0 18px 46px rgba(2, 4, 20, 0.54), 0 1px 2px rgba(0, 0, 0, 0.40);
+  --text-primary: #eef2ff;
+  --text-muted: #a5b4fc;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-soft: rgba(129, 140, 248, 0.20);
+  --accent-text: #0b0d24;
+  --accent-grad: linear-gradient(135deg, #6366f1 0%, #818cf8 52%, #a855f7 100%);
+  --status-ok: #4ade80;
+  --status-warn: #fbbf24;
+  --status-err: #fb7185;
+  --scrollbar-thumb: rgba(129, 140, 248, 0.34);
+}
+
+:root[data-theme="emerald-glass"] {
+  color-scheme: dark;
+  --surface-bg: #040d0c;
+  --ambient-bg:
+    radial-gradient(760px 520px at 8% -8%, rgba(16, 185, 129, 0.19), transparent 66%),
+    radial-gradient(680px 480px at 94% 10%, rgba(20, 184, 166, 0.15), transparent 68%),
+    radial-gradient(540px 420px at 52% 106%, rgba(6, 182, 212, 0.10), transparent 72%),
+    linear-gradient(160deg, #040c0b 0%, #071917 50%, #040b0a 100%);
+  --surface-panel: rgba(10, 28, 26, 0.58);
+  --surface-panel-solid: #0b1d1b;
+  --surface-elevated: rgba(16, 40, 36, 0.52);
+  --surface-subtle: rgba(25, 62, 56, 0.48);
+  --surface-sidebar: rgba(6, 18, 17, 0.62);
+  --surface-header: rgba(7, 20, 18, 0.60);
+  --surface-input: rgba(6, 18, 16, 0.68);
+  --border-color: rgba(110, 231, 183, 0.14);
+  --border-strong: rgba(110, 231, 183, 0.27);
+  --glass-highlight: rgba(209, 250, 229, 0.10);
+  --glass-shadow: 0 18px 44px rgba(0, 10, 8, 0.54), 0 1px 2px rgba(0, 0, 0, 0.40);
+  --text-primary: #ecfdf5;
+  --text-muted: #99cbb8;
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-soft: rgba(52, 211, 153, 0.18);
+  --accent-text: #042018;
+  --accent-grad: linear-gradient(135deg, #10b981 0%, #34d399 55%, #2dd4bf 100%);
+  --status-ok: #4ade80;
+  --status-warn: #fbbf24;
+  --status-err: #f87171;
+  --scrollbar-thumb: rgba(52, 211, 153, 0.30);
+}
+
+:root[data-theme="nord-frost"] {
+  color-scheme: dark;
+  --surface-bg: #1d222c;
+  --ambient-bg:
+    radial-gradient(760px 520px at 12% -8%, rgba(136, 192, 208, 0.17), transparent 66%),
+    radial-gradient(700px 480px at 90% 8%, rgba(129, 161, 193, 0.16), transparent 68%),
+    radial-gradient(560px 420px at 50% 106%, rgba(94, 129, 172, 0.12), transparent 72%),
+    linear-gradient(160deg, #1b2029 0%, #242a36 52%, #1d222c 100%);
+  --surface-panel: rgba(46, 52, 64, 0.64);
+  --surface-panel-solid: #2b3240;
+  --surface-elevated: rgba(59, 66, 82, 0.56);
+  --surface-subtle: rgba(76, 86, 106, 0.50);
+  --surface-sidebar: rgba(34, 40, 50, 0.64);
+  --surface-header: rgba(36, 42, 52, 0.62);
+  --surface-input: rgba(31, 36, 46, 0.72);
+  --border-color: rgba(216, 222, 233, 0.13);
+  --border-strong: rgba(216, 222, 233, 0.24);
+  --glass-highlight: rgba(236, 239, 244, 0.09);
+  --glass-shadow: 0 16px 40px rgba(8, 12, 20, 0.44), 0 1px 2px rgba(0, 0, 0, 0.30);
+  --text-primary: #eceff4;
+  --text-muted: #b3becf;
+  --accent: #88c0d0;
+  --accent-hover: #9bd0df;
+  --accent-soft: rgba(136, 192, 208, 0.18);
+  --accent-text: #16202a;
+  --accent-grad: linear-gradient(135deg, #88c0d0 0%, #81a1c1 60%, #5e81ac 100%);
+  --status-ok: #a3be8c;
+  --status-warn: #ebcb8b;
+  --status-err: #bf616a;
+  --scrollbar-thumb: rgba(136, 192, 208, 0.32);
+}
+
+:root[data-theme="aurora-glass"] {
+  color-scheme: dark;
+  --surface-bg: #050816;
+  --ambient-bg:
+    radial-gradient(760px 520px at 8% -10%, rgba(34, 211, 238, 0.20), transparent 64%),
+    radial-gradient(720px 520px at 92% 0%, rgba(217, 70, 239, 0.15), transparent 68%),
+    radial-gradient(640px 440px at 54% 108%, rgba(59, 130, 246, 0.16), transparent 72%),
+    linear-gradient(160deg, #050816 0%, #0b1128 50%, #09071a 100%);
+  --surface-panel: rgba(14, 22, 48, 0.54);
+  --surface-panel-solid: #0e1630;
+  --surface-elevated: rgba(22, 34, 68, 0.48);
+  --surface-subtle: rgba(38, 56, 102, 0.46);
+  --surface-sidebar: rgba(8, 12, 30, 0.58);
+  --surface-header: rgba(9, 14, 34, 0.58);
+  --surface-input: rgba(8, 13, 30, 0.66);
+  --border-color: rgba(125, 211, 252, 0.16);
+  --border-strong: rgba(192, 132, 252, 0.28);
+  --glass-highlight: rgba(224, 242, 254, 0.13);
+  --glass-shadow: 0 20px 50px rgba(0, 2, 16, 0.58), 0 1px 2px rgba(0, 0, 0, 0.42);
+  --text-primary: #f0f9ff;
+  --text-muted: #a5c4e6;
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.18);
+  --accent-text: #041326;
+  --accent-grad: linear-gradient(135deg, #22d3ee 0%, #38bdf8 50%, #c084fc 100%);
+  --status-ok: #4ade80;
+  --status-warn: #fbbf24;
+  --status-err: #fb7185;
+  --scrollbar-thumb: rgba(56, 189, 248, 0.34);
+}
+
+:root[data-theme="carbon-rose"] {
+  color-scheme: dark;
+  --surface-bg: #0f0f12;
+  --ambient-bg:
+    radial-gradient(680px 460px at 8% -8%, rgba(251, 113, 133, 0.12), transparent 66%),
+    radial-gradient(640px 460px at 94% 10%, rgba(161, 161, 170, 0.08), transparent 68%),
+    linear-gradient(165deg, #0e0e11 0%, #141418 52%, #0e0e11 100%);
+  --surface-panel: rgba(24, 24, 29, 0.86);
+  --surface-panel-solid: #1a1a20;
+  --surface-elevated: rgba(34, 34, 41, 0.80);
+  --surface-subtle: rgba(52, 52, 62, 0.66);
+  --surface-sidebar: rgba(18, 18, 22, 0.88);
+  --surface-header: rgba(19, 19, 24, 0.86);
+  --surface-input: rgba(15, 15, 19, 0.88);
+  --border-color: rgba(244, 244, 245, 0.10);
+  --border-strong: rgba(251, 113, 133, 0.30);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.50), 0 1px 2px rgba(0, 0, 0, 0.40);
+  --text-primary: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #fb7185;
+  --accent-hover: #fda4af;
+  --accent-soft: rgba(251, 113, 133, 0.17);
+  --accent-text: #2a060e;
+  --accent-grad: linear-gradient(135deg, #f43f5e 0%, #fb7185 55%, #fda4af 100%);
+  --status-ok: #4ade80;
+  --status-warn: #fbbf24;
+  --status-err: #f87171;
+  --scrollbar-thumb: rgba(251, 113, 133, 0.30);
+}
+
+:root[data-theme="amber-graphite"] {
+  color-scheme: dark;
+  --surface-bg: #111113;
+  --ambient-bg:
+    radial-gradient(700px 480px at 10% -8%, rgba(245, 158, 11, 0.13), transparent 66%),
+    radial-gradient(640px 460px at 94% 10%, rgba(120, 113, 108, 0.10), transparent 68%),
+    linear-gradient(165deg, #101012 0%, #171619 52%, #101012 100%);
+  --surface-panel: rgba(26, 26, 30, 0.86);
+  --surface-panel-solid: #1d1d21;
+  --surface-elevated: rgba(36, 35, 40, 0.82);
+  --surface-subtle: rgba(54, 52, 58, 0.66);
+  --surface-sidebar: rgba(20, 20, 23, 0.88);
+  --surface-header: rgba(21, 21, 25, 0.86);
+  --surface-input: rgba(16, 16, 19, 0.88);
+  --border-color: rgba(254, 243, 199, 0.10);
+  --border-strong: rgba(251, 191, 36, 0.28);
+  --glass-highlight: rgba(255, 251, 235, 0.06);
+  --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.50), 0 1px 2px rgba(0, 0, 0, 0.40);
+  --text-primary: #fafaf9;
+  --text-muted: #b8b3ad;
+  --accent: #fbbf24;
+  --accent-hover: #fcd34d;
+  --accent-soft: rgba(251, 191, 36, 0.16);
+  --accent-text: #221600;
+  --accent-grad: linear-gradient(135deg, #f59e0b 0%, #fbbf24 55%, #fcd34d 100%);
+  --status-ok: #4ade80;
+  --status-warn: #fbbf24;
+  --status-err: #f87171;
+  --scrollbar-thumb: rgba(251, 191, 36, 0.28);
+}
+
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
+  :root:not([data-theme]),
+  :root[data-theme="light"] {
     --ambient-bg: var(--ambient-light);
     --glass-shadow: var(--shadow-light);
     --accent-grad: var(--accent-grad-light);

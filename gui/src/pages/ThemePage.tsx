@@ -8,10 +8,31 @@ import { InfoHint } from '../components/InfoHint';
 import type { GradientStop, StateColorMatrix, ThemeConfig } from '../types/schema';
 
 type ThemeSection = 'presets' | 'base' | 'items' | 'frame' | 'symbols' | 'layout';
+type PresetFilter = 'all' | 'glassy' | 'dark' | 'other';
+
+const EFFECT_BADGE_MAP: Record<string | number, string> = {
+  auto: 'Auto',
+  0: 'Solid',
+  1: 'Transparent',
+  2: 'Blur',
+  3: 'Acrylic',
+  4: 'Mica',
+  5: 'Tabbed',
+};
+
+function isGlassyPreset(preset: ThemePreset): boolean {
+  const eff = preset.theme.background?.effect;
+  return typeof eff === 'number' && eff >= 1 && eff <= 5;
+}
+
+function isDarkPreset(preset: ThemePreset): boolean {
+  return preset.theme.dark === true;
+}
 
 export function ThemePage() {
   const { config, updateConfig, systemFonts, exportConfigJson, importConfigJson } = useStudio();
   const [section, setSection] = useState<ThemeSection>('presets');
+  const [presetFilter, setPresetFilter] = useState<PresetFilter>('all');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const t = config.theme;
@@ -148,38 +169,113 @@ export function ThemePage() {
       <div className="studio-card p-5">
         {section === 'presets' && (
           <div role="tabpanel" aria-labelledby="theme-tab-presets" className="space-y-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {themePresetsCatalog.map((preset) => {
-                const active = t.presetId === preset.id;
-                return (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter menu theme presets">
+                {(
+                  [
+                    { id: 'all', label: `All (${themePresetsCatalog.length})` },
+                    { id: 'glassy', label: `Glassy (${themePresetsCatalog.filter(isGlassyPreset).length})` },
+                    { id: 'dark', label: `Dark (${themePresetsCatalog.filter(isDarkPreset).length})` },
+                    { id: 'other', label: 'Light & Classic' },
+                  ] as Array<{ id: PresetFilter; label: string }>
+                ).map((f) => (
                   <button
-                    key={preset.id}
+                    key={f.id}
                     type="button"
-                    aria-pressed={active}
-                    onClick={() => applyPreset(preset)}
-                    className="rounded-xl border p-4 text-left transition-colors hover:border-[var(--accent)]"
+                    aria-pressed={presetFilter === f.id}
+                    onClick={() => setPresetFilter(f.id)}
+                    className="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
                     style={{
-                      borderColor: active ? 'var(--accent)' : 'var(--border-color)',
-                      background: active ? 'var(--accent-soft)' : 'var(--surface-elevated)',
+                      borderColor: presetFilter === f.id ? 'var(--accent)' : 'var(--border-color)',
+                      background: presetFilter === f.id ? 'var(--accent-soft)' : 'var(--surface-elevated)',
+                      color: presetFilter === f.id ? 'var(--accent)' : 'var(--text-muted)',
                     }}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold">{preset.label}</span>
-                      <span className="rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide" style={{ background: 'var(--surface-panel)', color: 'var(--text-muted)' }}>
-                        {preset.source}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                      {preset.description}
-                    </p>
-                    <div className="mt-3 flex gap-1.5">
-                      <span className="h-4 w-8 rounded border" style={{ background: preset.theme.background?.color === 'auto' ? '#334155' : preset.theme.background?.color || '#334155', borderColor: 'rgba(255,255,255,0.2)' }} />
-                      <span className="h-4 w-8 rounded border" style={{ background: preset.theme.item?.back?.select || '#2563eb', borderColor: 'rgba(255,255,255,0.2)' }} />
-                      <span className="h-4 w-8 rounded border" style={{ background: preset.theme.border?.color || '#64748b', borderColor: 'rgba(255,255,255,0.2)' }} />
-                    </div>
+                    {f.label}
                   </button>
-                );
-              })}
+                ))}
+              </div>
+              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                Click any card to preview live on the left
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {themePresetsCatalog
+                .filter((p) => {
+                  if (presetFilter === 'glassy') return isGlassyPreset(p);
+                  if (presetFilter === 'dark') return isDarkPreset(p);
+                  if (presetFilter === 'other') return !isDarkPreset(p);
+                  return true;
+                })
+                .map((preset) => {
+                  const active = t.presetId === preset.id;
+                  const eff = preset.theme.background?.effect ?? 'auto';
+                  const effLabel = EFFECT_BADGE_MAP[eff] ?? 'Auto';
+                  const glassy = isGlassyPreset(preset);
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => applyPreset(preset)}
+                      className="rounded-xl border p-4 text-left transition-colors hover:border-[var(--accent)]"
+                      style={{
+                        borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                        background: active ? 'var(--accent-soft)' : 'var(--surface-elevated)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-semibold">{preset.label}</span>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <span
+                            className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                            style={{
+                              background: glassy
+                                ? 'color-mix(in oklab, var(--accent) 14%, transparent)'
+                                : 'var(--surface-panel)',
+                              color: glassy ? 'var(--accent)' : 'var(--text-muted)',
+                            }}
+                          >
+                            {effLabel}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="mt-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                        {preset.description}
+                      </p>
+                      <div className="mt-3 flex gap-1.5">
+                        <span
+                          className="h-4 w-8 rounded border"
+                          style={{
+                            background:
+                              preset.theme.background?.color === 'auto'
+                                ? '#334155'
+                                : preset.theme.background?.color || '#334155',
+                            borderColor: 'rgba(255,255,255,0.2)',
+                          }}
+                        />
+                        <span
+                          className="h-4 w-8 rounded border"
+                          style={{
+                            background: preset.theme.item?.back?.select || '#2563eb',
+                            borderColor: 'rgba(255,255,255,0.2)',
+                          }}
+                        />
+                        <span
+                          className="h-4 w-8 rounded border"
+                          style={{
+                            background:
+                              preset.theme.item?.border?.select ||
+                              preset.theme.border?.color ||
+                              '#64748b',
+                            borderColor: 'rgba(255,255,255,0.2)',
+                          }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
             </div>
           </div>
         )}

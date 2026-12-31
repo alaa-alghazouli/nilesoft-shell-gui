@@ -14,6 +14,7 @@ import { backend, isTauriRuntime } from '../lib/backend';
 import { createDefaultConfig } from '../lib/defaults';
 import { compileConfigTs } from '../lib/nssCompiler';
 import { isAutoCheckDue } from '../lib/formatters';
+import { VALID_UI_THEME_IDS, type UiThemeId } from '../lib/uiThemes';
 
 export interface ToastItem {
   id: string;
@@ -67,8 +68,8 @@ interface StudioContextValue {
   createProfile: (name: string) => Promise<void>;
   exportConfigJson: (kind: 'full' | 'theme') => void;
   importConfigJson: (raw: string, kind: 'full' | 'theme') => void;
-  uiTheme: 'system' | 'light' | 'dark';
-  setUiTheme: (t: 'system' | 'light' | 'dark') => void;
+  uiTheme: UiThemeId;
+  setUiTheme: (t: UiThemeId) => void;
   previewMode: boolean;
   updateSettings: UpdateSettings;
   updateState: UpdateState;
@@ -98,10 +99,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [profiles, setProfiles] = useState<ProfileEntry[]>([]);
   const [systemFonts, setSystemFonts] = useState<string[]>(['Segoe UI', 'Consolas', 'Inter']);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [uiTheme, setUiTheme] = useState<'system' | 'light' | 'dark'>(() => {
+  const [uiTheme, setUiTheme] = useState<UiThemeId>(() => {
     try {
       const s = localStorage.getItem('nilesoft-studio.ui-theme');
-      if (s === 'light' || s === 'dark' || s === 'system') return s;
+      if (s && VALID_UI_THEME_IDS.has(s)) return s as UiThemeId;
     } catch {
       // ignore
     }

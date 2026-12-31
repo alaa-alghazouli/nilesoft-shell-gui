@@ -253,7 +253,7 @@ describe('Theme block coverage (Parser.cpp + ContextMenu.cpp)', () => {
     expectAllFilesValid(out);
   });
 
-  it('compiles all 12 bundled theme presets cleanly with zero validation errors', () => {
+  it('compiles all bundled theme presets cleanly with zero validation errors', () => {
     for (const preset of themePresetsCatalog) {
       const cfg = createDefaultConfig();
       cfg.theme = {

@@ -21,6 +21,7 @@ import { InfoHint } from '../components/InfoHint';
 import { UpdateProgressBar } from '../components/UpdateUi';
 import { backend } from '../lib/backend';
 import { formatBytes, formatRelativeTime } from '../lib/formatters';
+import { UI_THEMES } from '../lib/uiThemes';
 import type { TipColors } from '../types/schema';
 
 const DELAY_PRESETS = [0, 100, 200, 400, 800, 1500];
@@ -279,35 +280,62 @@ export function SettingsPage() {
           </label>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-color)' }}>
-          <fieldset className="space-y-1.5">
+        <div className="space-y-4 border-t pt-4" style={{ borderColor: 'var(--border-color)' }}>
+          <fieldset className="space-y-2.5">
             <legend className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-              App Appearance
-              <InfoHint label="About App Appearance">
-                Changes the look of this app window only (Light, Dark, or follow Windows). To change your right-click menu colors, visit the Appearance tab.
+              App Theme
+              <InfoHint label="About App Theme">
+                Changes the look of this app window only (including glassy dark themes). To change your right-click menu theme, open the Appearance tab.
               </InfoHint>
             </legend>
-            <div className="flex gap-2">
-              {(['system', 'light', 'dark'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-pressed={uiTheme === t}
-                  onClick={() => setUiTheme(t)}
-                  className="studio-btn flex-1 py-1.5 text-xs capitalize"
-                  style={{
-                    borderColor: uiTheme === t ? 'var(--accent)' : undefined,
-                    background: uiTheme === t ? 'var(--accent-soft)' : undefined,
-                    color: uiTheme === t ? 'var(--accent)' : undefined,
-                  }}
-                >
-                  {t}
-                </button>
-              ))}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {UI_THEMES.map((t) => {
+                const active = uiTheme === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setUiTheme(t.id)}
+                    className="rounded-xl border p-2.5 text-left transition-colors hover:border-[var(--accent)]"
+                    style={{
+                      borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                      background: active ? 'var(--accent-soft)' : 'var(--surface-elevated)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-semibold">{t.label}</span>
+                      {t.glassy && (
+                        <span
+                          className="shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide"
+                          style={{
+                            background: 'color-mix(in oklab, var(--accent) 14%, transparent)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          Glass
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 line-clamp-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                      {t.description}
+                    </p>
+                    <div className="mt-2 flex gap-1">
+                      {t.swatches.map((hex, i) => (
+                        <span
+                          key={i}
+                          className="h-3 flex-1 rounded-sm border"
+                          style={{ background: hex, borderColor: 'rgba(255,255,255,0.18)' }}
+                        />
+                      ))}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </fieldset>
 
-          <label className="space-y-1">
+          <label className="block max-w-md space-y-1">
             <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
               Custom Shell Install Directory (optional)
               <InfoHint label="About Custom Install Directory">
