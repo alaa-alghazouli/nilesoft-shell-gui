@@ -297,7 +297,7 @@ export function MenusPage() {
         admin: false,
         wait: false,
         isDefault: false,
-        conditions: emptyConditions({ types: ['file'] }),
+        conditions: emptyConditions(),
         multiCommands: [],
       };
       node = it;

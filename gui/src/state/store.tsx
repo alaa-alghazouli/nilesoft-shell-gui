@@ -11,7 +11,7 @@ import type {
   UpdateSettings,
 } from '../types/schema';
 import { backend, isTauriRuntime } from '../lib/backend';
-import { createDefaultConfig } from '../lib/defaults';
+import { createCuratedCleanupRules, createDefaultConfig } from '../lib/defaults';
 import { compileConfigTs } from '../lib/nssCompiler';
 import { isAutoCheckDue } from '../lib/formatters';
 import { VALID_UI_THEME_IDS, type UiThemeId } from '../lib/uiThemes';
@@ -370,7 +370,10 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     let mounted = true;
     (async () => {
       try {
-        const loaded = await backend.loadConfig();
+        const rawLoaded = await backend.loadConfig();
+        const loaded: GuiConfig = rawLoaded.cleanupRules.some((r) => r.curated)
+          ? rawLoaded
+          : { ...rawLoaded, cleanupRules: [...createCuratedCleanupRules(), ...rawLoaded.cleanupRules] };
         if (!mounted) return;
         configRef.current = loaded;
         setConfig(loaded);

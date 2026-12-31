@@ -320,11 +320,12 @@ export function LiveMenuPreview({
   );
   const fontSize = theme.font.size ?? 13;
   const fontWeight = theme.font.weight ? theme.font.weight * 100 : 400;
+  const isSystemTheme = theme.name === 'system';
   const densityPad = theme.view !== 'auto' ? VIEW_DENSITY_PAD[theme.view] : undefined;
-  const rawItemPad = theme.item.padding ?? [9, 5, 9, 5];
+  const rawItemPad = theme.item.padding ?? (isSystemTheme ? [8, 2, 8, 2] : [9, 5, 9, 5]);
   const itemPad: [number, number, number, number] =
     densityPad !== undefined ? [rawItemPad[0], densityPad, rawItemPad[2], densityPad] : rawItemPad;
-  const itemMargin = theme.item.margin ?? [2, 1, 2, 1];
+  const itemMargin = theme.item.margin ?? (isSystemTheme ? [2, 0, 2, 0] : [2, 1, 2, 1]);
   const imgSize = theme.image.size ?? 16;
   const scaledImgSize = theme.image.scale ? imgSize : Math.min(15, imgSize);
   const imgGap = theme.image.gap ?? 9;
@@ -601,19 +602,99 @@ export function LiveMenuPreview({
 
   return (
     <div
-      className="relative shrink-0 overflow-hidden rounded-2xl border p-3"
+      className="relative shrink-0 overflow-hidden rounded-2xl border p-3 pb-10"
       style={{
         borderColor: 'color-mix(in oklab, var(--border-strong) 85%, transparent)',
         backgroundImage: isDark
-          ? 'radial-gradient(380px 220px at 14% 16%, rgba(20, 220, 254, 0.24), transparent 68%), radial-gradient(340px 240px at 90% 85%, rgba(20, 101, 255, 0.34), transparent 70%), linear-gradient(150deg, #071022 0%, #0d1830 52%, #050a16 100%)'
-          : 'radial-gradient(360px 220px at 14% 16%, rgba(14, 165, 233, 0.26), transparent 68%), radial-gradient(340px 240px at 88% 85%, rgba(99, 102, 241, 0.18), transparent 70%), linear-gradient(150deg, #e0f2fe 0%, #e8eeff 52%, #f1f5f9 100%)',
+          ? 'radial-gradient(240px 210px at 56% 52%, rgba(56, 189, 248, 0.34), transparent 62%), radial-gradient(260px 220px at 42% 46%, rgba(59, 130, 246, 0.42), transparent 65%), radial-gradient(300px 220px at 66% 36%, rgba(99, 102, 241, 0.32), transparent 66%), radial-gradient(220px 180px at 26% 78%, rgba(14, 165, 233, 0.22), transparent 68%), linear-gradient(160deg, #04091a 0%, #091836 48%, #040b1c 100%)'
+          : 'radial-gradient(240px 210px at 56% 50%, rgba(125, 211, 252, 0.65), transparent 62%), radial-gradient(260px 220px at 42% 46%, rgba(59, 130, 246, 0.42), transparent 64%), radial-gradient(290px 210px at 68% 36%, rgba(165, 180, 252, 0.55), transparent 66%), radial-gradient(240px 180px at 25% 80%, rgba(186, 230, 253, 0.65), transparent 68%), linear-gradient(160deg, #cfe8ff 0%, #dcebff 48%, #eef4ff 100%)',
         boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)',
       }}
     >
+      {/* Realistic Desktop Wallpaper Bloom + Icons + Taskbar */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute -right-10 top-1/4 h-44 w-44 rounded-full opacity-55 blur-2xl"
+          style={{
+            background: isDark
+              ? 'radial-gradient(circle, rgba(34,211,238,0.45), rgba(37,99,235,0.15) 60%, transparent 75%)'
+              : 'radial-gradient(circle, rgba(56,189,248,0.55), rgba(99,102,241,0.18) 60%, transparent 75%)',
+          }}
+        />
+        <div
+          className="absolute -left-8 bottom-12 h-36 w-36 rounded-full opacity-50 blur-2xl"
+          style={{
+            background: isDark
+              ? 'radial-gradient(circle, rgba(99,102,241,0.48), transparent 72%)'
+              : 'radial-gradient(circle, rgba(96,165,250,0.48), transparent 72%)',
+          }}
+        />
+        {/* Desktop icon silhouettes */}
+        <div
+          className="absolute left-2.5 top-9 flex flex-col gap-3 opacity-85"
+          style={{ color: isDark ? 'rgba(241,245,249,0.88)' : 'rgba(15,23,42,0.8)' }}
+        >
+          {[
+            { label: 'This PC', Icon: Monitor },
+            { label: 'Recycle Bin', Icon: Trash2 },
+            { label: 'Documents', Icon: FolderOpen },
+          ].map(({ label, Icon }) => (
+            <div key={label} className="flex w-12 flex-col items-center gap-0.5 text-center">
+              <div
+                className="flex h-7 w-7 items-center justify-center rounded-md border shadow-sm"
+                style={{
+                  borderColor: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.75)',
+                  background: isDark ? 'rgba(15,23,42,0.45)' : 'rgba(255,255,255,0.58)',
+                }}
+              >
+                <Icon size={14} strokeWidth={1.7} />
+              </div>
+              <span
+                className="w-full truncate text-[8px] font-medium leading-tight"
+                style={{
+                  textShadow: isDark ? '0 1px 2px rgba(0,0,0,0.85)' : '0 1px 2px rgba(255,255,255,0.9)',
+                }}
+              >
+                {label}
+              </span>
+            </div>
+          ))}
+        </div>
+        {/* Taskbar strip */}
+        <div
+          className="absolute inset-x-0 bottom-0 flex h-7 items-center justify-between border-t px-2.5 backdrop-blur-md"
+          style={{
+            borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.12)',
+            background: isDark ? 'rgba(15,23,42,0.68)' : 'rgba(241,245,249,0.72)',
+          }}
+        >
+          <span className="w-8" />
+          <div className="flex items-center gap-1.5">
+            {['#38bdf8', '#60a5fa', '#fbbf24', '#34d399'].map((dot, di) => (
+              <span
+                key={di}
+                className="h-3.5 w-3.5 rounded-[4px] border"
+                style={{
+                  background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.85)',
+                  borderColor: isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.12)',
+                  boxShadow: `inset 0 0 0 2px ${dot}33`,
+                }}
+              />
+            ))}
+          </div>
+          <span
+            className="text-[8.5px] font-medium tabular-nums"
+            style={{ color: isDark ? 'rgba(226,232,240,0.82)' : 'rgba(15,23,42,0.72)' }}
+          >
+            10:24
+          </span>
+        </div>
+      </div>
+
       {/* Header status bar */}
       <div
-        className="mb-2 flex items-center justify-between gap-2 text-[10.5px] font-medium"
-        style={{ color: isDark ? 'rgba(226,232,240,0.88)' : 'rgba(15,23,42,0.78)' }}
+        className="relative z-10 mb-2 flex items-center justify-between gap-2 text-[10.5px] font-medium"
+        style={{ color: isDark ? 'rgba(226,232,240,0.9)' : 'rgba(15,23,42,0.82)' }}
       >
         <span className="min-w-0 truncate">
           {theme.name} · {isDark ? 'Dark' : 'Light'} · {effectLabel}
@@ -638,7 +719,7 @@ export function LiveMenuPreview({
 
       {/* Optional status badges */}
       {(theme.background.image || theme.tipOverride || !newItemsEnabled || !modifyEnabled) && (
-        <div className="mb-2 flex flex-wrap gap-1 text-[9.5px]">
+        <div className="relative z-10 mb-2 flex flex-wrap gap-1 text-[9.5px]">
           {theme.background.image && (
             <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5" style={{ borderColor: 'rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.25)', color: '#e2e8f0' }}>
               <ImageIcon size={10} /> Texture set
@@ -664,7 +745,7 @@ export function LiveMenuPreview({
 
       {/* Real Simulated Context Menu */}
       <div
-        className={`flex ${stacked ? 'flex-col items-stretch' : 'flex-col items-start sm:flex-row sm:items-end'} gap-2.5`}
+        className={`relative z-10 flex ${stacked ? 'flex-col items-stretch' : 'flex-col items-start sm:flex-row sm:items-end'} gap-2.5`}
         dir={theme.layout.rtl ? 'rtl' : 'ltr'}
       >
         <div
@@ -680,6 +761,8 @@ export function LiveMenuPreview({
               : 'none',
             padding: theme.border.padding
               ? `${theme.border.padding[1]}px ${theme.border.padding[2]}px ${theme.border.padding[3]}px ${theme.border.padding[0]}px`
+              : isSystemTheme
+              ? 2
               : 5,
             boxShadow: theme.shadow.enabled
               ? `0 ${theme.shadow.offset ?? 4}px ${Math.max(4, theme.shadow.size * 2)}px ${hexWithOpacity(resolveColor(theme.shadow.color, '#000000'), theme.shadow.opacity ?? (isDark ? 55 : 22))}`
@@ -878,7 +961,7 @@ export function LiveMenuPreview({
       {/* Live cleanup impact bar */}
       {mode === 'windows' && (removedCount > 0 || movedCount > 0 || hiddenCount > 0) && (
         <div
-          className="mt-2.5 flex flex-wrap gap-x-2 gap-y-0.5 border-t pt-2 text-[10px]"
+          className="relative z-10 mt-2.5 flex flex-wrap gap-x-2 gap-y-0.5 border-t pt-2 text-[10px]"
           style={{
             borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)',
             color: isDark ? 'rgba(226,232,240,0.75)' : 'rgba(15,23,42,0.68)',

@@ -594,7 +594,8 @@ namespace Nilesoft
 		{
 		private:
 			uint64_t _last_write_time{};
-			uint64_t _last_theme_write_time{};
+			uint64_t _last_gui_hash{};
+			bool _has_gui_hash{};
 
 		public:
 			struct {

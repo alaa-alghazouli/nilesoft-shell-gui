@@ -108,6 +108,7 @@ BOOL EnablePrivilege()
 			tp.PrivilegeCount = 1;
 			tp.Privileges[0].Luid = luid;
 			tp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+			::SetLastError(ERROR_SUCCESS);
 			result = ::AdjustTokenPrivileges(hToken, FALSE, &tp, sizeof(TOKEN_PRIVILEGES), nullptr, nullptr);
 		}
 		::CloseHandle(hToken);
@@ -204,57 +205,90 @@ bool disable_modern(bool _register)
 	k.format(L"CLSID\\%s", clsid.c_str());
 	string treat_key;
 	treat_key.format(L"CLSID\\%s\\TreatAs", clsid.c_str());
+	string hkcu_k;
+	hkcu_k.format(L"Software\\Classes\\CLSID\\%s", clsid.c_str());
 	string hkcu_treat_key;
 	hkcu_treat_key.format(L"Software\\Classes\\CLSID\\%s\\TreatAs", clsid.c_str());
+	string hklm_k;
+	hklm_k.format(L"SOFTWARE\\Classes\\CLSID\\%s", clsid.c_str());
 	string hklm_treat_key;
 	hklm_treat_key.format(L"SOFTWARE\\Classes\\CLSID\\%s\\TreatAs", clsid.c_str());
 
-	auto setval = [&](bool reg) -> LSTATUS
+	auto set_treat_value = [&](HKEY root, const wchar_t *subkey_path) -> LSTATUS
 	{
-		if(reg)
+		auto_regkey subkey{};
+		DWORD disp = 0;
+		auto res = ::RegCreateKeyExW(root, subkey_path, 0, nullptr, REG_OPTION_NON_VOLATILE,
+									   KEY_SET_VALUE | KEY_WOW64_64KEY, nullptr, subkey, &disp);
+		if(res == ERROR_SUCCESS)
 		{
-			auto_regkey key{};
-			auto res = ::RegOpenKeyExW(HKEY_CLASSES_ROOT, k, 0, KEY_CREATE_SUB_KEY | KEY_WOW64_64KEY, key);
-			if(res == ERROR_SUCCESS)
-			{
-				auto_regkey subkey;
-				res = key.create_key(L"TreatAs", subkey, KEY_SET_VALUE | KEY_WOW64_64KEY);
-				if(res == ERROR_SUCCESS)
-				{
-					string treatas = CLS_ContextMenu;
-					res = subkey.set_value(nullptr, REG_SZ,
-										   reinterpret_cast<const uint8_t *>(treatas.c_str()),
-										   (treatas.length<int>() + 1) * sizeof(wchar_t));
-				}
-			}
-			return res;
+			string treatas = CLS_ContextMenu;
+			res = subkey.set_value(nullptr, REG_SZ,
+								   reinterpret_cast<const uint8_t *>(treatas.c_str()),
+								   (treatas.length<int>() + 1) * sizeof(wchar_t));
 		}
-		else
-		{
-			// Remove from both HKCU and HKLM/HKCR so no override remains stuck on Windows 11.
-			::RegDeleteTreeW(HKEY_CURRENT_USER, hkcu_treat_key);
-			auto res = ::RegDeleteTreeW(HKEY_LOCAL_MACHINE, hklm_treat_key);
-			if(res == ERROR_FILE_NOT_FOUND || res == ERROR_PATH_NOT_FOUND)
-				res = ERROR_SUCCESS;
-			auto res_hkcr = ::RegDeleteTreeW(HKEY_CLASSES_ROOT, treat_key);
-			if(res_hkcr == ERROR_FILE_NOT_FOUND || res_hkcr == ERROR_PATH_NOT_FOUND)
-				res_hkcr = ERROR_SUCCESS;
-			if(res == ERROR_ACCESS_DENIED || res_hkcr == ERROR_ACCESS_DENIED)
-				return ERROR_ACCESS_DENIED;
-			return (res == ERROR_SUCCESS && res_hkcr == ERROR_SUCCESS) ? ERROR_SUCCESS : (res != ERROR_SUCCESS ? res : res_hkcr);
-		}
+		return res;
 	};
 
-	auto res = setval(_register);
-	//E_ACCESSDENIED, OLE_E_NOTRUNNING, WS_E_ENDPOINT_ACCESS_DENIED
-	if(res == ERROR_ACCESS_DENIED)
+	auto delete_treat_if_exists = [&](HKEY root, const wchar_t *parent_key, const wchar_t *treat_path) -> LSTATUS
 	{
-		string hklm_k;
-		hklm_k.format(L"SOFTWARE\\Classes\\CLSID\\%s", clsid.c_str());
-		if(SetPermissions(HKEY_CLASSES_ROOT, k.c_str()) || SetPermissions(HKEY_LOCAL_MACHINE, hklm_k.c_str()))
-			res = setval(_register);
+		auto_regkey probe{};
+		auto open_res = ::RegOpenKeyExW(root, treat_path, 0, KEY_READ | KEY_WOW64_64KEY, probe);
+		if(open_res == ERROR_FILE_NOT_FOUND || open_res == ERROR_PATH_NOT_FOUND)
+			return ERROR_SUCCESS;
+		probe.close();
+
+		auto res = ::RegDeleteTreeW(root, treat_path);
+		if(res == ERROR_FILE_NOT_FOUND || res == ERROR_PATH_NOT_FOUND)
+			return ERROR_SUCCESS;
+		if(res == ERROR_ACCESS_DENIED && parent_key != nullptr)
+		{
+			if(SetPermissions(root, parent_key))
+			{
+				res = ::RegDeleteTreeW(root, treat_path);
+				if(res == ERROR_FILE_NOT_FOUND || res == ERROR_PATH_NOT_FOUND)
+					return ERROR_SUCCESS;
+			}
+		}
+		return res;
+	};
+
+	if(_register)
+	{
+		// Prefer per-machine HKLM TreatAs, taking ownership if TrustedInstaller blocks writes.
+		auto res = set_treat_value(HKEY_LOCAL_MACHINE, hklm_treat_key.c_str());
+		if(res == ERROR_ACCESS_DENIED)
+		{
+			if(SetPermissions(HKEY_LOCAL_MACHINE, hklm_k.c_str()) || SetPermissions(HKEY_CLASSES_ROOT, k.c_str()))
+				res = set_treat_value(HKEY_LOCAL_MACHINE, hklm_treat_key.c_str());
+		}
+		// Fallback to per-user HKCU TreatAs when HKLM remains protected on Windows 11.
+		if(res != ERROR_SUCCESS)
+		{
+			auto hkcu_res = set_treat_value(HKEY_CURRENT_USER, hkcu_treat_key.c_str());
+			if(hkcu_res != ERROR_SUCCESS)
+				_log->error(L"Failed to enable Win11 classic context menu (HKLM error %lu, HKCU error %lu).",
+							static_cast<unsigned long>(res), static_cast<unsigned long>(hkcu_res));
+		}
+		return is_modern_disabled();
 	}
-	return res == ERROR_SUCCESS;
+	else
+	{
+		// Remove from HKCU, HKLM, and HKCR (only treating actual remaining overrides as failure).
+		delete_treat_if_exists(HKEY_CURRENT_USER, nullptr, hkcu_treat_key.c_str());
+		// Clean up empty HKCU CLSID parent key if we created it.
+		::RegDeleteKeyExW(HKEY_CURRENT_USER, hkcu_k.c_str(), KEY_WOW64_64KEY, 0);
+
+		delete_treat_if_exists(HKEY_LOCAL_MACHINE, hklm_k.c_str(), hklm_treat_key.c_str());
+		delete_treat_if_exists(HKEY_CLASSES_ROOT, k.c_str(), treat_key.c_str());
+
+		if(is_modern_disabled())
+		{
+			_log->error(L"Failed to remove Win11 classic context menu TreatAs override.");
+			return false;
+		}
+		return true;
+	}
 }
 
 //printf("Please wait shell we'll process your command \n");

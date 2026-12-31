@@ -2763,10 +2763,14 @@ namespace Nilesoft
 
 				if(transparency.effect == -1)
 				{
-					enableTransparency = true;
-					transparency.effect = 2;
-					if(ver->IsWindows11OrGreater())
-						transparency.effect = 3;
+					if(enableTransparency)
+					{
+						transparency.effect = ver->IsWindows11OrGreater() ? 3 : 2;
+					}
+					else
+					{
+						transparency.effect = 0;
+					}
 				}
 			}
 
@@ -2803,7 +2807,7 @@ namespace Nilesoft
 					if(enableTransparency and transparency.effect == 3)
 					{
 						if(!is_dark)
-							_theme.background.tintcolor =  0xFFFFFF;
+							_theme.background.tintcolor = 0xCFFFFFFF;
 					}
 
 					_settings.modify_items.position = 2;
@@ -3180,7 +3184,7 @@ namespace Nilesoft
 			if(_context.eval_number(th->background.opacity, obj))
 				_theme.background.color.a = _theme.opacity(obj);
 			else if(enableTransparency)
-				_theme.background.color.a = 0;
+				_theme.background.color.a = _theme.opacity(_theme.mode ? 82 : 90);
 
 			if(_context.Eval(th->background.image, obj) )
 			{
@@ -3593,8 +3597,8 @@ namespace Nilesoft
 			ev_sb_dis(&th->symbol.color.select_disabled, false);
 
 			eval_state(&th->symbol.chevron, &_theme.symbols.chevron);
-			eval_state(&th->symbol.bullet, &_theme.symbols.chevron);
-			eval_state(&th->symbol.checkmark, &_theme.symbols.chevron);
+			eval_state(&th->symbol.bullet, &_theme.symbols.bullet);
+			eval_state(&th->symbol.checkmark, &_theme.symbols.checked);
 
 			if(_context.eval_number(th->image.display, obj))
 			{
@@ -5432,6 +5436,11 @@ namespace Nilesoft
 					}
 
 					uint32_t tintColor = _theme.background.tintcolor;
+					if((tintColor & 0xFF000000u) == 0)
+					{
+						tintColor = _theme.mode ? 0xCC2C2C2Cu : 0xCFFFFFFFu;
+						_theme.background.tintcolor = tintColor;
+					}
 
 					if(_theme.background.effect == 2) // blur effect 
 					{
@@ -5446,9 +5455,6 @@ namespace Nilesoft
 						accent.flags = accent.Luminosity;
 						if(_theme.border.radius > 0)
 							accent.flags |= accent.AllowSetWindowRgn;
-
-						if(tintColor == 0)
-							tintColor = 0x01000000;
 					}
 
 					dwm.handle = blurry->handle;
@@ -5457,7 +5463,25 @@ namespace Nilesoft
 
 					Compositor::TransparentArea(blurry->handle);
 					accent.color = tintColor;
-					accent.set();
+					if(!accent.set())
+					{
+						// Fall back to standard blur, then solid fill so background is never invisible.
+						accent.state = accent.BlurBehind;
+						accent.flags = _theme.border.radius > 0 ? accent.AllowSetWindowRgn : 0;
+						if(!accent.set())
+						{
+							blurry->destroy();
+							_theme.background.effect = 0;
+							_theme.background.opacity = 0xFF;
+							_theme.background.color.a = 0xFF;
+						}
+					}
+				}
+				else
+				{
+					_theme.background.effect = 0;
+					_theme.background.opacity = 0xFF;
+					_theme.background.color.a = 0xFF;
 				}
 			}
 

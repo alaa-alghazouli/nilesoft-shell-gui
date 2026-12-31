@@ -412,11 +412,13 @@ fn to_wide(s: &str) -> Vec<u16> {
 #[cfg(windows)]
 fn reg_key_exists(root: windows_sys::Win32::System::Registry::HKEY, subkey: &str) -> bool {
     use windows_sys::Win32::Foundation::ERROR_SUCCESS;
-    use windows_sys::Win32::System::Registry::{RegCloseKey, RegOpenKeyExW, HKEY, KEY_READ};
+    use windows_sys::Win32::System::Registry::{
+        RegCloseKey, RegOpenKeyExW, HKEY, KEY_READ, KEY_WOW64_64KEY,
+    };
     let mut hkey: HKEY = std::ptr::null_mut();
     let wide = to_wide(subkey);
     unsafe {
-        let status = RegOpenKeyExW(root, wide.as_ptr(), 0, KEY_READ, &mut hkey);
+        let status = RegOpenKeyExW(root, wide.as_ptr(), 0, KEY_READ | KEY_WOW64_64KEY, &mut hkey);
         if status == ERROR_SUCCESS {
             RegCloseKey(hkey);
             true
@@ -434,13 +436,15 @@ fn reg_value_exists(
 ) -> bool {
     use windows_sys::Win32::Foundation::ERROR_SUCCESS;
     use windows_sys::Win32::System::Registry::{
-        RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, KEY_READ,
+        RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, KEY_READ, KEY_WOW64_64KEY,
     };
     let mut hkey: HKEY = std::ptr::null_mut();
     let wide_key = to_wide(subkey);
     let wide_val = to_wide(value_name);
     unsafe {
-        if RegOpenKeyExW(root, wide_key.as_ptr(), 0, KEY_READ, &mut hkey) != ERROR_SUCCESS {
+        if RegOpenKeyExW(root, wide_key.as_ptr(), 0, KEY_READ | KEY_WOW64_64KEY, &mut hkey)
+            != ERROR_SUCCESS
+        {
             return false;
         }
         let res = RegQueryValueExW(

@@ -366,7 +366,7 @@ namespace Nilesoft
 				th.border.color.from(::GetSysColor(COLOR_WINDOWFRAME), 50);
 				th.border.radius = 0;
 				th.border.size = 1;
-				th.border.padding = { 0, 4, 0, 4 };
+				th.border.padding = { 0, 2, 0, 2 };
 				th.shadow.color.opacity(25);
 
 				th.separator.color = th.border.color;
@@ -392,8 +392,8 @@ namespace Nilesoft
 				};
 
 				//th.back.border = th.back.color.sel;
-				th.back.padding = { 10, 3, 10, 3 };
-				th.back.margin = { 4, 0, 4, 0 };
+				th.back.padding = { 8, 2, 8, 2 };
+				th.back.margin = { 2, 0, 2, 0 };
 				th.back.radius = 0;
 
 				th.set_symbols_as_text(0);
@@ -571,11 +571,11 @@ namespace Nilesoft
 					th.text.color = { 0xFF000000, 0xFF000000, 0xFF9F9F9F, 0xFF9F9F9F };
 					th.back.color = { 0xFFF9F9F9, 0xFFE5E5E5, 0xFFF9F9F9, 0xFFF9F9F9 };
 					
-					th.border.padding = { 4, 4, 4, 4 };
+					th.border.padding = { 2, 2, 2, 2 };
 					th.border.radius = th.radius(2);
 					th.back.radius = th.radius(1);
-					th.back.padding = { 10, 3, 10, 3 };
-					th.back.margin = { 4, 1, 4, 1 };
+					th.back.padding = { 8, 2, 8, 2 };
+					th.back.margin = { 2, 0, 2, 0 };
 					th.shadow.size = 3;
 
 					if(enableTransparency)
@@ -641,11 +641,11 @@ namespace Nilesoft
 					th.text.color = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFF6D6D6D, 0xFF6D6D6D };
 					th.back.color = { 0xFF2B2B2B, 0xFF414141, 0xFF2B2B2B, 0xFF2B2B2B };
 
-					th.border.padding = { 4, 4, 4, 4 };
+					th.border.padding = { 2, 2, 2, 2 };
 					th.border.radius = th.radius(2);
 					th.back.radius = th.radius(1);
-					th.back.padding = { 10, 3, 10, 3 };
-					th.back.margin = { 4, 1, 4, 1 };
+					th.back.padding = { 8, 2, 8, 2 };
+					th.back.margin = { 2, 0, 2, 0 };
 					th.shadow.size = 3;
 
 					if(enableTransparency)

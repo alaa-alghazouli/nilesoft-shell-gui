@@ -228,13 +228,35 @@ namespace Nilesoft
 					_last_write_time = cfg_time;
 				}
 
-				string theme_path = Path::Combine(application.Dirctory, L"imports\\gui\\theme.nss").move();
-				auto theme_time = get_file_write_time(theme_path);
-				if(theme_time != 0 && theme_time != _last_theme_write_time)
+				// Hash write timestamps of all generated GUI import files so edits to menus,
+				// modify rules, settings, theme, variables, or assets trigger live reload.
+				static const wchar_t *gui_files[] = {
+					L"imports\\gui\\settings.nss",
+					L"imports\\gui\\theme.nss",
+					L"imports\\gui\\modify.nss",
+					L"imports\\gui\\menus.nss",
+					L"imports\\gui\\variables.nss",
+					L"imports\\gui\\assets.nss",
+				};
+
+				uint64_t combined = 14695981039346656037ULL;
+				for(const auto *rel : gui_files)
 				{
-					if(_last_theme_write_time > 0)
-						res = true;
-					_last_theme_write_time = theme_time;
+					string full_path = Path::Combine(application.Dirctory, rel).move();
+					uint64_t t = get_file_write_time(full_path);
+					combined ^= t;
+					combined *= 1099511628211ULL;
+				}
+
+				if(!_has_gui_hash)
+				{
+					_last_gui_hash = combined;
+					_has_gui_hash = true;
+				}
+				else if(combined != _last_gui_hash)
+				{
+					res = true;
+					_last_gui_hash = combined;
 				}
 			}
 			catch(...)

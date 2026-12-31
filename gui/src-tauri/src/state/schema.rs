@@ -829,9 +829,106 @@ impl Default for GuiConfig {
             },
             variables: vec![],
             assets: vec![],
-            cleanup_rules: vec![],
+            cleanup_rules: default_curated_cleanup_rules(),
             menus: vec![],
             external_modules: vec![],
         }
     }
+}
+
+fn curated_rule(
+    id: &str,
+    label: &str,
+    target_ids: &[&str],
+    types: &[&str],
+    mode: Option<&str>,
+    visibility: &str,
+) -> CleanupRule {
+    CleanupRule {
+        id: id.to_string(),
+        enabled: false,
+        label: label.to_string(),
+        curated: true,
+        target_ids: target_ids.iter().map(|s| (*s).to_string()).collect(),
+        find_text: None,
+        find_mode: None,
+        in_menu: None,
+        clsid: None,
+        types: types.iter().map(|s| (*s).to_string()).collect(),
+        exclude_types: vec![],
+        mode: mode.map(str::to_string),
+        custom_where: None,
+        visibility: visibility.to_string(),
+        rename: None,
+        move_to: None,
+        position: None,
+        separator: None,
+        image: None,
+        image_select: None,
+        expanded: None,
+        keys: None,
+        tip: None,
+        col: None,
+        checked: None,
+        invoke: None,
+        is_default: None,
+    }
+}
+
+/// Default curated Windows cleanup rules (all disabled by default so fresh installs stay untouched).
+pub fn default_curated_cleanup_rules() -> Vec<CleanupRule> {
+    let mut rules = Vec::with_capacity(17);
+
+    rules.push(curated_rule("curated-restore-prev", "Restore previous versions", &["id.restore_previous_versions"], &[], Some("multiple"), "remove"));
+    rules.push(curated_rule("curated-cast", "Cast to Device", &["id.cast_to_device"], &[], Some("multiple"), "remove"));
+
+    let mut send_to = curated_rule("curated-send-to", "Send to", &["id.send_to"], &[], Some("multiple"), "keep");
+    send_to.move_to = Some("More options".into());
+    send_to.position = Some("1".into());
+    rules.push(send_to);
+
+    for (id, label, ids) in [
+        ("curated-share", "Share", &["id.share"][..]),
+        ("curated-create-shortcut", "Create shortcut", &["id.create_shortcut"][..]),
+        ("curated-desktop-bg", "Set as desktop background", &["id.set_as_desktop_background"][..]),
+        ("curated-rotate", "Rotate left / right", &["id.rotate_left", "id.rotate_right"][..]),
+        ("curated-network-drive", "Map / Disconnect network drive", &["id.map_network_drive", "id.disconnect_network_drive"][..]),
+        ("curated-format-eject", "Format / Eject", &["id.format", "id.eject"][..]),
+        ("curated-give-access", "Give access to", &["id.give_access_to"][..]),
+        ("curated-include-library", "Include in library", &["id.include_in_library"][..]),
+        ("curated-print", "Print", &["id.print"][..]),
+    ] {
+        let mut r = curated_rule(id, label, ids, &[], Some("multiple"), "keep");
+        r.move_to = Some("More options".into());
+        rules.push(r);
+    }
+
+    let mut copy_path = curated_rule("curated-copy-as-path", "Copy as path", &["id.copy_as_path"], &[], None, "keep");
+    copy_path.move_to = Some("File manage".into());
+    rules.push(copy_path);
+
+    let mut customize = curated_rule("curated-customize-folder", "Customize this folder", &["id.customize_this_folder"], &["back.dir", "back.drive"], None, "keep");
+    customize.move_to = Some("File manage".into());
+    customize.separator = Some("top".into());
+    rules.push(customize);
+
+    let mut ps_here = curated_rule("curated-powershell-here", "Open PowerShell window here", &["id.open_powershell_window_here"], &[], None, "keep");
+    ps_here.move_to = Some("Terminal".into());
+    ps_here.position = Some("bottom".into());
+    rules.push(ps_here);
+
+    let mut recycle = curated_rule("curated-empty-recycle", "Empty Recycle Bin", &["id.empty_recycle_bin"], &["recyclebin"], None, "keep");
+    recycle.custom_where = Some("window.is_desktop".into());
+    recycle.position = Some("1".into());
+    recycle.separator = Some("both".into());
+    rules.push(recycle);
+
+    let mut pin = curated_rule("curated-pin", "Pin / Unpin items", &[], &[], None, "keep");
+    pin.find_text = Some("pin".into());
+    pin.find_mode = Some(FindMatchMode::StartsWith);
+    pin.move_to = Some("Pin/Unpin".into());
+    pin.position = Some("top".into());
+    rules.push(pin);
+
+    rules
 }

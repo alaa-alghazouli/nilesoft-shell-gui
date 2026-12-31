@@ -1,5 +1,5 @@
 use crate::compiler;
-use crate::state::schema::{GuiConfig, CURRENT_SCHEMA_VERSION};
+use crate::state::schema::{default_curated_cleanup_rules, GuiConfig, CURRENT_SCHEMA_VERSION};
 use base64::Engine;
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
@@ -43,6 +43,13 @@ pub struct ApplyResult {
 pub fn migrate_config(mut config: GuiConfig) -> GuiConfig {
     if config.schema_version < CURRENT_SCHEMA_VERSION {
         config.schema_version = CURRENT_SCHEMA_VERSION;
+    }
+    // Backfill curated Windows cleanup rules (all disabled) for configs created when
+    // Rust GuiConfig::default() shipped with an empty cleanup_rules vec.
+    if !config.cleanup_rules.iter().any(|r| r.curated) {
+        let mut merged = default_curated_cleanup_rules();
+        merged.append(&mut config.cleanup_rules);
+        config.cleanup_rules = merged;
     }
     config
 }
@@ -694,5 +701,18 @@ mod tests {
         assert!(!base.join("imports/.restore-123.tmp").exists());
         assert!(base.join("imports/gui/menus.nss").exists());
         let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_default_and_migrate_include_curated_cleanup_rules_disabled() {
+        let def = GuiConfig::default();
+        assert_eq!(def.cleanup_rules.len(), 17);
+        assert!(def.cleanup_rules.iter().all(|r| r.curated && !r.enabled));
+
+        let mut legacy = def.clone();
+        legacy.cleanup_rules = vec![];
+        let migrated = migrate_config(legacy);
+        assert_eq!(migrated.cleanup_rules.len(), 17);
+        assert!(migrated.cleanup_rules.iter().all(|r| r.curated && !r.enabled));
     }
 }
