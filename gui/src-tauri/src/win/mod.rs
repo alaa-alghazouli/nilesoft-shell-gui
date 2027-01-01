@@ -1366,13 +1366,14 @@ fn discover_shell_menu_items_win() -> Vec<DiscoveredMenuItem> {
                 continue;
             }
             let command = reg_read_string(HKEY_CLASSES_ROOT, &format!(r"{verb_path}\command"), None);
-            if command.is_none()
-                && !reg_value_exists(
-                    HKEY_CLASSES_ROOT,
-                    &format!(r"{verb_path}\command"),
-                    "DelegateExecute",
-                )
-            {
+            let has_delegate = reg_value_exists(
+                HKEY_CLASSES_ROOT,
+                &format!(r"{verb_path}\command"),
+                "DelegateExecute",
+            );
+            let has_subcommands = reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "SubCommands")
+                || reg_key_exists(HKEY_CLASSES_ROOT, &format!(r"{verb_path}\ExtendedSubCommandsKey"));
+            if command.is_none() && !has_delegate && !has_subcommands {
                 continue;
             }
             let app_name = command.as_deref().and_then(|c| {

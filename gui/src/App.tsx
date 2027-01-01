@@ -27,7 +27,7 @@ import {
   RestoreDefaultDialog,
 } from './components/ExplorerRestartModal';
 import { languagesCatalog } from './lib/catalogs';
-import { PREVIEW_CONTEXT_GROUPS, PREVIEW_CONTEXTS } from './lib/windowsMenus';
+import { PREVIEW_CONTEXT_GROUPS, PREVIEW_CONTEXTS, matchesFsoContext } from './lib/windowsMenus';
 import type { PageId } from './types/schema';
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
@@ -61,6 +61,10 @@ function GuiShell() {
     skipUpdateVersion,
     discoveredItems,
     discoveringItems,
+    previewContext,
+    setPreviewContext,
+    previewHoldShift: holdShiftPreview,
+    setPreviewHoldShift: setHoldShiftPreview,
     refreshDiscoveredItems,
     quickCleanupDiscovered,
     quickCleanupTarget,
@@ -74,10 +78,8 @@ function GuiShell() {
     previewMode,
   } = useGui();
 
-  const [previewContext, setPreviewContext] = useState<string>('file');
   const [customOnlyPreview, setCustomOnlyPreview] = useState(false);
   const [showExtensionsPreview, setShowExtensionsPreview] = useState(true);
-  const [holdShiftPreview, setHoldShiftPreview] = useState(false);
   const [multiSelectPreview, setMultiSelectPreview] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
   const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
@@ -124,6 +126,17 @@ function GuiShell() {
   const selectedLang = languagesCatalog.find((l) => l.code === config.language.mode);
   const activeCleanupCount = config.cleanupRules.filter((r) => r.enabled).length;
   const discoveredHandlerCount = discoveredItems.filter((i) => i.source === 'handler').length;
+  const shiftHiddenAppCount = discoveredItems.filter(
+    (i) =>
+      i.extended &&
+      (showExtensionsPreview || i.source !== 'handler') &&
+      matchesFsoContext(i.contexts, previewContext),
+  ).length;
+  const otherContextAppCount = discoveredItems.filter(
+    (i) =>
+      (showExtensionsPreview || i.source !== 'handler') &&
+      !matchesFsoContext(i.contexts, previewContext),
+  ).length;
   const availableUpdate = updateState.result?.updateAvailable ? updateState.result : null;
   const isUpdateSkipped =
     availableUpdate != null && updateSettings.skippedVersion === availableUpdate.latestVersion;
@@ -426,6 +439,34 @@ function GuiShell() {
           />
 
           {/* Compact live configuration summary */}
+          {!customOnlyPreview && (shiftHiddenAppCount > 0 && !holdShiftPreview || otherContextAppCount > 0) && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              {shiftHiddenAppCount > 0 && !holdShiftPreview && (
+                <button
+                  type="button"
+                  onClick={() => setHoldShiftPreview(true)}
+                  className="rounded-md border px-1.5 py-0.5 font-medium transition-colors"
+                  style={{
+                    borderColor: 'color-mix(in oklab, var(--accent) 38%, var(--border-color))',
+                    background: 'var(--accent-soft)',
+                    color: 'var(--accent)',
+                  }}
+                >
+                  +{shiftHiddenAppCount} Shift-only app item{shiftHiddenAppCount === 1 ? '' : 's'}
+                </button>
+              )}
+              {otherContextAppCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActivePage('cleanup')}
+                  className="underline decoration-dotted underline-offset-2 hover:opacity-100"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {otherContextAppCount} more in other contexts
+                </button>
+              )}
+            </div>
+          )}
           <div className="gui-subcard flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
             <span>Theme: <strong className="capitalize" style={{ color: 'var(--text-primary)' }}>{config.theme.name}</strong></span>
             <span>Rules: <strong style={{ color: 'var(--text-primary)' }}>{activeCleanupCount}</strong></span>

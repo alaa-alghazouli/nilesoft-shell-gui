@@ -2,6 +2,31 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.10] - 2027-01-02
+
+### Fixed
+- **Menu top/right white line & border artifacts (`shell.dll`):**
+  - Forwarded the stripped `wParam` in `MN_SIZEWINDOW` via `::DefSubclassProc` so `MNSW_DRAWFRAME` is actually removed instead of re-sent (`ContextMenu.cpp`).
+  - Disabled native DWM non-client rendering/borders on `#32768` popup menus and the backdrop window (`DWMNCRP_DISABLED`, `DWMWA_ALLOW_NCPAINT = FALSE`, `DWMWA_WINDOW_CORNER_PREFERENCE = None`, `DWMWA_BORDER_COLOR = DWMWA_COLOR_NONE`), and tied `DWMWA_NONCLIENT_RTL_LAYOUT` to `is_layoutRTL` (`ContextMenu.cpp`).
+  - Replaced opaque `#F9F9F9` light-mode transparent border fallback with subtle hairlines (`0x17000000` light / `0x14FFFFFF` dark) in `Theme.h` and mirrored them in `previewHelpers.ts`.
+- **White submenu flashes that disappear on hover (`shell.dll`):**
+  - Cleared non-client strips in `WM_NCPAINT` and client surfaces in `WM_ERASEBKGND` to transparent black (`BLACK_BRUSH`) when backed by `wnd->layer`.
+  - Cleared the offscreen DC with `BLACK_BRUSH` and called `fill_item_bg` before blitting unmapped/native items in `OnDrawItem`.
+- **Glass theme rendered solid and smaller in Windows (`shell.dll`):**
+  - Stopped `draw_layer` from double-compositing `background.color` on top of an active Blur/Acrylic backdrop window (which turned 82%/90% glass into ~97%/99% solid).
+  - Removed the `+1` backdrop overshoot, matched `WND::Regoin` corner radius to `draw_layer`, removed `WS_EX_COMPOSITED` from the backdrop window, and fell back to `background.color` RGB when `tintcolor` alpha is `0`.
+  - Fixed DPI/font/icon scaling in `init_cfg()`: initialized `cbData` before `RegGetValueW`, scaled `font.size` by real monitor DPI instead of dividing down `dpi.val`, evaluated `th->image.size` from config, and stopped overwriting `image.size` with `text.size`.
+
+### Added
+- **Live Preview & app item parity:**
+  - Updated `filterDiscoveredForContext` to use `matchesFsoContext` so inherited contexts (`back`, `drive`, `desktop`) appear in matching preview contexts.
+  - Updated `discover_shell_menu_items_win` (`gui/src-tauri/src/win/mod.rs`) to include cascading `SubCommands` and `ExtendedSubCommandsKey` shell verbs.
+  - Added shared preview context/Shift state (`store.tsx`), a **Preview** button on discovered app items in **Clean Up**, and inline hints/toggles in **Live Preview** for Shift-only and other-context app items.
+  - Styled the preview submenu flyout with the exact active menu theme metrics (border, shadow, radius, padding, margin, and font).
+
+### Tests
+- Added border hairline and inherited FSO context matching tests in `gui/tests/previewParity.test.ts`.
+
 ## [0.2.9] - 2027-01-01
 
 ### Added

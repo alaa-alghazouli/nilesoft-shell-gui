@@ -60,6 +60,7 @@ describe('Preview <-> C++ Theme.h parity', () => {
     const dark = resolveEffectiveThemeMetrics(theme, true);
     expect(dark.bgBase).toBe('#2c2c2c');
     expect(dark.bgOpacity).toBe(82);
+    expect(dark.borderColor).toBe('rgba(255,255,255,0.08)');
     expect(dark.borderPadding).toEqual([0, 4, 0, 4]);
     expect(dark.itemPadding).toEqual([10, 4, 10, 4]);
     expect(dark.itemMargin).toEqual([4, 0, 4, 0]);
@@ -70,6 +71,7 @@ describe('Preview <-> C++ Theme.h parity', () => {
     const light = resolveEffectiveThemeMetrics(theme, false);
     expect(light.bgBase).toBe('#f9f9f9');
     expect(light.bgOpacity).toBe(90);
+    expect(light.borderColor).toBe('rgba(0,0,0,0.09)');
   });
 
   it('resolves system theme to compact native Windows 11 defaults', () => {
@@ -308,6 +310,24 @@ describe('Discovered third-party app items filtering & CLSID rule matching', () 
 
     const dirItems = filterDiscoveredForContext(discovered, ['Open'], 'dir', false);
     expect(dirItems.map((i) => i.label)).toEqual(['Open with Code', 'Git Bash Here']);
+  });
+
+  it('matches inherited FSO contexts when filtering discovered app items', () => {
+    const discovered = [
+      { label: 'Folder BG Tool', contexts: ['back'], extended: false },
+      { label: 'Drive Tool', contexts: ['drive'], extended: false },
+      { label: 'Desktop Item', contexts: ['desktop'], extended: false },
+    ];
+    expect(filterDiscoveredForContext(discovered, [], 'back.dir', false).map((i) => i.label)).toEqual([
+      'Folder BG Tool',
+    ]);
+    expect(filterDiscoveredForContext(discovered, [], 'back.desktop', false).map((i) => i.label)).toEqual([
+      'Folder BG Tool',
+      'Desktop Item',
+    ]);
+    expect(filterDiscoveredForContext(discovered, [], 'fixed', false).map((i) => i.label)).toEqual([
+      'Drive Tool',
+    ]);
   });
 
   it('includes all discovered app items (verbs and handlers) by default and can hide handlers', () => {

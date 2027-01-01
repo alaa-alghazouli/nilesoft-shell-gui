@@ -1246,22 +1246,33 @@ export function LiveMenuPreview({
           <div aria-live="polite" className="visually-hidden">{liveAnnouncement}</div>
         </div>
 
-        {/* Submenu flyout preview (shows moved Windows items inside More options / File manage / Terminal / etc.) */}
+        {/* Submenu flyout preview (uses exact theme metrics to match Windows submenu styling) */}
         {stacked && showSubmenu && activeRow?.children && activeRow.children.length > 0 && (
           <div
-            className="rounded-lg border px-2.5 py-2 text-[11px]"
+            className="text-[11px]"
             style={{
               ...backgroundStyle,
-              borderRadius: Math.max(4, borderRadius - 2),
-              borderColor: m.borderEnabled
-                ? hexWithOpacity(m.borderColor, m.borderOpacity)
-                : 'rgba(255,255,255,0.16)',
+              borderRadius,
+              border: m.borderEnabled
+                ? `${m.borderSize}px solid ${hexWithOpacity(m.borderColor, m.borderOpacity)}`
+                : 'none',
+              padding: `${m.borderPadding[1]}px ${m.borderPadding[2]}px ${m.borderPadding[3]}px ${m.borderPadding[0]}px`,
+              boxShadow: m.shadowEnabled
+                ? `0 ${m.shadowOffset}px ${Math.max(4, m.shadowSize * 2)}px ${hexWithOpacity(m.shadowColor, m.shadowOpacity)}`
+                : 'none',
               color: textNormal,
+              fontFamily: theme.font.name || undefined,
+              fontSize,
+              fontWeight,
+              fontStyle: theme.font.italic ? 'italic' : 'normal',
               marginTop: Math.max(-8, Math.min(18, popupShift)),
               marginInlineStart: 14,
             }}
           >
-            <div className="mb-1.5 flex items-center justify-between gap-2 text-[9.5px] opacity-70">
+            <div
+              className="mb-1 flex items-center justify-between gap-2 text-[9.5px] opacity-70"
+              style={{ padding: `2px ${itemPad[0]}px` }}
+            >
               <span className="truncate font-semibold">{activeRow.label} ({activeRow.children.length})</span>
               <div className="flex shrink-0 items-center gap-1.5">
                 <span>align {popupShift}</span>
@@ -1275,9 +1286,19 @@ export function LiveMenuPreview({
                 </button>
               </div>
             </div>
-            <div className="scroller max-h-72 space-y-0.5 overflow-y-auto">
+            <div className="scroller max-h-72 overflow-y-auto">
               {activeRow.children.map((ch, ci) => (
-                <div key={`${ch}-${ci}`} className="truncate rounded px-1.5 py-0.5" style={{ background: 'rgba(255,255,255,0.05)' }}>
+                <div
+                  key={`${ch}-${ci}`}
+                  className="truncate transition-colors hover:brightness-110"
+                  style={{
+                    borderRadius: itemRadius,
+                    margin: `${itemMargin[1]}px ${itemMargin[2]}px ${itemMargin[3]}px ${itemMargin[0]}px`,
+                    padding: `${itemPad[1]}px ${itemPad[2]}px ${itemPad[3]}px ${itemPad[0]}px`,
+                    background: ci === 0 ? backSelect : backNormal,
+                    color: ci === 0 ? textSelect : textNormal,
+                  }}
+                >
                   {ch}
                 </div>
               ))}

@@ -140,6 +140,10 @@ interface GuiContextValue extends ToastContextValue, UpdateContextValue {
   systemFonts: string[];
   discoveredItems: DiscoveredMenuItem[];
   discoveringItems: boolean;
+  previewContext: string;
+  setPreviewContext: (ctx: string) => void;
+  previewHoldShift: boolean;
+  setPreviewHoldShift: (v: boolean) => void;
   refreshDiscoveredItems: () => Promise<void>;
   quickCleanupDiscovered: (item: DiscoveredMenuItem, action: 'remove' | 'hidden' | 'move') => void;
   quickCleanupTarget: (target: QuickCleanupTarget, action: QuickCleanupAction) => void;
@@ -203,6 +207,8 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
   const [systemFonts, setSystemFonts] = useState<string[]>(['Segoe UI', 'Consolas', 'Inter']);
   const [discoveredItems, setDiscoveredItems] = useState<DiscoveredMenuItem[]>([]);
   const [discoveringItems, setDiscoveringItems] = useState(false);
+  const [previewContext, setPreviewContext] = useState<string>('file');
+  const [previewHoldShift, setPreviewHoldShift] = useState(false);
   const [focusedMenuNodeId, setFocusedMenuNodeId] = useState<string | null>(null);
   const [focusedCleanupTarget, setFocusedCleanupTarget] = useState<CleanupFocusTarget | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -1199,6 +1205,10 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     systemFonts,
     discoveredItems,
     discoveringItems,
+    previewContext,
+    setPreviewContext,
+    previewHoldShift,
+    setPreviewHoldShift,
     refreshDiscoveredItems,
     quickCleanupDiscovered,
     quickCleanupTarget,
@@ -1241,7 +1251,7 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
   }), [
     ready, config, activePage, updateConfig, replaceConfig, past.length, future.length,
     undo, redo, dirty, applying, compiled, existingFiles, systemStatus, backups, profiles,
-    systemFonts, discoveredItems, discoveringItems, refreshDiscoveredItems, quickCleanupDiscovered, quickCleanupTarget,
+    systemFonts, discoveredItems, discoveringItems, previewContext, previewHoldShift, refreshDiscoveredItems, quickCleanupDiscovered, quickCleanupTarget,
     focusedMenuNodeId, navigateToMenuNode, clearFocusedMenuNode,
     focusedCleanupTarget, navigateToCleanupItem, clearFocusedCleanupTarget,
     reorderCustomNode, moveCustomNode, duplicateCustomNode, deleteCustomNode, updateCustomNode,

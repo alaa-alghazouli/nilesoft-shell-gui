@@ -1,4 +1,5 @@
 import type { FindMatchMode, ThemeConfig, TipColors } from '../types/schema';
+import { matchesFsoContext } from '../lib/windowsMenus';
 
 export const EFFECT_NAMES = ['Solid', 'Transparent', 'Blur', 'Acrylic', 'Mica', 'Tabbed'] as const;
 
@@ -117,7 +118,11 @@ export function resolveEffectiveThemeMetrics(theme: ThemeConfig, isDark: boolean
   if (kind === 'modern') {
     bgDefault = isDark ? '#2c2c2c' : '#f9f9f9';
     borderSizeDefault = transparent && isDark ? 1 : 0;
-    borderColorDefault = bgDefault;
+    borderColorDefault = transparent
+      ? isDark
+        ? 'rgba(255,255,255,0.08)'
+        : 'rgba(0,0,0,0.09)'
+      : bgDefault;
     borderRadiusDefault = 8;
     borderPadDefault = [0, 4, 0, 4];
     itemRadiusDefault = 4;
@@ -482,7 +487,7 @@ export function filterDiscoveredForContext<
   for (const item of discovered) {
     if (item.source === 'handler' && !includeHandlers) continue;
     if (item.extended && !holdShift) continue;
-    if (!item.contexts.includes(activeContext)) continue;
+    if (!matchesFsoContext(item.contexts, activeContext)) continue;
     const key = item.label.trim().toLowerCase();
     if (!key || taken.has(key)) continue;
     taken.add(key);

@@ -511,8 +511,7 @@ namespace Nilesoft
 					if(enableTransparency)
 					{
 						th.border.size = 1;
-						th.border.color = th.background.color;
-						th.border.color.a = 0x40;
+						th.border.color = 0x14FFFFFF;
 						th.background.color.a = 0x00;
 						th.background.tintcolor = th.background.color;
 						th.background.tintcolor.a = 0xCC;
@@ -535,6 +534,7 @@ namespace Nilesoft
 
 					if(enableTransparency)
 					{
+						th.border.color = 0x17000000;
 						th.background.color.a = 0x00;
 						th.background.tintcolor = th.background.color;
 						th.background.tintcolor.a = 0xCF;
@@ -597,6 +597,7 @@ namespace Nilesoft
 				{
 					if(enableTransparency)
 					{
+						th.border.color = 0x17000000;
 						th.background.color.a = 0x00;
 						th.background.tintcolor = th.background.color;
 						th.background.tintcolor.a = 0xCF;
@@ -674,8 +675,7 @@ namespace Nilesoft
 					if(enableTransparency)
 					{
 						th.border.size = 1;
-						th.border.color = th.background.color;
-						th.border.color.a = 0x40;
+						th.border.color = 0x14FFFFFF;
 						th.background.color.a = 0x00;
 						th.background.tintcolor = th.background.color;
 						th.background.tintcolor.a = 0xCC;

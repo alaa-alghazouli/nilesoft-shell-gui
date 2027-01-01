@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Filter, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { ChevronDown, Eye, Filter, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { useGui } from '../state/store';
 import { fsoCatalog, idsCatalog } from '../lib/catalogs';
 import { uid } from '../lib/defaults';
@@ -34,6 +34,8 @@ export function CleanupPage() {
     updateConfig,
     discoveredItems,
     discoveringItems,
+    setPreviewContext,
+    setPreviewHoldShift,
     refreshDiscoveredItems,
     quickCleanupDiscovered,
     focusedCleanupTarget,
@@ -559,6 +561,20 @@ export function CleanupPage() {
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
+                    {item.contexts.length > 0 && (
+                      <button
+                        type="button"
+                        className="gui-btn px-2 py-1 text-[11px]"
+                        title={`Show in Live Preview (${item.contexts[0]}${item.extended ? ', Shift-only' : ''})`}
+                        onClick={() => {
+                          setPreviewContext(item.contexts[0]);
+                          if (item.extended) setPreviewHoldShift(true);
+                        }}
+                      >
+                        <Eye size={11} />
+                        <span>Preview</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="gui-btn gui-btn-danger px-2 py-1 text-[11px]"

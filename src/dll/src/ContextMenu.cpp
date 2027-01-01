@@ -2165,6 +2165,11 @@ namespace Nilesoft
 				{
 					DC dcmem(dc.CreateCompatibleDC(), 1);
 					dcmem.select_bitmap(hbitmap.get());
+					if(has_layer)
+					{
+						Rect local = { 0, 0, rc->width(), rc->height() };
+						dcmem.fill_rect(local, dcmem.stock_brush(BLACK_BRUSH));
+					}
 
 					auto old_hdc = di->hDC;
 					di->hDC = dcmem;
@@ -2191,6 +2196,7 @@ namespace Nilesoft
 					});
 
 					::SetDIBits(dcmem, hbitmap.get(), 0, rc->height(), &pixels[0], (LPBITMAPINFO)&bmpInfo, DIB_RGB_COLORS);
+					fill_item_bg(*rc);
 					dc.draw_image(rc->point(), rc->size(), dcmem);
 
 					return lret;
@@ -3864,9 +3870,11 @@ namespace Nilesoft
 
 			if(ver->IsWindows11OrGreater()) 
 			{
-				DWORD dwTextScaleFactor = 100, cbData;
+				DWORD dwTextScaleFactor = 100;
+				DWORD cbData = sizeof(dwTextScaleFactor);
 				::RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Accessibility", 
 							   L"TextScaleFactor", RRF_RT_DWORD, nullptr, &dwTextScaleFactor, &cbData);
+				if(dwTextScaleFactor < 100) dwTextScaleFactor = 100;
 				long scale = ((dpi.val + 24) * dwTextScaleFactor) / 100;
 				_theme.font.lfHeight = 12 * scale / 100;
 			}
@@ -3915,19 +3923,19 @@ namespace Nilesoft
 
 			if(font_size >= 6)
 			{
-				//font_size = dpi(font_size);
-				if(font_size != _theme.font.lfHeight)
-				{
-					auto of = std::abs(_theme.font.lfHeight);
-					//auto di = font_size - of;
-					_theme.font.lfHeight = font_size;
-					dpi.val = (font_size * dpi.val) / of;
-					//MBF(L"%d, %d, %d", dpi.val, (font_size * dpi.val) / of, di);
-				}
+				// Scale logical font size (at 96 DPI) to the monitor's actual DPI instead of shrinking dpi.val.
+				_theme.font.lfHeight = dpi(font_size);
 			}
 			
 			if(_theme.image.enabled) 
 			{
+				if(_context.eval_number(th->image.size, obj) && obj.not_default())
+				{
+					uint32_t img_sz = obj;
+					if(img_sz >= 8 && img_sz <= 64)
+						_theme.image.size = img_sz;
+				}
+
 				if(th->image.color)
 				{
 					obj = _context.Eval(th->image.color).move();
@@ -3965,7 +3973,8 @@ namespace Nilesoft
 			_theme.scale();
 
 			_theme.text.size = std::abs(_theme.font.lfHeight);
-			_theme.image.size = _theme.text.size;
+			if(_theme.image.size == 0)
+				_theme.image.size = _theme.text.size;
 
 
 			if(font.icon.Name.empty())
@@ -5181,10 +5190,21 @@ namespace Nilesoft
 				Compositor::TransparentArea(hWnd);
 			}
 
-			BOOL ENABLED = TRUE;
-			::DwmSetWindowAttribute(hWnd, DWMWA_NCRENDERING_ENABLED, &ENABLED, sizeof(BOOL));
-			::DwmSetWindowAttribute(hWnd, DWMWA_ALLOW_NCPAINT, &ENABLED, sizeof(BOOL));
-			::DwmSetWindowAttribute(hWnd, DWMWA_NONCLIENT_RTL_LAYOUT, &ENABLED, sizeof(BOOL));
+			if(composition)
+			{
+				DWMNCRENDERINGPOLICY ncrp = DWMNCRP_DISABLED;
+				::DwmSetWindowAttribute(hWnd, DWMWA_NCRENDERING_POLICY, &ncrp, sizeof(ncrp));
+				BOOL allow_nc = FALSE;
+				::DwmSetWindowAttribute(hWnd, DWMWA_ALLOW_NCPAINT, &allow_nc, sizeof(allow_nc));
+				if(ver->IsWindows11OrGreater())
+				{
+					DWM dwm(hWnd);
+					dwm.SetCorner(DWM::Corner::None);
+					dwm.SetBorderColor(0xFFFFFFFEu); // DWMWA_COLOR_NONE
+				}
+			}
+			BOOL rtl_nc = is_layoutRTL ? TRUE : FALSE;
+			::DwmSetWindowAttribute(hWnd, DWMWA_NONCLIENT_RTL_LAYOUT, &rtl_nc, sizeof(rtl_nc));
 
 			WindowSubclass::Set(hWnd, MenuSubClassProc, 0, this);
 			//::ShowWindowAsync(hWnd, SW_HIDE);
@@ -5414,12 +5434,20 @@ namespace Nilesoft
 				if(need_clear)
 					pluto.rect(back_rect.left, back_rect.top, back_rect.right, back_rect.bottom, radius).clear();
 
-				if(_theme.background.opacity > 0)
+				// When the native Blur/Acrylic backdrop window (`wnd->blurry`) is active,
+				// it already draws the tinted translucent surface at `_theme.background.opacity`.
+				// Painting `_theme.background.color` again on `layer` double-composites opacity
+				// (turning 82%/90% glass into ~97%/99% solid opaque).
+				const bool has_blurry_backdrop =
+					bool(composition) &&
+					wnd->blurry.handle != nullptr &&
+					_theme.background.effect >= 2 &&
+					_theme.background.opacity < 0xFF;
+
+				if(!has_blurry_backdrop && _theme.background.opacity > 0)
 				{
 					pluto.save();
 					pluto.rect(back_rect.left, back_rect.top, back_rect.right, back_rect.bottom, radius)
-						//.set_operator(plutovg_operator_src)
-						//.set_fill_rule(plutovg_fill_rule_non_zero)
 						.fill(_theme.background.color.to_RGB(), _theme.background.opacity, true);
 					pluto.restore();
 				}
@@ -5520,7 +5548,7 @@ namespace Nilesoft
 
 				if(_theme.border.radius > 0)
 				{
-					wnd->Regoin(wnd->blurry.handle, 0, 0, bw + 1, bh + 1, int(_theme.border.radius / 1.5));
+					wnd->Regoin(wnd->blurry.handle, 0, 0, bw, bh, int(_theme.border.radius));
 				}
 			}
 		}
@@ -5557,10 +5585,19 @@ namespace Nilesoft
 				"ForceEffectMode"=dword:00000002
 				*/
 
-				//blurry->create(wnd->x + border - 1, wnd->y + border - 1, w + 2, h + 2, hOwner, WS_EX_COMPOSITED);
-				blurry->create(wnd->x + border, wnd->y + border, w, h, hOwner, WS_EX_COMPOSITED /*| WS_EX_NOREDIRECTIONBITMAP*/);
+				// Omit WS_EX_COMPOSITED on the pure backdrop window; it conflicts with ACCENT_ENABLE_ACRYLICBLURBEHIND on Windows 11.
+				blurry->create(wnd->x + border, wnd->y + border, w, h, hOwner, 0);
 				if(blurry->handle)
 				{
+					DWMNCRENDERINGPOLICY ncrp = DWMNCRP_DISABLED;
+					::DwmSetWindowAttribute(blurry->handle, DWMWA_NCRENDERING_POLICY, &ncrp, sizeof(ncrp));
+					if(ver->IsWindows11OrGreater())
+					{
+						DWM dwm_blur(blurry->handle);
+						dwm_blur.SetCorner(DWM::Corner::None);
+						dwm_blur.SetBorderColor(0xFFFFFFFEu); // DWMWA_COLOR_NONE
+					}
+
 					AccentPolicy accent(blurry->handle);
 					// Blur is not useful in high contrast mode
 					// Windows build version less than 16299 does not support acrylic effect
@@ -5582,7 +5619,8 @@ namespace Nilesoft
 							? static_cast<uint32_t>(_theme.background.opacity)
 							: static_cast<uint32_t>(_theme.mode ? 0xCCu : 0xCFu);
 						const uint32_t rgb = tintColor & 0x00FFFFFFu;
-						tintColor = (bgAlpha << 24) | (rgb ? rgb : (_theme.mode ? 0x2C2C2Cu : 0xFFFFFFu));
+						const uint32_t bgRgb = _theme.background.color.to_BGR() & 0x00FFFFFFu;
+						tintColor = (bgAlpha << 24) | (rgb ? rgb : (bgRgb ? bgRgb : (_theme.mode ? 0x2C2C2Cu : 0xFFFFFFu)));
 						_theme.background.tintcolor = tintColor;
 					}
 					else if(tintAlpha == 0xFF && _theme.background.opacity > 0 && _theme.background.opacity < 0xFF)
@@ -5818,11 +5856,11 @@ namespace Nilesoft
 				}
 				case MN_SIZEWINDOW: // after WM_INITMENUPOPUP
 				{
-					//_log.info(L"MN_SIZEWINDOW");
+					// Strip MNSW_DRAWFRAME and forward the modified wParam (defSubclassProc kept the original).
 					if(wParam & MNSW_DRAWFRAME)
 						wParam &= ~MNSW_DRAWFRAME;
 					
-					lret = defSubclassProc();
+					lret = ::DefSubclassProc(hWnd, uMsg, wParam, lParam);
 					return lret;
 				}
 				case MN_GETHMENU:
@@ -6063,12 +6101,46 @@ namespace Nilesoft
 					return lret;
 				}
 				case WM_NCPAINT:
-					//lret = defSubclassProc();
-					return lret;
+				{
+					// Clear non-client border/padding strips to transparent black so Windows never leaves
+					// a stray white top/right border around the custom layered menu.
+					if(ctx->composition && wnd->layer.handle)
+					{
+						HDC hdcWin = ::GetWindowDC(hWnd);
+						if(hdcWin)
+						{
+							RECT rcWin{};
+							RECT rcCli{};
+							if(::GetWindowRect(hWnd, &rcWin) && ::GetClientRect(hWnd, &rcCli))
+							{
+								POINT ptCli = { rcCli.left, rcCli.top };
+								::ClientToScreen(hWnd, &ptCli);
+								const int offX = ptCli.x - rcWin.left;
+								const int offY = ptCli.y - rcWin.top;
+								::ExcludeClipRect(hdcWin, offX, offY, offX + (rcCli.right - rcCli.left), offY + (rcCli.bottom - rcCli.top));
+								RECT rcLocal = { 0, 0, rcWin.right - rcWin.left, rcWin.bottom - rcWin.top };
+								::FillRect(hdcWin, &rcLocal, static_cast<HBRUSH>(::GetStockObject(BLACK_BRUSH)));
+							}
+							::ReleaseDC(hWnd, hdcWin);
+						}
+					}
+					return 0;
+				}
 				case WM_ERASEBKGND:
 				{
-					// Background is painted by wnd->layer (when composition is enabled) or item draw fallback.
-					if(ctx->composition && !wnd->layer.handle)
+					// Clear the menu client area to transparent black when backed by `wnd->layer`
+					// so submenus never show stale white redirection-surface pixels before hover.
+					if(ctx->composition && wnd->layer.handle)
+					{
+						HDC hdcErase = wParam ? reinterpret_cast<HDC>(wParam) : wnd->hdc;
+						if(hdcErase)
+						{
+							RECT rcCli{};
+							if(::GetClientRect(hWnd, &rcCli) && rcCli.right > rcCli.left && rcCli.bottom > rcCli.top)
+								::FillRect(hdcErase, &rcCli, static_cast<HBRUSH>(::GetStockObject(BLACK_BRUSH)));
+						}
+					}
+					else if(ctx->composition && !wnd->layer.handle)
 					{
 						Rect r = hWnd;
 						if(r.width() > 0 && r.height() > 0)

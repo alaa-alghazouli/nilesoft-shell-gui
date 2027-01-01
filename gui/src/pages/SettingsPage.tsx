@@ -83,7 +83,7 @@ export function SettingsPage() {
               <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 <span>Software Updates</span>
                 <span className="gui-pill font-mono text-[10px]">
-                  v{updateState.result?.currentVersion ?? '0.2.9'} · {systemStatus?.arch ?? 'x64'}
+                  v{updateState.result?.currentVersion ?? '0.2.10'} · {systemStatus?.arch ?? 'x64'}
                 </span>
                 {updateState.checking ? (
                   <span className="gui-pill" style={{ color: 'var(--accent)', borderColor: 'color-mix(in oklab, var(--accent) 35%, var(--border-color))', background: 'var(--accent-soft)' }}>
