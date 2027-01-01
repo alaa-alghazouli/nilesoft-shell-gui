@@ -29,6 +29,8 @@ jobs:
   frontend-check:
     name: Check GUI (Typecheck, Tests & Build)
     runs-on: ubuntu-latest
+    outputs:
+      skip_main_for_tag: ${{ steps.tag-check.outputs.skip }}
     defaults:
       run:
         working-directory: gui
@@ -43,10 +45,20 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Skip duplicate main Windows build when commit has a v* tag
+        id: tag-check
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if git ls-remote --tags origin 'refs/tags/v*' | awk -v sha="${{ github.sha }}" '$1 == sha { found = 1 } END { exit !found }'; then
+            echo "A v* tag points to ${{ github.sha }} — skipping duplicate main Windows build."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
 
   windows-unified-installer:
     name: Build Nilesoft Shell GUI (${{ matrix.shell_platform }})
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && needs.frontend-check.outputs.skip_main_for_tag != 'true'
     needs: frontend-check
     runs-on: windows-latest
     strategy:
