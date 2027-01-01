@@ -492,8 +492,9 @@ export interface RegistryDiagItem {
   keyPath: string;
   valueName?: string | null;
   label: string;
-  status: 'ok' | 'missing' | 'unavailable';
+  status: 'ok' | 'optional' | 'missing' | 'unavailable';
   detail: string;
+  optional?: boolean;
 }
 
 export interface CliResult {

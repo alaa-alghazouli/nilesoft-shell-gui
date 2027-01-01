@@ -38,8 +38,43 @@ pub struct RegistryDiagItem {
     pub key_path: String,
     pub value_name: Option<String>,
     pub label: String,
-    pub status: String, // "ok" | "missing" | "unavailable"
+    pub status: String, // "ok" | "optional" | "missing" | "unavailable"
     pub detail: String,
+    #[serde(default)]
+    pub optional: bool,
+}
+
+#[cfg(any(windows, test))]
+pub(crate) fn build_diag_item(
+    hive: &str,
+    key_path: String,
+    value_name: Option<String>,
+    label: &str,
+    ok: bool,
+    optional: bool,
+    off_detail: &str,
+) -> RegistryDiagItem {
+    let status = if ok {
+        "ok"
+    } else if optional {
+        "optional"
+    } else {
+        "missing"
+    };
+    let detail = if ok {
+        "Present".to_string()
+    } else {
+        off_detail.to_string()
+    };
+    RegistryDiagItem {
+        hive: hive.to_string(),
+        key_path,
+        value_name,
+        label: label.to_string(),
+        status: status.to_string(),
+        detail,
+        optional,
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -178,6 +213,7 @@ pub fn get_registry_diagnostics() -> Vec<RegistryDiagItem> {
                 label: "Context Menu COM Handler".into(),
                 status: "unavailable".into(),
                 detail: "Registry inspection requires Windows.".into(),
+                optional: false,
             },
             RegistryDiagItem {
                 hive: "HKCR".into(),
@@ -186,6 +222,7 @@ pub fn get_registry_diagnostics() -> Vec<RegistryDiagItem> {
                 label: "Icon Overlay COM Handler".into(),
                 status: "unavailable".into(),
                 detail: "Registry inspection requires Windows.".into(),
+                optional: false,
             },
             RegistryDiagItem {
                 hive: "HKCR".into(),
@@ -194,6 +231,7 @@ pub fn get_registry_diagnostics() -> Vec<RegistryDiagItem> {
                 label: "Folder Extensions COM Handler".into(),
                 status: "unavailable".into(),
                 detail: "Registry inspection requires Windows.".into(),
+                optional: true,
             },
             RegistryDiagItem {
                 hive: "HKCR".into(),
@@ -202,6 +240,7 @@ pub fn get_registry_diagnostics() -> Vec<RegistryDiagItem> {
                 label: "Win11 Classic Context Menu Override".into(),
                 status: "unavailable".into(),
                 detail: "Registry inspection requires Windows.".into(),
+                optional: true,
             },
             RegistryDiagItem {
                 hive: "HKLM".into(),
@@ -210,6 +249,7 @@ pub fn get_registry_diagnostics() -> Vec<RegistryDiagItem> {
                 label: "Approved Shell Extension Entry".into(),
                 status: "unavailable".into(),
                 detail: "Registry inspection requires Windows.".into(),
+                optional: false,
             },
             RegistryDiagItem {
                 hive: "HKCR".into(),
@@ -218,6 +258,7 @@ pub fn get_registry_diagnostics() -> Vec<RegistryDiagItem> {
                 label: ".nss File Association".into(),
                 status: "unavailable".into(),
                 detail: "Registry inspection requires Windows.".into(),
+                optional: false,
             },
         ]
     }
@@ -670,31 +711,17 @@ fn get_registry_diagnostics_win() -> Vec<RegistryDiagItem> {
         || reg_key_exists(HKEY_CURRENT_USER, &hkcu_treat);
 
     let checks = vec![
-        ("HKCR", format!("CLSID\\{CLS_CONTEXT_MENU}"), None, "Context Menu COM Handler", reg_key_exists(HKEY_CLASSES_ROOT, &format!("CLSID\\{CLS_CONTEXT_MENU}"))),
-        ("HKCR", format!("CLSID\\{CLS_ICON_OVERLAY}"), None, "Icon Overlay COM Handler", reg_key_exists(HKEY_CLASSES_ROOT, &format!("CLSID\\{CLS_ICON_OVERLAY}"))),
-        ("HKCR", format!("CLSID\\{CLS_FOLDER_EXTENSIONS}"), None, "Folder Extensions COM Handler", reg_key_exists(HKEY_CLASSES_ROOT, &format!("CLSID\\{CLS_FOLDER_EXTENSIONS}"))),
-        ("HKLM", approved_path.to_string(), Some(CLS_CONTEXT_MENU.to_string()), "Approved Shell Extension", reg_value_exists(HKEY_LOCAL_MACHINE, approved_path, CLS_CONTEXT_MENU)),
-        ("HKLM", drive_ext.clone(), None, "Drive Folder Extensions", reg_key_exists(HKEY_LOCAL_MACHINE, &drive_ext)),
-        ("HKLM", overlay_path.to_string(), None, "Explorer Icon Overlay Entry", reg_key_exists(HKEY_LOCAL_MACHINE, overlay_path)),
-        ("HKCR", hkcr_treat, None, "Win11 Classic Menu Override", treat_active),
-        ("HKCR", ".nss".to_string(), None, ".nss File Association", reg_key_exists(HKEY_CLASSES_ROOT, ".nss")),
+        build_diag_item("HKCR", format!("CLSID\\{CLS_CONTEXT_MENU}"), None, "Context Menu COM Handler", reg_key_exists(HKEY_CLASSES_ROOT, &format!("CLSID\\{CLS_CONTEXT_MENU}")), false, "Not registered — click Turn On Shell on Home."),
+        build_diag_item("HKCR", format!("CLSID\\{CLS_ICON_OVERLAY}"), None, "Icon Overlay COM Handler", reg_key_exists(HKEY_CLASSES_ROOT, &format!("CLSID\\{CLS_ICON_OVERLAY}")), false, "Not registered — click Turn On Shell on Home."),
+        build_diag_item("HKCR", format!("CLSID\\{CLS_FOLDER_EXTENSIONS}"), None, "Folder Extensions COM Handler", reg_key_exists(HKEY_CLASSES_ROOT, &format!("CLSID\\{CLS_FOLDER_EXTENSIONS}")), true, "Off (optional) — turn on Drive Support on Home (-force-on)."),
+        build_diag_item("HKLM", approved_path.to_string(), Some(CLS_CONTEXT_MENU.to_string()), "Approved Shell Extension", reg_value_exists(HKEY_LOCAL_MACHINE, approved_path, CLS_CONTEXT_MENU), false, "Not registered — click Turn On Shell on Home."),
+        build_diag_item("HKLM", drive_ext.clone(), None, "Drive Folder Extensions", reg_key_exists(HKEY_LOCAL_MACHINE, &drive_ext), true, "Off (optional) — turn on Drive Support on Home (-force-on)."),
+        build_diag_item("HKLM", overlay_path.to_string(), None, "Explorer Icon Overlay Entry", reg_key_exists(HKEY_LOCAL_MACHINE, overlay_path), false, "Not registered — click Turn On Shell on Home."),
+        build_diag_item("HKCR", hkcr_treat, None, "Win11 Classic Menu Override", treat_active, true, "Off (optional) — turn on Win11 Full Menu on Home (-treat-on) to skip \"Show more options\"."),
+        build_diag_item("HKCR", ".nss".to_string(), None, ".nss File Association", reg_key_exists(HKEY_CLASSES_ROOT, ".nss"), false, "Not registered — click Turn On Shell on Home."),
     ];
 
     checks
-        .into_iter()
-        .map(|(hive, key_path, value_name, label, ok)| RegistryDiagItem {
-            hive: hive.to_string(),
-            key_path,
-            value_name,
-            label: label.to_string(),
-            status: if ok { "ok".into() } else { "missing".into() },
-            detail: if ok {
-                "Present".into()
-            } else {
-                "Not registered".into()
-            },
-        })
-        .collect()
 }
 
 #[cfg(windows)]
@@ -1379,5 +1406,23 @@ mod tests {
         assert_eq!(merged[1].label, "Open with Code");
         assert_eq!(merged[1].contexts, vec!["file", "dir"]);
         assert_eq!(merged[1].command.as_deref(), Some("code.exe"));
+    }
+
+    #[test]
+    fn test_build_diag_item_distinguishes_optional_from_missing() {
+        let ok = build_diag_item("HKCR", "k".into(), None, "Drive", true, true, "off");
+        assert_eq!(ok.status, "ok");
+        assert_eq!(ok.detail, "Present");
+        assert!(ok.optional);
+
+        let opt_off = build_diag_item("HKCR", "k".into(), None, "Drive", false, true, "Off (optional)");
+        assert_eq!(opt_off.status, "optional");
+        assert_eq!(opt_off.detail, "Off (optional)");
+        assert!(opt_off.optional);
+
+        let req_off = build_diag_item("HKCR", "k".into(), None, "Core", false, false, "Missing");
+        assert_eq!(req_off.status, "missing");
+        assert_eq!(req_off.detail, "Missing");
+        assert!(!req_off.optional);
     }
 }

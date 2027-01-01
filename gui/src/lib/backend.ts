@@ -318,12 +318,12 @@ export const backend = {
       return invoke<RegistryDiagItem[]>('get_registry_diagnostics');
     }
     return [
-      { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF1}', label: 'Context Menu COM Handler', status: 'ok', detail: 'Registered' },
-      { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF2}', label: 'Icon Overlay COM Handler', status: 'ok', detail: 'Registered' },
-      { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF3}', label: 'Folder Extensions COM Handler', status: 'missing', detail: 'Optional (-force)' },
-      { hive: 'HKLM', keyPath: 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved', valueName: '{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF1}', label: 'Approved Shell Extension Entry', status: 'ok', detail: 'Registered' },
-      { hive: 'HKCR', keyPath: 'CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\TreatAs', label: 'Win11 Classic Context Menu Override', status: 'ok', detail: 'Classic menu enabled' },
-      { hive: 'HKCR', keyPath: '.nss', label: '.nss File Association', status: 'ok', detail: 'text/plain' },
+      { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF1}', label: 'Context Menu COM Handler', status: 'ok', detail: 'Present', optional: false },
+      { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF2}', label: 'Icon Overlay COM Handler', status: 'ok', detail: 'Present', optional: false },
+      { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF3}', label: 'Folder Extensions COM Handler', status: 'optional', detail: 'Off (optional) — turn on Drive Support on Home (-force-on).', optional: true },
+      { hive: 'HKLM', keyPath: 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved', valueName: '{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF1}', label: 'Approved Shell Extension Entry', status: 'ok', detail: 'Present', optional: false },
+      { hive: 'HKCR', keyPath: 'CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\TreatAs', label: 'Win11 Classic Context Menu Override', status: 'ok', detail: 'Present', optional: true },
+      { hive: 'HKCR', keyPath: '.nss', label: '.nss File Association', status: 'ok', detail: 'Present', optional: false },
     ];
   },
 

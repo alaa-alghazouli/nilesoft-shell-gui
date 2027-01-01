@@ -559,20 +559,44 @@ export function DeveloperPage() {
                   {regDiag.map((item) => (
                     <tr key={`${item.hive}:${item.keyPath}:${item.valueName ?? ''}`} className="border-b last:border-b-0" style={{ borderColor: 'var(--border-color)' }}>
                       <td className="py-2 pr-3 font-mono">{item.hive}</td>
-                      <td className="py-2 pr-3 font-medium">{item.label}</td>
+                      <td className="py-2 pr-3">
+                        <div className="flex flex-wrap items-center gap-1.5 font-medium">
+                          <span>{item.label}</span>
+                          {item.optional && (
+                            <span
+                              className="rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide"
+                              style={{ background: 'var(--surface-elevated)', color: 'var(--text-muted)' }}
+                            >
+                              Optional
+                            </span>
+                          )}
+                        </div>
+                        {item.status !== 'ok' && item.detail && (
+                          <div className="mt-0.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                            {item.detail}
+                          </div>
+                        )}
+                      </td>
                       <td className="py-2 pr-3 font-mono text-[11px] opacity-80">{item.keyPath}</td>
                       <td className="py-2">
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase whitespace-nowrap"
                           style={{
                             background:
                               item.status === 'ok'
                                 ? 'color-mix(in oklab, var(--status-ok) 15%, transparent)'
+                                : item.status === 'optional'
+                                ? 'var(--surface-elevated)'
                                 : 'color-mix(in oklab, var(--status-warn) 16%, transparent)',
-                            color: item.status === 'ok' ? 'var(--status-ok)' : 'var(--status-warn)',
+                            color:
+                              item.status === 'ok'
+                                ? 'var(--status-ok)'
+                                : item.status === 'optional'
+                                ? 'var(--text-muted)'
+                                : 'var(--status-warn)',
                           }}
                         >
-                          {item.status}
+                          {item.status === 'optional' ? 'off (optional)' : item.status}
                         </span>
                       </td>
                     </tr>
