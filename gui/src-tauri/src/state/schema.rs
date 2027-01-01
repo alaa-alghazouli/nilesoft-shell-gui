@@ -26,6 +26,10 @@ impl Default for UpdateSettings {
     }
 }
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct GuiConfig {
@@ -33,6 +37,8 @@ pub struct GuiConfig {
     pub active_profile: String,
     pub developer_mode: bool,
     pub onboarding_completed: bool,
+    #[serde(default = "default_true")]
+    pub auto_restart_explorer: bool,
     #[serde(default)]
     pub shell_install_dir: Option<String>,
     #[serde(default)]
@@ -709,6 +715,7 @@ impl Default for GuiConfig {
             active_profile: "default".to_string(),
             developer_mode: false,
             onboarding_completed: false,
+            auto_restart_explorer: true,
             shell_install_dir: None,
             updates: UpdateSettings::default(),
             language: LanguageConfig {

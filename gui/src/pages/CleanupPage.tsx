@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ChevronDown, Filter, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, Filter, Plus, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { useGui } from '../state/store';
 import { fsoCatalog, idsCatalog } from '../lib/catalogs';
 import { uid } from '../lib/defaults';
@@ -36,17 +36,132 @@ export function CleanupPage() {
     discoveringItems,
     refreshDiscoveredItems,
     quickCleanupDiscovered,
+    focusedCleanupTarget,
+    clearFocusedCleanupTarget,
     previewMode,
   } = useGui();
   const [iconTarget, setIconTarget] = useState<{ ruleId: string; field: 'image' | 'imageSelect' } | null>(null);
   const [expandedRuleId, setExpandedRuleId] = useState<string | null>(null);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [scopeFilter, setScopeFilter] = useState<'all' | 'active' | 'apps' | 'builtin' | 'custom'>('all');
   const [newLabel, setNewLabel] = useState('');
   const [newFind, setNewFind] = useState('');
   const [newMode, setNewMode] = useState<FindMatchMode>('contains');
   const [newVis, setNewVis] = useState<CleanupRule['visibility']>('remove');
+  const newLabelRef = useRef<HTMLInputElement>(null);
 
-  const curated = config.cleanupRules.filter((r) => r.curated);
-  const custom = config.cleanupRules.filter((r) => !r.curated);
+  const submenuOptions = useMemo(() => {
+    const names = new Set(['More options', 'File manage', 'Terminal', 'Pin/Unpin']);
+    for (const m of config.menus) {
+      if (m.kind === 'menu' && m.title.trim()) names.add(m.title.trim());
+    }
+    for (const r of config.cleanupRules) {
+      if (r.moveTo?.trim()) names.add(r.moveTo.trim());
+    }
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }, [config.cleanupRules, config.menus]);
+
+  // Handle direct jump from interactive Live Preview ("Open in Clean Up" / double-click)
+  useEffect(() => {
+    if (!focusedCleanupTarget) return;
+    const target = focusedCleanupTarget;
+    clearFocusedCleanupTarget();
+
+    const idMatch = target.id?.trim() || '';
+    const clsidUpper = target.clsid?.trim().toUpperCase() || '';
+    const labelLower = target.label.trim().toLowerCase();
+
+    const matchedRule = config.cleanupRules.find((r) => {
+      if (idMatch && r.targetIds.includes(idMatch)) return true;
+      if (clsidUpper && r.clsid?.trim().toUpperCase() === clsidUpper) return true;
+      if (r.findText && r.findText.trim().toLowerCase() === labelLower) return true;
+      if (r.label.trim().toLowerCase() === labelLower) return true;
+      return false;
+    });
+
+    if (matchedRule) {
+      setScopeFilter('all');
+      setSearchQuery('');
+      setExpandedRuleId(matchedRule.id);
+      setHighlightedId(matchedRule.id);
+      window.setTimeout(() => {
+        document.querySelector(`[data-cleanup-id="${CSS.escape(matchedRule.id)}"]`)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }, 60);
+      window.setTimeout(() => setHighlightedId((cur) => (cur === matchedRule.id ? null : cur)), 2400);
+      return;
+    }
+
+    const matchedApp = discoveredItems.find(
+      (a) =>
+        (idMatch && a.id === idMatch) ||
+        (clsidUpper && a.clsid?.trim().toUpperCase() === clsidUpper) ||
+        a.label.trim().toLowerCase() === labelLower,
+    );
+    if (matchedApp) {
+      setScopeFilter('apps');
+      setSearchQuery(matchedApp.label);
+      setHighlightedId(matchedApp.id);
+      window.setTimeout(() => {
+        document.querySelector(`[data-cleanup-id="${CSS.escape(matchedApp.id)}"]`)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }, 60);
+      window.setTimeout(() => setHighlightedId((cur) => (cur === matchedApp.id ? null : cur)), 2400);
+      return;
+    }
+
+    // No existing rule yet — pre-fill the Custom Modify Rule Builder so the user is 1 click away!
+    setScopeFilter('custom');
+    setSearchQuery('');
+    setNewLabel(`Hide ${target.label}`);
+    setNewFind(target.label);
+    setNewMode('contains');
+    window.setTimeout(() => {
+      newLabelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      newLabelRef.current?.focus();
+      newLabelRef.current?.select();
+    }, 60);
+  }, [clearFocusedCleanupTarget, config.cleanupRules, discoveredItems, focusedCleanupTarget]);
+
+  const q = searchQuery.trim().toLowerCase();
+  const curated = config.cleanupRules.filter((r) => {
+    if (!r.curated) return false;
+    if (scopeFilter === 'active' && !r.enabled) return false;
+    if (scopeFilter === 'apps' || scopeFilter === 'custom') return false;
+    if (!q) return true;
+    return (
+      r.label.toLowerCase().includes(q) ||
+      (r.findText?.toLowerCase().includes(q) ?? false) ||
+      (r.moveTo?.toLowerCase().includes(q) ?? false) ||
+      r.targetIds.some((id) => id.toLowerCase().includes(q))
+    );
+  });
+  const custom = config.cleanupRules.filter((r) => {
+    if (r.curated) return false;
+    if (scopeFilter === 'active' && !r.enabled) return false;
+    if (scopeFilter === 'apps' || scopeFilter === 'builtin') return false;
+    if (!q) return true;
+    return (
+      r.label.toLowerCase().includes(q) ||
+      (r.findText?.toLowerCase().includes(q) ?? false) ||
+      (r.moveTo?.toLowerCase().includes(q) ?? false) ||
+      r.targetIds.some((id) => id.toLowerCase().includes(q))
+    );
+  });
+  const filteredDiscovered = discoveredItems.filter((item) => {
+    if (scopeFilter === 'builtin' || scopeFilter === 'custom' || scopeFilter === 'active') return false;
+    if (!q) return true;
+    return (
+      item.label.toLowerCase().includes(q) ||
+      (item.appName?.toLowerCase().includes(q) ?? false) ||
+      item.contexts.some((c) => c.toLowerCase().includes(q))
+    );
+  });
   const activeCount = config.cleanupRules.filter((r) => r.enabled).length;
 
   const patchRule = (id: string, patch: Partial<CleanupRule>) => {
@@ -294,15 +409,67 @@ export function CleanupPage() {
         </span>
       </div>
 
+      {/* Quick search & filter pills */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[220px] flex-1">
+          <Search size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 opacity-55" aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search cleanup rules and app items"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search items, rules, or submenus…"
+            className="gui-input py-1.5 pl-9 pr-8 text-xs"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setSearchQuery('')}
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 opacity-60 hover:opacity-100"
+            >
+              <X size={13} />
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter cleanup sections">
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'active', label: `Active (${activeCount})` },
+              { id: 'apps', label: `Apps (${discoveredItems.length})` },
+              { id: 'builtin', label: 'Built-in' },
+              { id: 'custom', label: 'Custom' },
+            ] as const
+          ).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={scopeFilter === f.id}
+              onClick={() => setScopeFilter(f.id)}
+              className="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+              style={{
+                borderColor: scopeFilter === f.id ? 'var(--accent)' : 'var(--border-color)',
+                background: scopeFilter === f.id ? 'var(--accent-soft)' : 'var(--surface-panel)',
+                color: scopeFilter === f.id ? 'var(--accent)' : 'var(--text-muted)',
+              }}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Installed Third-Party App Menu Items (Windows Registry Discovery) */}
+      {(scopeFilter === 'all' || scopeFilter === 'apps') && (
       <section className="gui-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <h2 className="text-sm font-semibold">
-              Installed App Menu Items ({discoveredItems.length})
+              Installed App Menu Items ({filteredDiscovered.length})
             </h2>
             <InfoHint label="About Installed App Menu Items">
-              Automatically scans Windows Registry (<code>shell\</code> verbs and <code>shellex\ContextMenuHandlers\</code>) to show third-party apps that add items to your right-click menu. Click <strong>Remove</strong>, <strong>Hide</strong>, or <strong>Move</strong> to create a rule and enable cleanup automatically.
+              Scans Windows Registry for third-party app items (<strong>Command</strong> = static <code>shell\</code> verb; <strong>Extension</strong> = COM shell extension handler). Click <strong>Remove</strong>, <strong>Hide</strong>, or <strong>Move</strong> to create a rule automatically.
             </InfoHint>
           </div>
           {!previewMode && (
@@ -318,15 +485,17 @@ export function CleanupPage() {
           )}
         </div>
 
-        {discoveredItems.length === 0 ? (
+        {filteredDiscovered.length === 0 ? (
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
             {previewMode
               ? 'Real installed app menu items are scanned automatically when running the Windows desktop app.'
+              : q
+              ? 'No installed app items match your search.'
               : 'No extra third-party context menu items were found in HKCR shell / ContextMenuHandlers. Click Rescan PC after installing apps.'}
           </p>
         ) : (
           <div className="space-y-2">
-            {discoveredItems.map((item) => {
+            {filteredDiscovered.map((item) => {
               const matchedRule = config.cleanupRules.find((r) => {
                 if (!r.enabled) return false;
                 if (item.clsid && r.clsid?.trim().toUpperCase() === item.clsid.trim().toUpperCase()) return true;
@@ -343,7 +512,16 @@ export function CleanupPage() {
                 : null;
 
               return (
-                <div key={item.id} className="gui-subcard flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-xs">
+                <div
+                  key={item.id}
+                  data-cleanup-id={item.id}
+                  className="gui-subcard flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-xs"
+                  style={
+                    highlightedId === item.id
+                      ? { borderColor: 'var(--accent)', boxShadow: '0 0 0 2px color-mix(in oklab, var(--accent) 30%, transparent)' }
+                      : undefined
+                  }
+                >
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="truncate font-semibold">{item.label}</span>
@@ -409,8 +587,10 @@ export function CleanupPage() {
           </div>
         )}
       </section>
+      )}
 
       {/* Curated Windows Clutter Board */}
+      {(scopeFilter === 'all' || scopeFilter === 'builtin' || scopeFilter === 'active') && (
       <section className="gui-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
@@ -427,7 +607,16 @@ export function CleanupPage() {
             const open = expandedRuleId === rule.id;
             const showKeepFields = rule.visibility === 'keep';
             return (
-              <div key={rule.id} className="gui-subcard space-y-3 p-3">
+              <div
+                key={rule.id}
+                data-cleanup-id={rule.id}
+                className="gui-subcard space-y-3 p-3"
+                style={
+                  highlightedId === rule.id
+                    ? { borderColor: 'var(--accent)', boxShadow: '0 0 0 2px color-mix(in oklab, var(--accent) 30%, transparent)' }
+                    : undefined
+                }
+              >
                 <div className="flex flex-wrap items-center gap-2.5">
                   <label className="flex min-w-[200px] flex-1 cursor-pointer items-start gap-2.5">
                     <input
@@ -463,6 +652,7 @@ export function CleanupPage() {
                   {showKeepFields && (
                     <>
                       <input
+                        list="cleanup-submenu-targets"
                         type="text"
                         aria-label={`Move ${rule.label} to submenu`}
                         value={rule.moveTo ?? ''}
@@ -549,8 +739,10 @@ export function CleanupPage() {
           })}
         </div>
       </section>
+      )}
 
       {/* Custom Modify Rule Builder */}
+      {(scopeFilter === 'all' || scopeFilter === 'custom' || scopeFilter === 'active') && (
       <section className="gui-card space-y-4 p-5">
         <div className="flex items-center gap-1.5">
           <h2 className="text-sm font-semibold">Custom Modify Rule Builder</h2>
@@ -561,7 +753,7 @@ export function CleanupPage() {
         <form onSubmit={addCustomRule} className="gui-subcard grid grid-cols-1 items-end gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_190px_130px_auto]">
           <label className="space-y-1 text-xs">
             <span style={{ color: 'var(--text-muted)' }}>Rule Label</span>
-            <input type="text" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="e.g. Hide Dropbox" className="gui-input py-1.5 text-xs" />
+            <input ref={newLabelRef} type="text" value={newLabel} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setNewLabel(e.target.value)} placeholder="e.g. Hide Dropbox" className="gui-input py-1.5 text-xs" />
           </label>
           <label className="space-y-1 text-xs">
             <span style={{ color: 'var(--text-muted)' }}>Item name contains</span>
@@ -601,7 +793,16 @@ export function CleanupPage() {
         ) : (
           <div className="space-y-3">
             {custom.map((rule) => (
-              <div key={rule.id} className="gui-subcard space-y-3 p-4">
+              <div
+                key={rule.id}
+                data-cleanup-id={rule.id}
+                className="gui-subcard space-y-3 p-4"
+                style={
+                  highlightedId === rule.id
+                    ? { borderColor: 'var(--accent)', boxShadow: '0 0 0 2px color-mix(in oklab, var(--accent) 30%, transparent)' }
+                    : undefined
+                }
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-2 text-sm font-semibold">
                     <input
@@ -691,7 +892,7 @@ export function CleanupPage() {
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Move to (<code>menu</code>)</span>
-                    <input type="text" value={rule.moveTo ?? ''} onChange={(e) => patchRule(rule.id, { moveTo: e.target.value || null })} className="gui-input py-1 text-xs" />
+                    <input list="cleanup-submenu-targets" type="text" value={rule.moveTo ?? ''} onChange={(e) => patchRule(rule.id, { moveTo: e.target.value || null })} className="gui-input py-1 text-xs" />
                   </label>
                   <label className="space-y-1">
                     <span style={{ color: 'var(--text-muted)' }}>Position (<code>pos</code>)</span>
@@ -714,9 +915,13 @@ export function CleanupPage() {
           </div>
         )}
       </section>
+      )}
 
       <datalist id="shell-ids-list">
         {idsCatalog.map((id) => <option key={id} value={id} />)}
+      </datalist>
+      <datalist id="cleanup-submenu-targets">
+        {submenuOptions.map((name) => <option key={name} value={name} />)}
       </datalist>
 
       <IconPickerDialog

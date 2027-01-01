@@ -414,6 +414,7 @@ export interface GuiConfig {
   activeProfile: string;
   developerMode: boolean;
   onboardingCompleted: boolean;
+  autoRestartExplorer?: boolean;
   shellInstallDir?: string | null;
   updates?: UpdateSettings;
   language: LanguageConfig;

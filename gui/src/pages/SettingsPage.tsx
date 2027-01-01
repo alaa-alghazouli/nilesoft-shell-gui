@@ -83,7 +83,7 @@ export function SettingsPage() {
               <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 <span>Software Updates</span>
                 <span className="gui-pill font-mono text-[10px]">
-                  v{updateState.result?.currentVersion ?? '0.2.5'} · {systemStatus?.arch ?? 'x64'}
+                  v{updateState.result?.currentVersion ?? '0.2.6'} · {systemStatus?.arch ?? 'x64'}
                 </span>
                 {updateState.checking ? (
                   <span className="gui-pill" style={{ color: 'var(--accent)', borderColor: 'color-mix(in oklab, var(--accent) 35%, var(--border-color))', background: 'var(--accent-soft)' }}>
@@ -337,6 +337,24 @@ export function SettingsPage() {
               })}
             </div>
           </fieldset>
+
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs" style={{ borderColor: 'var(--border-color)', background: 'var(--surface-elevated)' }}>
+            <span>
+              <span className="block font-semibold" style={{ color: 'var(--text-primary)' }}>
+                Auto-restart Explorer on Save &amp; Apply
+              </span>
+              <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                Automatically restarts <code>explorer.exe</code> after saving when Shell is On so theme &amp; menu changes appear immediately.
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              aria-label="Auto-restart Explorer on Save and Apply"
+              checked={config.autoRestartExplorer !== false}
+              onChange={(e) => updateConfig((p) => ({ ...p, autoRestartExplorer: e.target.checked }))}
+              className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+            />
+          </label>
 
           <label className="block max-w-md space-y-1">
             <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>

@@ -133,7 +133,7 @@ export function IconsPage() {
       {tab === 'svg' && (
         <div role="tabpanel" id="icons-page-panel-svg" aria-labelledby="icons-page-tab-svg" className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
           {filteredSvgs.map((img) => {
-            const src = getRecoloredSvgDataUrl(recolorSvg(img.svg, config.theme.image.colors, isDark), isDark ? 'dark' : 'light');
+            const src = getRecoloredSvgDataUrl(recolorSvg(img.svg, config.theme.image.colors, isDark));
             return (
               <button
                 key={img.name}

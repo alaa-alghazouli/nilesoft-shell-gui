@@ -14,6 +14,13 @@ import type {
 } from '../types/schema';
 import { backend, isTauriRuntime } from '../lib/backend';
 import { createCuratedCleanupRules, createDefaultConfig, uid } from '../lib/defaults';
+import {
+  deleteNodeById,
+  findNodeById,
+  findParentAndIndex,
+  reorderInParent,
+  updateNodeById,
+} from '../lib/menuTree';
 import { compileConfigTs } from '../lib/nssCompiler';
 import { isAutoCheckDue } from '../lib/formatters';
 import { VALID_UI_THEME_IDS, type UiThemeId } from '../lib/uiThemes';
@@ -90,6 +97,28 @@ export interface ExplorerRestartState {
   modalOpen: boolean;
 }
 
+export interface CleanupFocusTarget {
+  id?: string;
+  label: string;
+  clsid?: string | null;
+  source: 'windows' | 'app';
+}
+
+export interface QuickCleanupTarget {
+  id?: string;
+  label: string;
+  clsid?: string | null;
+  source: 'windows' | 'app';
+}
+
+export type QuickCleanupAction =
+  | { type: 'remove' }
+  | { type: 'hidden' }
+  | { type: 'move'; moveTo?: string }
+  | { type: 'position'; position: string }
+  | { type: 'rename'; rename: string }
+  | { type: 'keep' };
+
 interface GuiContextValue extends ToastContextValue, UpdateContextValue {
   ready: boolean;
   config: GuiConfig;
@@ -113,6 +142,18 @@ interface GuiContextValue extends ToastContextValue, UpdateContextValue {
   discoveringItems: boolean;
   refreshDiscoveredItems: () => Promise<void>;
   quickCleanupDiscovered: (item: DiscoveredMenuItem, action: 'remove' | 'hidden' | 'move') => void;
+  quickCleanupTarget: (target: QuickCleanupTarget, action: QuickCleanupAction) => void;
+  focusedMenuNodeId: string | null;
+  navigateToMenuNode: (nodeId: string) => void;
+  clearFocusedMenuNode: () => void;
+  focusedCleanupTarget: CleanupFocusTarget | null;
+  navigateToCleanupItem: (target: CleanupFocusTarget) => void;
+  clearFocusedCleanupTarget: () => void;
+  reorderCustomNode: (activeId: string, overId: string) => boolean;
+  moveCustomNode: (nodeId: string, direction: -1 | 1) => boolean;
+  duplicateCustomNode: (nodeId: string) => string | null;
+  deleteCustomNode: (nodeId: string) => void;
+  updateCustomNode: (nodeId: string, updater: (node: GuiConfig['menus'][number]) => GuiConfig['menus'][number]) => void;
   refreshSystem: (dirOverride?: string | null, profileName?: string) => Promise<SystemStatus | null>;
   explorerRestart: ExplorerRestartState | null;
   restartingExplorer: boolean;
@@ -162,6 +203,8 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
   const [systemFonts, setSystemFonts] = useState<string[]>(['Segoe UI', 'Consolas', 'Inter']);
   const [discoveredItems, setDiscoveredItems] = useState<DiscoveredMenuItem[]>([]);
   const [discoveringItems, setDiscoveringItems] = useState(false);
+  const [focusedMenuNodeId, setFocusedMenuNodeId] = useState<string | null>(null);
+  const [focusedCleanupTarget, setFocusedCleanupTarget] = useState<CleanupFocusTarget | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [uiTheme, setUiTheme] = useState<UiThemeId>(() => {
     try {
@@ -486,67 +529,208 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     setDirty(nextDirty);
   }, []);
 
-  const quickCleanupDiscovered = useCallback((item: DiscoveredMenuItem, action: 'remove' | 'hidden' | 'move') => {
-    const clsidUpper = item.clsid?.trim().toUpperCase() || null;
-    const labelLower = item.label.trim().toLowerCase();
-    const ruleAction: Partial<CleanupRule> =
-      action === 'move'
-        ? { visibility: 'keep', moveTo: 'More options' }
-        : { visibility: action, moveTo: null };
-    const actionLabel =
-      action === 'remove' ? 'Removed' : action === 'hidden' ? 'Hidden (Shift-only)' : 'Moved to More options';
+  const navigateToMenuNode = useCallback((nodeId: string) => {
+    setFocusedMenuNodeId(nodeId);
+    setActivePage('menus');
+  }, []);
 
-    const prev = configRef.current;
-    const existingIdx = prev.cleanupRules.findIndex((r) => {
-      if (clsidUpper && r.clsid?.trim().toUpperCase() === clsidUpper) return true;
-      if (!clsidUpper && r.findText?.trim().toLowerCase() === labelLower) return true;
+  const clearFocusedMenuNode = useCallback(() => {
+    setFocusedMenuNodeId(null);
+  }, []);
+
+  const navigateToCleanupItem = useCallback((target: CleanupFocusTarget) => {
+    setFocusedCleanupTarget(target);
+    setActivePage('cleanup');
+  }, []);
+
+  const clearFocusedCleanupTarget = useCallback(() => {
+    setFocusedCleanupTarget(null);
+  }, []);
+
+  const reorderCustomNode = useCallback((activeId: string, overId: string): boolean => {
+    const menus = configRef.current.menus;
+    const fromLoc = findParentAndIndex(menus, activeId);
+    const toLoc = findParentAndIndex(menus, overId);
+    if (!fromLoc || !toLoc || fromLoc.parentId !== toLoc.parentId || fromLoc.index === toLoc.index) {
       return false;
-    });
+    }
+    updateConfig((prev) => ({
+      ...prev,
+      menus: reorderInParent(prev.menus, fromLoc.parentId, fromLoc.index, toLoc.index),
+    }));
+    return true;
+  }, [updateConfig]);
 
-    const nextRules = [...prev.cleanupRules];
-    if (existingIdx >= 0) {
-      nextRules[existingIdx] = { ...nextRules[existingIdx], enabled: true, ...ruleAction };
-    } else {
-      nextRules.push({
-        id: uid('modify'),
-        enabled: true,
-        label: `${action === 'remove' ? 'Remove' : action === 'hidden' ? 'Hide' : 'Move'} ${item.label}`,
-        curated: false,
-        targetIds: [],
-        findText: clsidUpper ? null : item.label,
-        findMode: clsidUpper ? null : 'contains',
-        clsid: clsidUpper ? item.clsid!.trim() : null,
-        types: [],
-        visibility: action === 'move' ? 'keep' : action,
-        moveTo: action === 'move' ? 'More options' : null,
-      });
+  const moveCustomNode = useCallback((nodeId: string, direction: -1 | 1): boolean => {
+    const loc = findParentAndIndex(configRef.current.menus, nodeId);
+    if (!loc) return false;
+    const to = loc.index + direction;
+    if (to < 0 || to >= loc.siblings.length) return false;
+    updateConfig((prev) => ({
+      ...prev,
+      menus: reorderInParent(prev.menus, loc.parentId, loc.index, to),
+    }));
+    return true;
+  }, [updateConfig]);
+
+  const duplicateCustomNode = useCallback((nodeId: string): string | null => {
+    const menus = configRef.current.menus;
+    const node = findNodeById(menus, nodeId);
+    const loc = findParentAndIndex(menus, nodeId);
+    if (!node || !loc) return null;
+    const clone = structuredClone(node);
+    const reId = (n: typeof node): typeof node => {
+      const base = { ...n, id: uid(n.kind) };
+      if (base.kind === 'menu') {
+        delete base.starterPack;
+        base.children = base.children.map(reId);
+      } else if (base.kind === 'loop') {
+        base.children = base.children.map(reId);
+      }
+      return base;
+    };
+    const nextNode = reId(clone);
+    updateConfig((prev) => {
+      const clonedList = structuredClone(prev.menus);
+      if (loc.parentId === null) {
+        clonedList.splice(loc.index + 1, 0, nextNode);
+        return { ...prev, menus: clonedList };
+      }
+      const parent = findNodeById(clonedList, loc.parentId);
+      if (parent && (parent.kind === 'menu' || parent.kind === 'loop')) {
+        parent.children.splice(loc.index + 1, 0, nextNode);
+        return { ...prev, menus: clonedList };
+      }
+      return { ...prev, menus: [...clonedList, nextNode] };
+    });
+    notify('Duplicated menu item.', 'info');
+    return nextNode.id;
+  }, [notify, updateConfig]);
+
+  const deleteCustomNode = useCallback((nodeId: string) => {
+    const target = findNodeById(configRef.current.menus, nodeId);
+    if (!target) return;
+    if (
+      (target.kind === 'menu' || target.kind === 'loop') &&
+      target.children.length > 0 &&
+      !window.confirm(`Delete "${target.kind === 'menu' ? target.title || 'Submenu' : 'Loop'}" and its ${target.children.length} nested item(s)?`)
+    ) {
+      return;
+    }
+    updateConfig((prev) => ({ ...prev, menus: deleteNodeById(prev.menus, nodeId) }));
+    notify(`Deleted "${target.kind === 'separator' ? 'Separator' : target.kind === 'loop' ? target.loopKind : target.title || 'Untitled'}".`, 'info');
+  }, [notify, updateConfig]);
+
+  const updateCustomNode = useCallback((nodeId: string, updater: (node: GuiConfig['menus'][number]) => GuiConfig['menus'][number]) => {
+    updateConfig((prev) => ({ ...prev, menus: updateNodeById(prev.menus, nodeId, updater) }));
+  }, [updateConfig]);
+
+  const quickCleanupTarget = useCallback((target: QuickCleanupTarget, action: QuickCleanupAction) => {
+    const clsidUpper = target.clsid?.trim().toUpperCase() || null;
+    const labelLower = target.label.trim().toLowerCase();
+    const targetId = target.id?.trim() || null;
+    const isBuiltinId = Boolean(targetId && (targetId.startsWith('id.') || targetId.startsWith('sys.')));
+
+    let rulePatch: Partial<CleanupRule>;
+    let actionLabel: string;
+    switch (action.type) {
+      case 'remove':
+        rulePatch = { visibility: 'remove', moveTo: null };
+        actionLabel = 'Removed';
+        break;
+      case 'hidden':
+        rulePatch = { visibility: 'hidden', moveTo: null };
+        actionLabel = 'Hidden (Shift-only)';
+        break;
+      case 'move': {
+        const dest = action.moveTo?.trim() || 'More options';
+        rulePatch = { visibility: 'keep', moveTo: dest };
+        actionLabel = `Moved to "${dest}"`;
+        break;
+      }
+      case 'position':
+        rulePatch = { position: action.position };
+        actionLabel = `Set position to "${action.position}"`;
+        break;
+      case 'rename':
+        rulePatch = { rename: action.rename.trim() || null };
+        actionLabel = action.rename.trim() ? `Renamed to "${action.rename.trim()}"` : 'Cleared rename';
+        break;
+      case 'keep':
+        rulePatch = { visibility: 'keep', moveTo: null, rename: null, position: null };
+        actionLabel = 'Restored default';
+        break;
     }
 
-    const next: GuiConfig = {
-      ...prev,
-      settings: {
-        ...prev.settings,
-        modify: {
-          ...prev.settings.modify,
-          enabled: true,
-          visibility: true,
-          parent: true,
+    updateConfig((prev) => {
+      const existingIdx = prev.cleanupRules.findIndex((r) => {
+        if (isBuiltinId && targetId && r.targetIds.includes(targetId)) return true;
+        if (clsidUpper && r.clsid?.trim().toUpperCase() === clsidUpper) return true;
+        if (!isBuiltinId && !clsidUpper && r.findText?.trim().toLowerCase() === labelLower) return true;
+        return false;
+      });
+
+      const nextRules = [...prev.cleanupRules];
+      if (existingIdx >= 0) {
+        nextRules[existingIdx] = {
+          ...nextRules[existingIdx],
+          enabled: action.type !== 'keep',
+          ...rulePatch,
+        };
+      } else {
+        const prefix =
+          action.type === 'remove'
+            ? 'Remove'
+            : action.type === 'hidden'
+            ? 'Hide'
+            : action.type === 'move'
+            ? 'Move'
+            : action.type === 'rename'
+            ? 'Rename'
+            : 'Adjust';
+        nextRules.push({
+          id: uid('modify'),
+          enabled: action.type !== 'keep',
+          label: `${prefix} ${target.label}`,
+          curated: false,
+          targetIds: isBuiltinId && targetId ? [targetId] : [],
+          findText: isBuiltinId || clsidUpper ? null : target.label,
+          findMode: isBuiltinId || clsidUpper ? null : 'contains',
+          clsid: clsidUpper ? target.clsid!.trim() : null,
+          types: [],
+          visibility: action.type === 'remove' ? 'remove' : action.type === 'hidden' ? 'hidden' : 'keep',
+          moveTo: action.type === 'move' ? action.moveTo?.trim() || 'More options' : null,
+          position: action.type === 'position' ? action.position : null,
+          rename: action.type === 'rename' ? action.rename.trim() || null : null,
+        });
+      }
+
+      return {
+        ...prev,
+        settings: {
+          ...prev.settings,
+          modify: {
+            ...prev.settings.modify,
+            enabled: true,
+            visibility: true,
+            parent: action.type === 'move' ? true : prev.settings.modify.parent,
+            position: action.type === 'position' ? true : prev.settings.modify.position,
+            title: action.type === 'rename' ? true : prev.settings.modify.title,
+          },
         },
-      },
-      cleanupRules: nextRules,
-    };
-    configRef.current = next;
-    setConfig(next);
-    const nextPast = [...pastRef.current.slice(-(MAX_HISTORY - 1)), prev];
-    pastRef.current = nextPast;
-    futureRef.current = [];
-    setPast(nextPast);
-    setFuture([]);
-    const nextDirty = savedJsonRef.current === null ? true : JSON.stringify(next) !== savedJsonRef.current;
-    dirtyRef.current = nextDirty;
-    setDirty(nextDirty);
-    notify(`${actionLabel}: "${item.label}". Click Save & Apply to update Windows.`, 'success');
-  }, [notify]);
+        cleanupRules: nextRules,
+      };
+    });
+
+    notify(`${actionLabel}: "${target.label}". Click Save & Apply to update Windows.`, 'success');
+  }, [notify, updateConfig]);
+
+  const quickCleanupDiscovered = useCallback((item: DiscoveredMenuItem, action: 'remove' | 'hidden' | 'move') => {
+    quickCleanupTarget(
+      { id: item.id, label: item.label, clsid: item.clsid ?? null, source: 'app' },
+      action === 'move' ? { type: 'move', moveTo: 'More options' } : { type: action },
+    );
+  }, [quickCleanupTarget]);
 
   const undo = useCallback(() => {
     const curPast = pastRef.current;
@@ -600,8 +784,40 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
       const warnSuffix = res.warnings.length
         ? ` — ${res.warnings[0]}${res.warnings.length > 1 ? ` (+${res.warnings.length - 1} more)` : ''}`
         : '';
-      if (systemStatus?.com.contextMenu) {
-        notify(`Saved! Right-click in File Explorer to see your changes (hold Ctrl + Right-click or restart Explorer if cached)${warnSuffix}`, res.warnings.length ? 'warning' : 'success');
+      const shouldAutoRestart = Boolean(systemStatus?.com.contextMenu) && snapshot.autoRestartExplorer !== false;
+      if (shouldAutoRestart) {
+        setRestartingExplorer(true);
+        try {
+          let restartRes = await backend.runShellCli(['-restart', '-silent'], false, snapshot.shellInstallDir);
+          if (!restartRes.success && !systemStatus?.isElevated) {
+            restartRes = await backend.runShellCli(['-restart', '-silent'], true, snapshot.shellInstallDir);
+          }
+          if (restartRes.success) {
+            setExplorerRestart(null);
+            await refreshSystem(snapshot.shellInstallDir, snapshot.activeProfile);
+            notify(
+              `Saved & applied! Explorer restarted so your changes are live${warnSuffix}`,
+              res.warnings.length ? 'warning' : 'success',
+            );
+          } else {
+            requireExplorerRestart('Saved changes need an Explorer restart to fully take effect.', false);
+            notify(
+              `Saved! Auto-restart Explorer failed — click "Restart Explorer Now" in the banner${warnSuffix}`,
+              'warning',
+            );
+          }
+        } catch {
+          requireExplorerRestart('Saved changes need an Explorer restart to fully take effect.', false);
+          notify(
+            `Saved! Restart Explorer from the banner to apply cached theme/menu changes${warnSuffix}`,
+            'warning',
+          );
+        } finally {
+          setRestartingExplorer(false);
+        }
+      } else if (systemStatus?.com.contextMenu) {
+        requireExplorerRestart('Changes were saved. Restart Explorer to refresh cached themes or menu items.', false);
+        notify(`Saved! Restart Explorer or hold Ctrl + Right-click to see updates${warnSuffix}`, res.warnings.length ? 'warning' : 'success');
       } else {
         notify(`Saved! Turn On Shell on the Home page when you're ready to activate your menu${warnSuffix}`, res.warnings.length ? 'warning' : 'info');
       }
@@ -610,7 +826,7 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setApplying(false);
     }
-  }, [notify, systemStatus?.com.contextMenu]);
+  }, [notify, refreshSystem, requireExplorerRestart, systemStatus?.com.contextMenu, systemStatus?.isElevated]);
 
   const createBackupNow = useCallback(async (label: string) => {
     const dir = configRef.current.shellInstallDir;
@@ -967,6 +1183,18 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
     discoveringItems,
     refreshDiscoveredItems,
     quickCleanupDiscovered,
+    quickCleanupTarget,
+    focusedMenuNodeId,
+    navigateToMenuNode,
+    clearFocusedMenuNode,
+    focusedCleanupTarget,
+    navigateToCleanupItem,
+    clearFocusedCleanupTarget,
+    reorderCustomNode,
+    moveCustomNode,
+    duplicateCustomNode,
+    deleteCustomNode,
+    updateCustomNode,
     refreshSystem,
     explorerRestart,
     restartingExplorer,
@@ -995,7 +1223,11 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
   }), [
     ready, config, activePage, updateConfig, replaceConfig, past.length, future.length,
     undo, redo, dirty, applying, compiled, existingFiles, systemStatus, backups, profiles,
-    systemFonts, discoveredItems, discoveringItems, refreshDiscoveredItems, quickCleanupDiscovered, refreshSystem, explorerRestart, restartingExplorer, requireExplorerRestart,
+    systemFonts, discoveredItems, discoveringItems, refreshDiscoveredItems, quickCleanupDiscovered, quickCleanupTarget,
+    focusedMenuNodeId, navigateToMenuNode, clearFocusedMenuNode,
+    focusedCleanupTarget, navigateToCleanupItem, clearFocusedCleanupTarget,
+    reorderCustomNode, moveCustomNode, duplicateCustomNode, deleteCustomNode, updateCustomNode,
+    refreshSystem, explorerRestart, restartingExplorer, requireExplorerRestart,
     dismissExplorerRestartModal, dismissExplorerRestart, restartExplorerNow, restoreDefaultOpen,
     restoringDefault, openRestoreDefaultDialog, closeRestoreDefaultDialog, restoreWindowsDefault,
     applyNow, createBackupNow, restoreBackupNow, switchProfile,

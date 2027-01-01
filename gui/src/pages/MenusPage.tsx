@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -45,7 +45,6 @@ import type {
 
 import {
   appendToParent,
-  deleteNodeById,
   findNodeById,
   findParentAndIndex,
   reorderInParent,
@@ -99,7 +98,7 @@ function SortableTreeRow({
   const selected = selectedId === node.id;
 
   return (
-    <div ref={setNodeRef} style={style} className="space-y-1.5">
+    <div ref={setNodeRef} data-menu-node-id={node.id} style={style} className="space-y-1.5">
       <div
         className="flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs transition-colors"
         style={{
@@ -230,10 +229,55 @@ function TreeList(props: TreeListProps) {
 }
 
 export function MenusPage() {
-  const { config, updateConfig, notify } = useGui();
+  const {
+    config,
+    updateConfig,
+    notify,
+    focusedMenuNodeId,
+    clearFocusedMenuNode,
+    duplicateCustomNode,
+    deleteCustomNode,
+  } = useGui();
   const [selectedId, setSelectedId] = useState<string | null>(config.menus[0]?.id ?? null);
   const [iconPickerTarget, setIconPickerTarget] = useState<'image' | 'imageSelect' | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  const shouldSelectTitleRef = useRef(false);
+
+  useEffect(() => {
+    if (!focusedMenuNodeId) return;
+    setSelectedId(focusedMenuNodeId);
+    const timer = window.setTimeout(() => {
+      const el = document.querySelector(`[data-menu-node-id="${globalThis.CSS.escape(focusedMenuNodeId)}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      titleInputRef.current?.focus();
+      titleInputRef.current?.select();
+    }, 60);
+    clearFocusedMenuNode();
+    return () => window.clearTimeout(timer);
+  }, [clearFocusedMenuNode, focusedMenuNodeId]);
+
+  useEffect(() => {
+    if (shouldSelectTitleRef.current) {
+      shouldSelectTitleRef.current = false;
+      window.setTimeout(() => {
+        titleInputRef.current?.focus();
+        titleInputRef.current?.select();
+      }, 20);
+    }
+  }, [selectedId]);
+
+  const submenuTargetOptions = useMemo(() => {
+    const names = new Set(['More options', 'File manage', 'Terminal', 'Pin/Unpin', 'Go to', 'Develop']);
+    const collect = (nodes: MenuTreeNode[]) => {
+      for (const n of nodes) {
+        if (n.kind === 'menu' && n.title.trim()) names.add(n.title.trim());
+        if ((n.kind === 'menu' || n.kind === 'loop') && n.children.length > 0) collect(n.children);
+      }
+    };
+    collect(config.menus);
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }, [config.menus]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -322,40 +366,17 @@ export function MenusPage() {
       node = lp;
     }
     updateConfig((p) => ({ ...p, menus: appendToParent(p.menus, targetContainerId, node) }));
+    shouldSelectTitleRef.current = kind === 'item' || kind === 'menu';
     setSelectedId(node.id);
   };
 
   const duplicateSelected = () => {
     if (!selectedNode) return;
-    const loc = findParentAndIndex(config.menus, selectedNode.id);
-    if (!loc) return;
-    const clone = structuredClone(selectedNode);
-    const reId = (n: MenuTreeNode): MenuTreeNode => {
-      const base = { ...n, id: uid(n.kind) };
-      if (base.kind === 'menu') {
-        delete base.starterPack;
-        base.children = base.children.map(reId);
-      } else if (base.kind === 'loop') {
-        base.children = base.children.map(reId);
-      }
-      return base;
-    };
-    const nextNode = reId(clone);
-    updateConfig((p) => {
-      const clonedList = structuredClone(p.menus);
-      if (loc.parentId === null) {
-        clonedList.splice(loc.index + 1, 0, nextNode);
-        return { ...p, menus: clonedList };
-      }
-      const parent = findNodeById(clonedList, loc.parentId);
-      if (parent && (parent.kind === 'menu' || parent.kind === 'loop')) {
-        parent.children.splice(loc.index + 1, 0, nextNode);
-        return { ...p, menus: clonedList };
-      }
-      return { ...p, menus: appendToParent(p.menus, loc.parentId, nextNode) };
-    });
-    setSelectedId(nextNode.id);
-    notify('Duplicated menu node.', 'info');
+    const newId = duplicateCustomNode(selectedNode.id);
+    if (newId) {
+      shouldSelectTitleRef.current = selectedNode.kind === 'item' || selectedNode.kind === 'menu';
+      setSelectedId(newId);
+    }
   };
 
   const patchSelected = (updater: (n: MenuTreeNode) => MenuTreeNode) => {
@@ -473,16 +494,7 @@ export function MenusPage() {
                 }
                 onMove={handleMove}
                 onDelete={(id) => {
-                  const target = findNodeById(config.menus, id);
-                  if (
-                    target &&
-                    (target.kind === 'menu' || target.kind === 'loop') &&
-                    target.children.length > 0 &&
-                    !window.confirm(`Delete "${target.kind === 'menu' ? target.title || 'Submenu' : 'Loop'}" and its ${target.children.length} nested item(s)?`)
-                  ) {
-                    return;
-                  }
-                  updateConfig((p) => ({ ...p, menus: deleteNodeById(p.menus, id) }));
+                  deleteCustomNode(id);
                   if (selectedId === id) setSelectedId(null);
                 }}
                 palette={config.theme.image.colors}
@@ -512,14 +524,7 @@ export function MenusPage() {
                     type="button"
                     className="gui-btn gui-btn-danger px-2.5 py-1 text-xs"
                     onClick={() => {
-                      if (
-                        (selectedNode.kind === 'menu' || selectedNode.kind === 'loop') &&
-                        selectedNode.children.length > 0 &&
-                        !window.confirm(`Delete "${selectedNode.kind === 'menu' ? selectedNode.title || 'Submenu' : 'Loop'}" and its ${selectedNode.children.length} nested item(s)?`)
-                      ) {
-                        return;
-                      }
-                      updateConfig((p) => ({ ...p, menus: deleteNodeById(p.menus, selectedNode.id) }));
+                      deleteCustomNode(selectedNode.id);
                       setSelectedId(null);
                     }}
                   >
@@ -571,8 +576,10 @@ export function MenusPage() {
                     <label className="space-y-1 text-xs">
                       <span style={{ color: 'var(--text-muted)' }}>Title</span>
                       <input
+                        ref={titleInputRef}
                         type="text"
                         value={selectedNode.title}
+                        onFocus={(e) => e.currentTarget.select()}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, title: e.target.value } : n))}
                         className="gui-input py-1.5"
                       />
@@ -653,10 +660,11 @@ export function MenusPage() {
                         </InfoHint>
                       </span>
                       <input
+                        list="menu-pos-presets"
                         type="text"
                         value={selectedNode.pos ?? ''}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, pos: e.target.value || null } : n))}
-                        placeholder="auto / top / 1"
+                        placeholder="auto / top / bottom / 1"
                         className="gui-input py-1 text-xs"
                       />
                     </label>
@@ -668,10 +676,11 @@ export function MenusPage() {
                         </InfoHint>
                       </span>
                       <input
+                        list="submenu-targets-list"
                         type="text"
                         value={selectedNode.parent ?? ''}
                         onChange={(e) => patchSelected((n) => (n.kind === 'menu' || n.kind === 'item' ? { ...n, parent: e.target.value || null } : n))}
-                        placeholder="Optional target submenu title"
+                        placeholder="Pick or type a submenu title…"
                         className="gui-input py-1 text-xs"
                       />
                     </label>
@@ -873,6 +882,18 @@ export function MenusPage() {
 
       <datalist id="shell-commands-list">
         {commandsCatalog.map((c) => <option key={c.name} value={c.name} />)}
+      </datalist>
+      <datalist id="submenu-targets-list">
+        {submenuTargetOptions.map((name) => <option key={name} value={name} />)}
+      </datalist>
+      <datalist id="menu-pos-presets">
+        <option value="auto" />
+        <option value="top" />
+        <option value="middle" />
+        <option value="bottom" />
+        <option value="0" />
+        <option value="1" />
+        <option value="2" />
       </datalist>
 
       <IconPickerDialog

@@ -519,6 +519,14 @@ pub fn should_skip_verb(verb_key: &str) -> bool {
     if v.is_empty() || v.starts_with('.') || v.contains("nilesoft") {
         return true;
     }
+    if v.starts_with("updateencryptionsettings")
+        || v.starts_with("windowsdefender")
+        || v.starts_with("troubleshoot")
+        || v.starts_with("openwith")
+        || v.starts_with("pinto")
+    {
+        return true;
+    }
     matches!(
         v.as_str(),
         "open"
@@ -559,7 +567,27 @@ pub fn should_skip_verb(verb_key: &str) -> bool {
             | "empty"
             | "addtonet"
             | "windowsterminal"
+            | "restore"
+            | "includeinlibrary"
+            | "workfolders"
+            | "compatibility"
+            | "send"
+            | "sendto"
     )
+}
+
+/// Return true if a DLL path points inside the Windows system directory (built-in OS extension).
+pub fn is_windows_system_dll(path: &str) -> bool {
+    let normalized = path
+        .trim()
+        .trim_matches('"')
+        .replace('/', "\\")
+        .to_ascii_lowercase();
+    normalized.contains("\\windows\\system32\\")
+        || normalized.contains("\\windows\\syswow64\\")
+        || normalized.contains("\\windows\\winsxs\\")
+        || normalized.starts_with("%systemroot%\\system32\\")
+        || normalized.starts_with("%windir%\\system32\\")
 }
 
 /// Return true for Nilesoft Shell's own CLSIDs or generic Windows internal handlers.
@@ -574,18 +602,35 @@ pub fn should_skip_handler(handler_name: &str, clsid: Option<&str>) -> bool {
             return true;
         }
     }
+    if name_l.starts_with("pinto")
+        || name_l.starts_with("modernsharing")
+        || name_l.starts_with("encryption")
+        || name_l.starts_with("storagesense")
+        || name_l.starts_with("filesync")
+        || name_l.starts_with("enhancedstorage")
+        || name_l.starts_with("playto")
+        || name_l.starts_with("workfolder")
+        || name_l.starts_with("open with")
+        || name_l.starts_with("igfx")
+        || name_l.starts_with("ace")
+        || name_l.starts_with("nvcpl")
+    {
+        return true;
+    }
     matches!(
         name_l.as_str(),
-        "open with"
-            | "open with encryptionmenu"
-            | "sendto"
+        "sendto"
             | "sharing"
             | "compatibility"
-            | "workfolders"
             | "new"
             | "library location"
             | "briefcase menu"
             | "offline files"
+            | "epp"
+            | "contextmenu"
+            | "context menu"
+            | "shell folder"
+            | "defender"
     )
 }
 
@@ -1235,10 +1280,13 @@ fn discover_shell_menu_items_win() -> Vec<DiscoveredMenuItem> {
                 continue;
             }
             let verb_path = format!(r"{shell_key}\{verb}");
-            // Skip hidden/legacy/programmatic-only verbs
+            // Skip hidden/legacy/programmatic-only/suppressed/dynamic verbs that don't reliably render
             if reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "LegacyDisable")
                 || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "ProgrammaticAccessOnly")
                 || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "Hidden")
+                || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "SuppressionPolicy")
+                || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "CommandStateHandler")
+                || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "HideBasedOnVelocityId")
             {
                 continue;
             }
@@ -1247,12 +1295,24 @@ fn discover_shell_menu_items_win() -> Vec<DiscoveredMenuItem> {
                 .or_else(|| reg_read_string(HKEY_CLASSES_ROOT, &verb_path, None));
             let label = match raw_label {
                 Some(ref s) if !s.starts_with('@') => clean_menu_label(s),
-                _ => clean_menu_label(&verb.replace('_', " ")),
+                // Resource string (@dll,-id) usually indicates an internal Windows verb — skip it
+                Some(_) => continue,
+                None => clean_menu_label(&verb.replace('_', " ")),
             };
             if label.is_empty() || label.len() > 80 {
                 continue;
             }
+            // Skip verbs without an actual command or DelegateExecute
             let command = reg_read_string(HKEY_CLASSES_ROOT, &format!(r"{verb_path}\command"), None);
+            if command.is_none()
+                && !reg_value_exists(
+                    HKEY_CLASSES_ROOT,
+                    &format!(r"{verb_path}\command"),
+                    "DelegateExecute",
+                )
+            {
+                continue;
+            }
             let app_name = command.as_deref().and_then(|c| {
                 let first = if let Some(rest) = c.strip_prefix('"') {
                     rest.split('"').next().unwrap_or(rest)
@@ -1293,22 +1353,25 @@ fn discover_shell_menu_items_win() -> Vec<DiscoveredMenuItem> {
             };
             if let Some(ref cid) = clsid {
                 let clsid_key = format!(r"CLSID\{cid}");
+                if let Some(dll) =
+                    reg_read_string(HKEY_CLASSES_ROOT, &format!(r"{clsid_key}\InprocServer32"), None)
+                {
+                    if is_windows_system_dll(&dll) {
+                        continue;
+                    }
+                    app_name = friendly_from_dll_path(&dll);
+                }
                 if let Some(friendly) = reg_read_string(HKEY_CLASSES_ROOT, &clsid_key, None) {
-                    app_name = Some(friendly.clone());
+                    if app_name.is_none() {
+                        app_name = Some(friendly.clone());
+                    }
                     if label.is_empty() {
                         label = clean_menu_label(&friendly);
                     }
                 }
-                if app_name.is_none() {
-                    if let Some(dll) =
-                        reg_read_string(HKEY_CLASSES_ROOT, &format!(r"{clsid_key}\InprocServer32"), None)
-                    {
-                        app_name = friendly_from_dll_path(&dll);
-                        if label.is_empty() {
-                            if let Some(ref name) = app_name {
-                                label = name.clone();
-                            }
-                        }
+                if label.is_empty() {
+                    if let Some(ref name) = app_name {
+                        label = name.clone();
                     }
                 }
             }
@@ -1361,10 +1424,18 @@ mod tests {
         assert!(should_skip_verb("open"));
         assert!(should_skip_verb("Properties"));
         assert!(should_skip_verb("NilesoftShell"));
+        assert!(should_skip_verb("UpdateEncryptionSettingsWork"));
+        assert!(should_skip_verb("WindowsDefender"));
         assert!(!should_skip_verb("VSCode"));
         assert!(!should_skip_verb("git_shell"));
         assert!(should_skip_handler(" @nilesoft.shell", Some(CLS_CONTEXT_MENU)));
         assert!(should_skip_handler("Custom", Some(CLS_ICON_OVERLAY)));
+        assert!(should_skip_handler("EPP", None));
+        assert!(should_skip_handler("ModernSharing", None));
+        assert!(should_skip_handler("FileSyncEx", None));
+        assert!(is_windows_system_dll(r"C:\Windows\System32\shell32.dll"));
+        assert!(is_windows_system_dll(r"%SystemRoot%\System32\twext.dll"));
+        assert!(!is_windows_system_dll(r"C:\Program Files\7-Zip\7-zip.dll"));
         assert!(!should_skip_handler("7-Zip", Some("{23170F69-40C1-278A-1000-000100020000}")));
     }
 

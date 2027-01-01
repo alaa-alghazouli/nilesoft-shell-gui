@@ -2,6 +2,27 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.6] - 2027-01-01
+
+### Fixed
+- **Built-in SVG icons not displaying:** Fixed `getRecoloredSvgDataUrl()` (`gui/src/lib/svgUtils.ts`) and its callers (`IconGlyph.tsx`, `IconPickerDialog.tsx`, `IconsPage.tsx`) passing `'dark'` / `'light'` as the color argument, which overwrote SVG fills/strokes with invalid CSS color values. Pre-recolored multi-color SVGs are now cached with their full palette intact.
+- **Phantom app items appearing in the Windows Menu Preview:** Tightened Windows Registry discovery (`gui/src-tauri/src/win/mod.rs`) to skip suppressed/internal verbs (`SuppressionPolicy`, `CommandStateHandler`, `HideBasedOnVelocityId`, unresolved `@dll,-id` strings, verbs without a command/`DelegateExecute`, `UpdateEncryptionSettings*`, `WindowsDefender`, etc.) and built-in System32/SysWOW64/WinSxS COM handlers (`EPP`, `ModernSharing`, `FileSyncEx`, etc.). Opaque COM shell extensions are now hidden by default in the live preview behind an **Extensions (N)** toggle so it matches the actual Windows menu.
+
+### Added
+- **Automatic Explorer restart on Save & Apply:** Added `autoRestartExplorer` (enabled by default, configurable in **Settings**). Saving & applying while Shell is active automatically runs `shell.exe -restart -silent` (retrying elevated if needed) and falls back to the retry banner if it fails.
+- **Interactive live preview:**
+  - Drag & drop sorting for custom menu items directly inside the preview via `@dnd-kit/core` + `@dnd-kit/sortable` (with Undo/Redo support and live screen-reader announcements).
+  - Right-click context menu on every preview row: edit, move up/down, pin to top/bottom, hide (Shift-only)/show, duplicate, or delete custom items; open in Clean Up, move to "More options", hide, pin to top/bottom, reset to default, or remove Windows/app items.
+  - One-click quick-action bar below the preview and double-click navigation that jumps straight to the item in **Menus** or **Clean Up**, auto-selects it, scrolls it into view, and highlights it.
+  - Live preview support for `CleanupRule.position` overrides (`top`, `bottom`, numeric) via `applyRowPositionOverrides()`.
+- **Easier selection & filtering:** Added instant search and filter pills (`All`, `Active`, `Apps`, `Built-in`, `Custom`) on **Clean Up**, submenu & position preset `<datalist>` dropdowns in **Menus** and **Clean Up**, and auto-focus/auto-select on the Title field when adding, duplicating, or jumping to a menu item.
+
+### Changed
+- Simplified the preview rail readout into a compact single-line summary bar, moved **Open Folder** into the **Home** header for a balanced 2×3 action grid, wired status pill tooltips (`card.hint`), reused store helpers for duplicate/delete in **Menus**, and removed unused `.gui-nav-item` CSS.
+
+### Tests
+- Added unit tests for `getRecoloredSvgDataUrl()` (`gui/tests/utils.test.ts`), `applyRowPositionOverrides()` and `includeHandlers` filtering (`gui/tests/previewParity.test.ts`), and tightened Rust discovery filters (`gui/src-tauri/src/win/mod.rs`).
+
 ## [0.2.5] - 2027-01-01
 
 ### Fixed

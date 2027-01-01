@@ -397,6 +397,30 @@ export function placeCustomItems<T extends { pos?: string | null; separator?: bo
 }
 
 /**
+ * Applies `CleanupRule.position` overrides (`top`, `bottom`, or numeric index)
+ * to built-in Windows/app preview rows so position edits show live in the preview.
+ */
+export function applyRowPositionOverrides<T extends { pos?: string | null }>(rows: T[]): T[] {
+  const top: T[] = [];
+  const middle: T[] = [];
+  const bottom: T[] = [];
+  const numeric: Array<{ index: number; row: T }> = [];
+  for (const row of rows) {
+    const p = row.pos?.trim().toLowerCase() ?? '';
+    if (!p || p === 'auto') middle.push(row);
+    else if (p === 'top' || p === '0') top.push(row);
+    else if (p === 'bottom') bottom.push(row);
+    else if (/^\d+$/.test(p)) numeric.push({ index: Math.max(0, Number(p)), row });
+    else middle.push(row);
+  }
+  const out = [...top, ...middle, ...bottom];
+  for (const entry of numeric) {
+    out.splice(Math.min(entry.index, out.length), 0, entry.row);
+  }
+  return out;
+}
+
+/**
  * Mirrors C++ selection-mode & modifier filtering (`ContextMenu.cpp:305-360` + `Selections.cpp:362-375`).
  * Note: omitted `mode` on a menu item defaults to `single` in `ContextMenu.cpp:349`.
  */
@@ -440,20 +464,23 @@ export function matchesCleanupRule(
 
 /**
  * Filter real Windows-discovered third-party items for the active preview context,
- * hiding `Extended` (Shift-only) verbs unless Shift is held and deduplicating against
- * built-in Windows items.
+ * hiding `Extended` (Shift-only) verbs unless Shift is held, hiding opaque COM
+ * shell extensions (`source === 'handler'`) unless `includeHandlers` is true, and
+ * deduplicating against built-in Windows items.
  */
 export function filterDiscoveredForContext<
-  T extends { label: string; contexts: string[]; extended: boolean },
+  T extends { label: string; contexts: string[]; extended: boolean; source?: string },
 >(
   discovered: T[],
   existingLabels: Iterable<string>,
   activeContext: string,
   holdShift: boolean,
+  includeHandlers = false,
 ): T[] {
   const taken = new Set(Array.from(existingLabels, (l) => l.trim().toLowerCase()));
   const out: T[] = [];
   for (const item of discovered) {
+    if (item.source === 'handler' && !includeHandlers) continue;
     if (item.extended && !holdShift) continue;
     if (!item.contexts.includes(activeContext)) continue;
     const key = item.label.trim().toLowerCase();

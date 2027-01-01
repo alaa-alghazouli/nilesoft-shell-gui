@@ -91,30 +91,22 @@ export function DashboardPage() {
   const comCards = [
     {
       label: 'Right-Click Menu',
-      clsid: '{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF1}',
       ok: Boolean(systemStatus?.com.contextMenu),
-      desc: 'Your custom menu on files & folders',
       hint: 'Shows whether Nilesoft Shell is currently connected to Windows File Explorer. If Off, click "Turn On Shell" below.',
     },
     {
       label: 'File Badge Icons',
-      clsid: '{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF2}',
       ok: Boolean(systemStatus?.com.iconOverlay),
-      desc: 'Small overlay icons inside Explorer',
       hint: 'Optional Explorer icon overlay extension installed with Nilesoft Shell. Turns on automatically when Shell is registered.',
     },
     {
       label: 'Drive Menu Support',
-      clsid: '{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF3}',
       ok: driveSupportOn,
-      desc: 'Extra hooks for drives & special folders',
       hint: 'Only needed if a custom menu item is missing when right-clicking drives (C:, D:) or virtual folders. Most users can leave this Off.',
     },
     {
       label: 'Win11 Full Menu',
-      clsid: '{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}',
       ok: win11FullMenuOn,
-      desc: 'Opens full menu without "Show more options"',
       hint: 'Windows 11 normally hides custom right-click items behind an extra "Show more options" click. Turn this On to go straight to the full menu every time (recommended on Windows 11).',
     },
   ];
@@ -171,7 +163,7 @@ export function DashboardPage() {
                 <span
                   key={card.label}
                   className="gui-pill"
-                  title={card.desc}
+                  title={card.hint}
                   style={{
                     color: card.ok ? 'var(--status-ok)' : 'var(--text-muted)',
                     borderColor: card.ok
@@ -187,18 +179,40 @@ export function DashboardPage() {
                 </span>
               ))}
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-              <input
-                type="checkbox"
-                checked={silent}
-                onChange={(e) => setSilent(e.target.checked)}
-                className="accent-[var(--accent)]"
-              />
-              <span>Hide popup alerts</span>
-              <InfoHint label="About Hide popup alerts">
-                Runs actions quietly in the background without popping up Windows confirmation boxes from <code>shell.exe</code>.
-              </InfoHint>
-            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                className="gui-btn px-2.5 py-1 text-xs"
+                disabled={!systemStatus?.shellDir}
+                onClick={async () => {
+                  if (!systemStatus?.shellDir) {
+                    notify('Install folder not detected yet.', 'warning');
+                    return;
+                  }
+                  try {
+                    await backend.openFolder(systemStatus.shellDir);
+                    notify('Opened Shell folder.', 'info');
+                  } catch (err) {
+                    notify(`Could not open folder: ${String(err)}`, 'error');
+                  }
+                }}
+              >
+                <FolderOpen size={13} aria-hidden="true" />
+                <span>Open Folder</span>
+              </button>
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+                <input
+                  type="checkbox"
+                  checked={silent}
+                  onChange={(e) => setSilent(e.target.checked)}
+                  className="accent-[var(--accent)]"
+                />
+                <span>Hide popup alerts</span>
+                <InfoHint label="About Hide popup alerts">
+                  Runs actions quietly in the background without popping up Windows confirmation boxes from <code>shell.exe</code>.
+                </InfoHint>
+              </label>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -391,30 +405,6 @@ export function DashboardPage() {
               </span>
               <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
                 {explorerRestart ? 'Click to apply pending changes' : 'Refresh taskbar & menu changes'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="gui-action-tile h-full w-full sm:col-span-2 lg:col-span-3"
-              disabled={!systemStatus?.shellDir}
-              onClick={async () => {
-                if (!systemStatus?.shellDir) {
-                  notify('Install folder not detected yet.', 'warning');
-                  return;
-                }
-                try {
-                  await backend.openFolder(systemStatus.shellDir);
-                  notify('Opened Shell folder.', 'info');
-                } catch (err) {
-                  notify(`Could not open folder: ${String(err)}`, 'error');
-                }
-              }}
-            >
-              <FolderOpen size={16} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-              <span className="text-sm font-semibold">Open Install Folder</span>
-              <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                Browse shell files, imports &amp; backups
               </span>
             </button>
           </div>

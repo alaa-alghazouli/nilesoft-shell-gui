@@ -1,8 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { resolveIsDark } from '../lib/themeUtils';
 import {
   EFFECT_NAMES,
   TIP_STYLE_ORDER,
+  applyRowPositionOverrides,
   filterDiscoveredForContext,
   hexWithOpacity,
   matchesCleanupRule,
@@ -28,7 +46,11 @@ import {
   Eraser,
   ExternalLink,
   Eye,
+  EyeOff,
+  Filter,
+  FolderInput,
   FolderOpen,
+  GripVertical,
   HardDrive,
   History,
   Image as ImageIcon,
@@ -43,6 +65,8 @@ import {
   Monitor,
   MoreHorizontal,
   Move,
+  ArrowDown,
+  ArrowUp,
   Network,
   Newspaper,
   Pencil,
@@ -91,13 +115,24 @@ import {
 } from '../lib/windowsMenus';
 import { IconGlyph } from './IconGlyph';
 
+import type { CleanupFocusTarget, QuickCleanupAction, QuickCleanupTarget } from '../state/store';
+
 export interface LiveMenuPreviewProps {
   theme: ThemeConfig;
   tipSettings: TipSettings;
   sampleNodes?: MenuTreeNode[];
   cleanupRules?: CleanupRule[];
   discoveredItems?: DiscoveredMenuItem[];
+  includeAppExtensions?: boolean;
   onQuickCleanup?: (item: DiscoveredMenuItem, action: 'remove' | 'hidden' | 'move') => void;
+  onQuickCleanupTarget?: (target: QuickCleanupTarget, action: QuickCleanupAction) => void;
+  onEditCleanupItem?: (target: CleanupFocusTarget) => void;
+  onEditCustomNode?: (nodeId: string) => void;
+  onReorderCustomNode?: (activeId: string, overId: string) => boolean;
+  onMoveCustomNode?: (nodeId: string, direction: -1 | 1) => boolean;
+  onUpdateCustomNode?: (nodeId: string, updater: (node: MenuTreeNode) => MenuTreeNode) => void;
+  onDuplicateCustomNode?: (nodeId: string) => string | null;
+  onDeleteCustomNode?: (nodeId: string) => void;
   newItemsEnabled?: boolean;
   newItemsImage?: boolean;
   modifyEnabled?: boolean;
@@ -190,9 +225,11 @@ function renderWithPrefix(label: string, prefixMode: string | null | undefined) 
 }
 
 interface PreviewRow {
+  nodeId?: string;
   targetId?: string;
   clsid?: string | null;
   discoveredRef?: DiscoveredMenuItem;
+  hasRule?: boolean;
   label: string;
   source: 'custom' | 'windows' | 'app' | 'group';
   keys?: string;
@@ -216,13 +253,56 @@ interface PreviewRow {
   winIcon?: WinIconKey;
 }
 
+interface SortablePreviewItemProps {
+  id?: string;
+  sortable: boolean;
+  children: (dragHandleProps: {
+    attributes: Record<string, unknown>;
+    listeners: Record<string, unknown> | undefined;
+    isDragging: boolean;
+  }) => React.ReactNode;
+}
+
+function SortablePreviewItem({ id, sortable, children }: SortablePreviewItemProps) {
+  const hook = useSortable({ id: id ?? '__non-sortable__', disabled: !sortable || !id });
+  const style: React.CSSProperties | undefined =
+    sortable && id
+      ? {
+          transform: CSS.Transform.toString(hook.transform),
+          transition: hook.transition,
+          opacity: hook.isDragging ? 0.6 : 1,
+          position: hook.isDragging ? 'relative' : undefined,
+          zIndex: hook.isDragging ? 20 : undefined,
+        }
+      : undefined;
+
+  return (
+    <div ref={sortable && id ? hook.setNodeRef : undefined} style={style}>
+      {children({
+        attributes: (hook.attributes ?? {}) as unknown as Record<string, unknown>,
+        listeners: hook.listeners as Record<string, unknown> | undefined,
+        isDragging: hook.isDragging,
+      })}
+    </div>
+  );
+}
+
 export function LiveMenuPreview({
   theme,
   tipSettings,
   sampleNodes,
   cleanupRules,
   discoveredItems,
+  includeAppExtensions = false,
   onQuickCleanup,
+  onQuickCleanupTarget,
+  onEditCleanupItem,
+  onEditCustomNode,
+  onReorderCustomNode,
+  onMoveCustomNode,
+  onUpdateCustomNode,
+  onDuplicateCustomNode,
+  onDeleteCustomNode,
   newItemsEnabled = true,
   newItemsImage = true,
   modifyEnabled = true,
@@ -244,10 +324,39 @@ export function LiveMenuPreview({
   const [showTip, setShowTip] = useState<boolean>(showTooltip);
   const [activeTipKey, setActiveTipKey] = useState<keyof TipColors>('info');
   const [showSubmenu, setShowSubmenu] = useState<boolean>(false);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; row: PreviewRow } | null>(null);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
+  const menuPopoverRef = useRef<HTMLDivElement>(null);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   useEffect(() => {
     setShowTip(showTooltip);
   }, [showTooltip]);
+
+  useEffect(() => {
+    if (!contextMenu) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuPopoverRef.current && !menuPopoverRef.current.contains(e.target as Node)) {
+        setContextMenu(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setContextMenu(null);
+    };
+    const onScroll = () => setContextMenu(null);
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [contextMenu]);
 
   const isDark = useMemo(() => resolveIsDark(theme.dark), [theme.dark]);
   const m = useMemo(() => resolveEffectiveThemeMetrics(theme, isDark), [theme, isDark]);
@@ -363,7 +472,7 @@ export function LiveMenuPreview({
         if (n.conditions.holdCtrl || n.conditions.holdAlt) continue;
       }
       if (n.kind === 'separator') {
-        mapped.push({ label: '', source: 'custom', separator: true });
+        mapped.push({ nodeId: n.id, label: '', source: 'custom', separator: true });
         continue;
       }
       if (n.kind === 'loop') {
@@ -373,6 +482,7 @@ export function LiveMenuPreview({
       if (n.vis === 'hidden' && !holdShift) continue;
       const baseLabel = n.title || n.titleExpr || 'Untitled';
       mapped.push({
+        nodeId: n.id,
         label: baseLabel === 'File manage' && languageOverrides?.file_manage ? languageOverrides.file_manage : baseLabel,
         source: 'custom',
         keys: n.keys ?? undefined,
@@ -477,6 +587,7 @@ export function LiveMenuPreview({
       contextItems.map((it) => it.label),
       contextType,
       holdShift,
+      includeAppExtensions,
     );
 
     const combinedBase: Array<{
@@ -511,6 +622,8 @@ export function LiveMenuPreview({
       let label = base.label;
       let vis: CleanupRule['visibility'] = 'keep';
       let moveTo: string | null = null;
+      let pos: string | null = null;
+      let hasRule = false;
       let icon: IconRef | undefined;
       let winIcon: WinIconKey | undefined = modifyImage === 0 ? undefined : base.winIcon;
       let keys = base.keys;
@@ -521,10 +634,11 @@ export function LiveMenuPreview({
 
       for (const rule of enabledRules) {
         if (!matchesCleanupRule(rule, { id: base.id, label: base.label, clsid: base.clsid })) continue;
-
+        hasRule = true;
         if (modifyVisibility && rule.visibility !== 'keep') vis = rule.visibility;
         if (modifyTitle && rule.rename?.trim()) label = rule.rename.trim();
         if (modifyParent && rule.moveTo?.trim()) moveTo = rule.moveTo.trim();
+        if (rule.position?.trim()) pos = rule.position.trim();
         if (modifyImage !== 0 && rule.image && rule.image.kind !== 'none') {
           icon = rule.image;
           winIcon = undefined;
@@ -573,6 +687,8 @@ export function LiveMenuPreview({
         targetId: base.id,
         clsid: base.clsid ?? null,
         discoveredRef: base.discoveredRef,
+        hasRule,
+        pos,
         label,
         source: base.source,
         keys,
@@ -596,10 +712,11 @@ export function LiveMenuPreview({
     }
 
     const groupedRows = Array.from(virtualSubmenus.values());
+    const orderedWinRows = applyRowPositionOverrides(visibleWinRows);
 
     // Place custom items using the exact positioning rules from ContextMenu.cpp:1143-1245
     const combined = placeCustomItems(
-      visibleWinRows,
+      orderedWinRows,
       topCustomRows,
       contextType,
       () => ({ label: '', source: 'windows' as const, separator: true }),
@@ -610,7 +727,62 @@ export function LiveMenuPreview({
     }
 
     return { rows: normalizeSeparators(combined), removedCount: removed, movedCount: moved, hiddenCount: hidden };
-  }, [cleanupRules, contextItems, contextType, customRows, discoveredItems, holdShift, isDesktopContext, mode, modifyEnabled, modifyImage, modifyParent, modifyTitle, modifyVisibility]);
+  }, [cleanupRules, contextItems, contextType, customRows, discoveredItems, holdShift, includeAppExtensions, isDesktopContext, mode, modifyEnabled, modifyImage, modifyParent, modifyTitle, modifyVisibility]);
+
+  const sortableCustomIds = useMemo(
+    () =>
+      onReorderCustomNode
+        ? rows.filter((r) => r.source === 'custom' && !r.separator && r.nodeId).map((r) => r.nodeId!)
+        : [],
+    [onReorderCustomNode, rows],
+  );
+
+  const handlePreviewDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id || !onReorderCustomNode) return;
+    const moved = onReorderCustomNode(String(active.id), String(over.id));
+    if (moved) {
+      setLiveAnnouncement('Reordered custom menu item.');
+    }
+  };
+
+  const openRowContextMenu = (e: React.MouseEvent, row: PreviewRow) => {
+    if (row.separator) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const clampedX = Math.min(e.clientX, window.innerWidth - 220);
+    const clampedY = Math.min(e.clientY, window.innerHeight - 300);
+    setContextMenu({ x: Math.max(8, clampedX), y: Math.max(8, clampedY), row });
+  };
+
+  const handleRowDoubleClick = (row: PreviewRow) => {
+    if (row.source === 'custom' && row.nodeId && onEditCustomNode) {
+      onEditCustomNode(row.nodeId);
+    } else if ((row.source === 'windows' || row.source === 'app') && onEditCleanupItem) {
+      onEditCleanupItem({
+        id: row.targetId,
+        label: row.label,
+        clsid: row.clsid ?? null,
+        source: row.source,
+      });
+    }
+  };
+
+  const runQuickAction = (row: PreviewRow, action: QuickCleanupAction) => {
+    if (onQuickCleanupTarget) {
+      onQuickCleanupTarget(
+        {
+          id: row.targetId,
+          label: row.discoveredRef?.label ?? row.label,
+          clsid: row.clsid ?? null,
+          source: row.source === 'app' ? 'app' : 'windows',
+        },
+        action,
+      );
+    } else if (row.discoveredRef && onQuickCleanup && (action.type === 'remove' || action.type === 'hidden' || action.type === 'move')) {
+      onQuickCleanup(row.discoveredRef, action.type);
+    }
+  };
 
   const safeHoveredIdx = rows.length > 0 ? Math.min(hoveredIdx, rows.length - 1) : -1;
   const activeRow = safeHoveredIdx >= 0 ? rows[safeHoveredIdx] : undefined;
@@ -824,105 +996,151 @@ export function LiveMenuPreview({
               {mode === 'mine' ? 'No custom menu items match this context.' : 'All items are currently hidden or removed.'}
             </div>
           ) : (
-            rows.map((row, idx) => {
-              if (row.separator) return renderSeparator(`sep-${idx}`);
-              const active = idx === safeHoveredIdx;
-              const isDisabled = Boolean(row.disabled);
-              const fg = active ? (isDisabled ? textSelectDisabled : textSelect) : isDisabled ? textNormalDisabled : textNormal;
-              const bg = active ? (isDisabled ? backSelectDisabled : backSelect) : isDisabled ? backNormalDisabled : backNormal;
-              const brd = active ? (isDisabled ? borderSelectDisabled : borderSelect) : isDisabled ? borderNormalDisabled : borderNormal;
-              const showCheck = theme.image.align === 0 || theme.image.align === 2;
-              const showImg = theme.image.enabled && (theme.image.align === 1 || theme.image.align === 2);
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handlePreviewDragEnd}>
+              <SortableContext items={sortableCustomIds} strategy={verticalListSortingStrategy}>
+                {rows.map((row, idx) => {
+                  if (row.separator) return renderSeparator(`sep-${idx}`);
+                  const active = idx === safeHoveredIdx;
+                  const isDisabled = Boolean(row.disabled);
+                  const fg = active ? (isDisabled ? textSelectDisabled : textSelect) : isDisabled ? textNormalDisabled : textNormal;
+                  const bg = active ? (isDisabled ? backSelectDisabled : backSelect) : isDisabled ? backNormalDisabled : backNormal;
+                  const brd = active ? (isDisabled ? borderSelectDisabled : borderSelect) : isDisabled ? borderNormalDisabled : borderNormal;
+                  const showCheck = theme.image.align === 0 || theme.image.align === 2;
+                  const showImg = theme.image.enabled && (theme.image.align === 1 || theme.image.align === 2);
+                  const canDrag = row.source === 'custom' && Boolean(row.nodeId && onReorderCustomNode);
 
-              return (
-                <div key={`${row.source}-${row.label}-${idx}`}>
-                  {row.sepBefore && renderSeparator(`sep-b-${idx}`)}
-                  <button
-                    type="button"
-                    onMouseEnter={() => {
-                      setHoveredIdx(idx);
-                      setShowSubmenu(Boolean(row.submenu && row.children?.length));
-                    }}
-                    onFocus={() => {
-                      setHoveredIdx(idx);
-                      setShowSubmenu(Boolean(row.submenu && row.children?.length));
-                    }}
-                    onClick={() => {
-                      setHoveredIdx(idx);
-                      setShowSubmenu(Boolean(row.submenu && row.children?.length));
-                    }}
-                    className="flex items-center transition-colors"
-                    style={{
-                      borderRadius: itemRadius,
-                      padding: `${itemPad[1]}px ${itemPad[2]}px ${itemPad[3]}px ${itemPad[0]}px`,
-                      margin: `${itemMargin[1]}px ${itemMargin[2]}px ${itemMargin[3]}px ${itemMargin[0]}px`,
-                      width: `calc(100% - ${itemMargin[0] + itemMargin[2]}px)`,
-                      background: active && m.itemOpacity < 100 ? hexWithOpacity(bg, m.itemOpacity) : bg,
-                      boxShadow: brd && brd !== 'transparent' ? `inset 0 0 0 1px ${brd}` : undefined,
-                      border: 'none',
-                      color: fg,
-                      gap: imgGap,
-                      fontWeight: row.bold ? Math.max(600, fontWeight) : row.labelOnly ? 600 : fontWeight,
-                      opacity: row.hiddenShift ? 0.68 : 1,
-                      textAlign,
-                    }}
-                  >
-                    {showCheck && row.checked && (
-                      <span className="flex shrink-0 items-center justify-center" style={{ width: scaledImgSize, height: scaledImgSize }}>
-                        {renderCheckIcon(row.checked, active, isDisabled)}
-                      </span>
-                    )}
+                  return (
+                    <SortablePreviewItem
+                      key={row.nodeId ? `c-${row.nodeId}-${idx}` : `${row.source}-${row.targetId ?? row.label}-${idx}`}
+                      id={row.nodeId}
+                      sortable={canDrag}
+                    >
+                      {({ attributes, listeners }) => (
+                        <div>
+                          {row.sepBefore && renderSeparator(`sep-b-${idx}`)}
+                          <div
+                            className="group relative flex items-center transition-colors"
+                            style={{
+                              borderRadius: itemRadius,
+                              margin: `${itemMargin[1]}px ${itemMargin[2]}px ${itemMargin[3]}px ${itemMargin[0]}px`,
+                              width: `calc(100% - ${itemMargin[0] + itemMargin[2]}px)`,
+                              background: active && m.itemOpacity < 100 ? hexWithOpacity(bg, m.itemOpacity) : bg,
+                              boxShadow: brd && brd !== 'transparent' ? `inset 0 0 0 1px ${brd}` : undefined,
+                              color: fg,
+                              opacity: row.hiddenShift ? 0.68 : 1,
+                            }}
+                            onContextMenu={(e) => openRowContextMenu(e, row)}
+                          >
+                            {canDrag && (
+                              <button
+                                type="button"
+                                className="drag-handle ml-0.5 flex h-5 w-4 shrink-0 items-center justify-center rounded opacity-35 transition-opacity hover:opacity-100 group-hover:opacity-75"
+                                aria-label={`Drag to reorder ${row.label}`}
+                                title="Drag to reorder"
+                                style={{ color: fg }}
+                                {...(attributes as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+                                {...(listeners as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+                              >
+                                <GripVertical size={11} />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onMouseEnter={() => {
+                                setHoveredIdx(idx);
+                                setShowSubmenu(Boolean(row.submenu && row.children?.length));
+                              }}
+                              onFocus={() => {
+                                setHoveredIdx(idx);
+                                setShowSubmenu(Boolean(row.submenu && row.children?.length));
+                              }}
+                              onClick={() => {
+                                setHoveredIdx(idx);
+                                setShowSubmenu(Boolean(row.submenu && row.children?.length));
+                              }}
+                              onDoubleClick={() => handleRowDoubleClick(row)}
+                              className="flex min-w-0 flex-1 items-center border-none bg-transparent"
+                              style={{
+                                padding: `${itemPad[1]}px ${itemPad[2]}px ${itemPad[3]}px ${canDrag ? 2 : itemPad[0]}px`,
+                                color: 'inherit',
+                                gap: imgGap,
+                                fontWeight: row.bold ? Math.max(600, fontWeight) : row.labelOnly ? 600 : fontWeight,
+                                textAlign,
+                              }}
+                            >
+                              {showCheck && row.checked && (
+                                <span className="flex shrink-0 items-center justify-center" style={{ width: scaledImgSize, height: scaledImgSize }}>
+                                  {renderCheckIcon(row.checked, active, isDisabled)}
+                                </span>
+                              )}
 
-                    {showImg && (
-                      <span className="flex shrink-0 items-center justify-center" style={{ width: scaledImgSize, height: scaledImgSize }}>
-                        {row.icon && row.icon.kind !== 'none' ? (
-                          <IconGlyph icon={row.icon} size={scaledImgSize} palette={theme.image.colors} isDark={isDark} />
-                        ) : row.winIcon ? (
-                          (() => {
-                            const LucideIcon = WIN_ICON_MAP[row.winIcon];
-                            return <LucideIcon size={Math.max(12, scaledImgSize - 1)} strokeWidth={1.75} />;
-                          })()
-                        ) : null}
-                      </span>
-                    )}
+                              {showImg && (
+                                <span className="flex shrink-0 items-center justify-center" style={{ width: scaledImgSize, height: scaledImgSize }}>
+                                  {row.icon && row.icon.kind !== 'none' ? (
+                                    <IconGlyph icon={row.icon} size={scaledImgSize} palette={theme.image.colors} isDark={isDark} />
+                                  ) : row.winIcon ? (
+                                    (() => {
+                                      const LucideIcon = WIN_ICON_MAP[row.winIcon];
+                                      return <LucideIcon size={Math.max(12, scaledImgSize - 1)} strokeWidth={1.75} />;
+                                    })()
+                                  ) : null}
+                                </span>
+                              )}
 
-                    <span className="min-w-0 flex-1 truncate" style={{ textAlign }}>
-                      {renderWithPrefix(row.label, theme.item.prefix)}
-                      {row.hiddenShift && <span className="ml-1 text-[9px] opacity-70">(Shift)</span>}
-                      {row.col ? <span className="ml-1 text-[9px] opacity-70">col {row.col}</span> : null}
-                    </span>
+                              <span className="min-w-0 flex-1 truncate" style={{ textAlign }}>
+                                {renderWithPrefix(row.label, theme.item.prefix)}
+                                {row.hiddenShift && <span className="ml-1 text-[9px] opacity-70">(Shift)</span>}
+                                {row.col ? <span className="ml-1 text-[9px] opacity-70">col {row.col}</span> : null}
+                              </span>
 
-                    {row.source === 'app' && (
-                      <span
-                        className="shrink-0 rounded px-1 py-0.5 text-[8.5px] font-semibold uppercase tracking-wide opacity-75"
-                        style={{
-                          background: isDark ? 'rgba(56,189,248,0.16)' : 'rgba(14,165,233,0.14)',
-                          color: isDark ? '#7dd3fc' : '#0369a1',
-                        }}
-                      >
-                        App
-                      </span>
-                    )}
-                    {row.source === 'group' && row.children && (
-                      <span className="rounded px-1 text-[9px] opacity-65" style={{ background: 'rgba(255,255,255,0.08)' }}>
-                        {row.children.length}
-                      </span>
-                    )}
-                    {row.admin && <Shield size={11} className="shrink-0 opacity-75" aria-label="Runs as admin" />}
-                    {row.keys && <span className="shrink-0 text-[10px] opacity-65">{row.keys}</span>}
-                    {row.submenu && (
-                      <ChevronRight
-                        size={13}
-                        className={`shrink-0 ${theme.layout.rtl ? 'rotate-180' : ''}`}
-                        style={{ color: getSymColor('chevron', active, isDisabled) }}
-                      />
-                    )}
-                  </button>
-                  {row.sepAfter && renderSeparator(`sep-a-${idx}`)}
-                </div>
-              );
-            })
+                              {row.source === 'custom' && (
+                                <span
+                                  className="shrink-0 rounded px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wide opacity-65"
+                                  style={{
+                                    background: isDark ? 'rgba(99,102,241,0.22)' : 'rgba(79,70,229,0.12)',
+                                    color: isDark ? '#c7d2fe' : '#4338ca',
+                                  }}
+                                >
+                                  Custom
+                                </span>
+                              )}
+                              {row.source === 'app' && (
+                                <span
+                                  className="shrink-0 rounded px-1 py-0.5 text-[8.5px] font-semibold uppercase tracking-wide opacity-75"
+                                  style={{
+                                    background: isDark ? 'rgba(56,189,248,0.16)' : 'rgba(14,165,233,0.14)',
+                                    color: isDark ? '#7dd3fc' : '#0369a1',
+                                  }}
+                                >
+                                  App
+                                </span>
+                              )}
+                              {row.source === 'group' && row.children && (
+                                <span className="rounded px-1 text-[9px] opacity-65" style={{ background: 'rgba(255,255,255,0.08)' }}>
+                                  {row.children.length}
+                                </span>
+                              )}
+                              {row.admin && <Shield size={11} className="shrink-0 opacity-75" aria-label="Runs as admin" />}
+                              {row.keys && <span className="shrink-0 text-[10px] opacity-65">{row.keys}</span>}
+                              {row.submenu && (
+                                <ChevronRight
+                                  size={13}
+                                  className={`shrink-0 ${theme.layout.rtl ? 'rotate-180' : ''}`}
+                                  style={{ color: getSymColor('chevron', active, isDisabled) }}
+                                />
+                              )}
+                            </button>
+                          </div>
+                          {row.sepAfter && renderSeparator(`sep-a-${idx}`)}
+                        </div>
+                      )}
+                    </SortablePreviewItem>
+                  );
+                })}
+              </SortableContext>
+            </DndContext>
           )}
+          <div aria-live="polite" className="visually-hidden">{liveAnnouncement}</div>
         </div>
 
         {/* Submenu flyout preview (shows moved Windows items inside More options / File manage / Terminal / etc.) */}
@@ -1016,57 +1234,381 @@ export function LiveMenuPreview({
         )}
       </div>
 
-      {/* Quick actions for hovered/selected real Windows app item */}
-      {activeRow?.discoveredRef && onQuickCleanup && (
+      {/* Compact interactive quick-action bar for selected row */}
+      {activeRow && !activeRow.separator && (
         <div
           className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-1.5 rounded-lg border px-2 py-1.5 text-[10px]"
           style={{
             borderColor: isDark ? 'rgba(56,189,248,0.32)' : 'rgba(14,165,233,0.3)',
-            background: isDark ? 'rgba(15,23,42,0.72)' : 'rgba(255,255,255,0.78)',
+            background: isDark ? 'rgba(15,23,42,0.78)' : 'rgba(255,255,255,0.84)',
             color: isDark ? '#e2e8f0' : '#0f172a',
           }}
         >
-          <span className="min-w-0 truncate font-medium">
-            {activeRow.discoveredRef.label}
+          <span className="min-w-0 truncate font-medium" title="Right-click any row for more actions, or double-click to edit">
+            {activeRow.label}
           </span>
           <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onQuickCleanup(activeRow.discoveredRef!, 'remove')}
-              className="rounded border px-1.5 py-0.5 font-semibold transition-colors hover:opacity-90"
-              style={{
-                borderColor: 'rgba(239,68,68,0.45)',
-                background: 'rgba(239,68,68,0.14)',
-                color: isDark ? '#fca5a5' : '#b91c1c',
-              }}
-            >
-              Remove
-            </button>
-            <button
-              type="button"
-              onClick={() => onQuickCleanup(activeRow.discoveredRef!, 'hidden')}
-              className="rounded border px-1.5 py-0.5 font-medium transition-colors hover:opacity-90"
-              style={{
-                borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.2)',
-                background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)',
-              }}
-            >
-              Hide
-            </button>
-            <button
-              type="button"
-              onClick={() => onQuickCleanup(activeRow.discoveredRef!, 'move')}
-              className="rounded border px-1.5 py-0.5 font-medium transition-colors hover:opacity-90"
-              style={{
-                borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.2)',
-                background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)',
-              }}
-            >
-              Move
-            </button>
+            {activeRow.source === 'custom' && activeRow.nodeId ? (
+              <>
+                {onEditCustomNode && (
+                  <button
+                    type="button"
+                    onClick={() => onEditCustomNode(activeRow.nodeId!)}
+                    className="rounded border px-1.5 py-0.5 font-semibold transition-opacity hover:opacity-90"
+                    style={{
+                      borderColor: 'color-mix(in oklab, var(--accent) 50%, transparent)',
+                      background: 'var(--accent-soft)',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    Edit
+                  </button>
+                )}
+                {onMoveCustomNode && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onMoveCustomNode(activeRow.nodeId!, -1)}
+                      aria-label={`Move ${activeRow.label} up`}
+                      className="rounded border p-0.5 transition-opacity hover:opacity-90"
+                      style={{ borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.2)' }}
+                    >
+                      <ArrowUp size={10} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onMoveCustomNode(activeRow.nodeId!, 1)}
+                      aria-label={`Move ${activeRow.label} down`}
+                      className="rounded border p-0.5 transition-opacity hover:opacity-90"
+                      style={{ borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.2)' }}
+                    >
+                      <ArrowDown size={10} />
+                    </button>
+                  </>
+                )}
+                {onDeleteCustomNode && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteCustomNode(activeRow.nodeId!)}
+                    className="rounded border px-1.5 py-0.5 font-semibold transition-opacity hover:opacity-90"
+                    style={{
+                      borderColor: 'rgba(239,68,68,0.45)',
+                      background: 'rgba(239,68,68,0.14)',
+                      color: isDark ? '#fca5a5' : '#b91c1c',
+                    }}
+                  >
+                    Delete
+                  </button>
+                )}
+              </>
+            ) : (activeRow.source === 'windows' || activeRow.source === 'app') && (onQuickCleanupTarget || (activeRow.discoveredRef && onQuickCleanup)) ? (
+              <>
+                {onEditCleanupItem && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onEditCleanupItem({
+                        id: activeRow.targetId,
+                        label: activeRow.discoveredRef?.label ?? activeRow.label,
+                        clsid: activeRow.clsid ?? null,
+                        source: activeRow.source === 'app' ? 'app' : 'windows',
+                      })
+                    }
+                    className="rounded border px-1.5 py-0.5 font-semibold transition-opacity hover:opacity-90"
+                    style={{
+                      borderColor: 'color-mix(in oklab, var(--accent) 50%, transparent)',
+                      background: 'var(--accent-soft)',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    Clean Up
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => runQuickAction(activeRow, { type: 'remove' })}
+                  className="rounded border px-1.5 py-0.5 font-semibold transition-opacity hover:opacity-90"
+                  style={{
+                    borderColor: 'rgba(239,68,68,0.45)',
+                    background: 'rgba(239,68,68,0.14)',
+                    color: isDark ? '#fca5a5' : '#b91c1c',
+                  }}
+                >
+                  Remove
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runQuickAction(activeRow, { type: 'hidden' })}
+                  className="rounded border px-1.5 py-0.5 font-medium transition-opacity hover:opacity-90"
+                  style={{
+                    borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.2)',
+                    background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)',
+                  }}
+                >
+                  Hide
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runQuickAction(activeRow, { type: 'move', moveTo: 'More options' })}
+                  className="rounded border px-1.5 py-0.5 font-medium transition-opacity hover:opacity-90"
+                  style={{
+                    borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.2)',
+                    background: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)',
+                  }}
+                >
+                  Move
+                </button>
+              </>
+            ) : null}
           </div>
         </div>
       )}
+
+      {/* Right-click context menu portal */}
+      {contextMenu &&
+        createPortal(
+          <div
+            ref={menuPopoverRef}
+            role="menu"
+            aria-label={`Actions for ${contextMenu.row.label}`}
+            className="fixed z-[10000] min-w-[200px] rounded-xl border p-1.5 text-xs shadow-2xl"
+            style={{
+              left: contextMenu.x,
+              top: contextMenu.y,
+              background: 'var(--surface-panel-solid)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+              backdropFilter: 'blur(20px)',
+            }}
+          >
+            <div className="truncate border-b px-2.5 py-1.5 text-[10.5px] font-semibold" style={{ borderColor: 'var(--border-color)', color: 'var(--text-muted)' }}>
+              {contextMenu.row.label}
+            </div>
+
+            {contextMenu.row.source === 'custom' && contextMenu.row.nodeId && (
+              <>
+                {onEditCustomNode && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                    onClick={() => {
+                      onEditCustomNode(contextMenu.row.nodeId!);
+                      setContextMenu(null);
+                    }}
+                  >
+                    <Pencil size={13} /> Edit item in Menus
+                  </button>
+                )}
+                {onMoveCustomNode && (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                      onClick={() => {
+                        onMoveCustomNode(contextMenu.row.nodeId!, -1);
+                        setContextMenu(null);
+                      }}
+                    >
+                      <ArrowUp size={13} /> Move up
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                      onClick={() => {
+                        onMoveCustomNode(contextMenu.row.nodeId!, 1);
+                        setContextMenu(null);
+                      }}
+                    >
+                      <ArrowDown size={13} /> Move down
+                    </button>
+                  </>
+                )}
+                {onUpdateCustomNode && (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                      onClick={() => {
+                        onUpdateCustomNode(contextMenu.row.nodeId!, (n) =>
+                          n.kind === 'menu' || n.kind === 'item' ? { ...n, pos: 'top' } : n,
+                        );
+                        setContextMenu(null);
+                      }}
+                    >
+                      <ArrowUpFromLine size={13} /> Place at top
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                      onClick={() => {
+                        onUpdateCustomNode(contextMenu.row.nodeId!, (n) =>
+                          n.kind === 'menu' || n.kind === 'item' ? { ...n, pos: 'bottom' } : n,
+                        );
+                        setContextMenu(null);
+                      }}
+                    >
+                      <ArrowUpDown size={13} /> Place at bottom
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                      onClick={() => {
+                        onUpdateCustomNode(contextMenu.row.nodeId!, (n) =>
+                          n.kind === 'menu' || n.kind === 'item'
+                            ? { ...n, vis: n.vis === 'hidden' ? 'normal' : 'hidden' }
+                            : n,
+                        );
+                        setContextMenu(null);
+                      }}
+                    >
+                      <EyeOff size={13} /> {contextMenu.row.hiddenShift ? 'Show normally' : 'Hide (Shift-only)'}
+                    </button>
+                  </>
+                )}
+                {onDuplicateCustomNode && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                    onClick={() => {
+                      onDuplicateCustomNode(contextMenu.row.nodeId!);
+                      setContextMenu(null);
+                    }}
+                  >
+                    <Copy size={13} /> Duplicate item
+                  </button>
+                )}
+                {onDeleteCustomNode && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="mt-0.5 flex w-full items-center gap-2 rounded-lg border-t px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                    style={{ borderColor: 'var(--border-color)', color: 'var(--status-err)' }}
+                    onClick={() => {
+                      onDeleteCustomNode(contextMenu.row.nodeId!);
+                      setContextMenu(null);
+                    }}
+                  >
+                    <Trash2 size={13} /> Delete item
+                  </button>
+                )}
+              </>
+            )}
+
+            {(contextMenu.row.source === 'windows' || contextMenu.row.source === 'app') && (
+              <>
+                {onEditCleanupItem && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                    onClick={() => {
+                      onEditCleanupItem({
+                        id: contextMenu.row.targetId,
+                        label: contextMenu.row.discoveredRef?.label ?? contextMenu.row.label,
+                        clsid: contextMenu.row.clsid ?? null,
+                        source: contextMenu.row.source === 'app' ? 'app' : 'windows',
+                      });
+                      setContextMenu(null);
+                    }}
+                  >
+                    <Filter size={13} /> Open in Clean Up
+                  </button>
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                  onClick={() => {
+                    runQuickAction(contextMenu.row, { type: 'move', moveTo: 'More options' });
+                    setContextMenu(null);
+                  }}
+                >
+                  <FolderInput size={13} /> Move to &ldquo;More options&rdquo;
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                  onClick={() => {
+                    runQuickAction(contextMenu.row, { type: 'hidden' });
+                    setContextMenu(null);
+                  }}
+                >
+                  <EyeOff size={13} /> Hide (Shift-only)
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                  onClick={() => {
+                    runQuickAction(contextMenu.row, { type: 'position', position: 'top' });
+                    setContextMenu(null);
+                  }}
+                >
+                  <ArrowUpFromLine size={13} /> Pin to top
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                  onClick={() => {
+                    runQuickAction(contextMenu.row, { type: 'position', position: 'bottom' });
+                    setContextMenu(null);
+                  }}
+                >
+                  <ArrowUpDown size={13} /> Pin to bottom
+                </button>
+                {contextMenu.row.hasRule && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                    onClick={() => {
+                      runQuickAction(contextMenu.row, { type: 'keep' });
+                      setContextMenu(null);
+                    }}
+                  >
+                    <RotateCcw size={13} /> Reset to default
+                  </button>
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="mt-0.5 flex w-full items-center gap-2 rounded-lg border-t px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                  style={{ borderColor: 'var(--border-color)', color: 'var(--status-err)' }}
+                  onClick={() => {
+                    runQuickAction(contextMenu.row, { type: 'remove' });
+                    setContextMenu(null);
+                  }}
+                >
+                  <Trash2 size={13} /> Remove from menu
+                </button>
+              </>
+            )}
+
+            {contextMenu.row.source === 'group' && onEditCleanupItem && (
+              <button
+                type="button"
+                role="menuitem"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                onClick={() => {
+                  onEditCleanupItem({ label: contextMenu.row.label, source: 'windows' });
+                  setContextMenu(null);
+                }}
+              >
+                <Filter size={13} /> Manage in Clean Up
+              </button>
+            )}
+          </div>,
+          document.body,
+        )}
 
       {/* Live cleanup impact bar */}
       {mode === 'windows' && (removedCount > 0 || movedCount > 0 || hiddenCount > 0) && (

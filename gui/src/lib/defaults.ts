@@ -619,6 +619,7 @@ export function createDefaultConfig(): GuiConfig {
     activeProfile: 'default',
     developerMode: false,
     onboardingCompleted: true,
+    autoRestartExplorer: true,
     shellInstallDir: null,
     updates: {
       autoCheck: true,

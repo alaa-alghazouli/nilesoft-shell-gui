@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { computeLineDiff } from '../src/lib/diff';
+import { getRecoloredSvgDataUrl } from '../src/lib/svgUtils';
 import { normalizeGlyphCode, resolveIsDark } from '../src/lib/themeUtils';
 import { UI_THEMES } from '../src/lib/uiThemes';
 import { validateNssTs } from '../src/lib/nssValidator';
@@ -143,5 +144,25 @@ describe('validator & compiler parity edge cases', () => {
     cfg.assets = [{ id: 'a1', alias: 'star', kind: 'glyph', value: 'E10A', color: '#fff' }];
     const out = compileConfigTs(cfg);
     expect(out.files['imports/gui/assets.nss']).toContain('image.glyph(\\uE10A, #fff)');
+  });
+});
+
+describe('getRecoloredSvgDataUrl', () => {
+  it('preserves multi-color SVG fills/strokes when color is omitted', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"><path fill="#e4e4e7" stroke="#60a5fa" d="M0 0h1"/></svg>';
+    const url = getRecoloredSvgDataUrl(svg);
+    const decoded = decodeURIComponent(url.replace('data:image/svg+xml;charset=utf-8,', ''));
+    expect(decoded).toContain('fill="#e4e4e7"');
+    expect(decoded).toContain('stroke="#60a5fa"');
+    expect(decoded).not.toContain('fill="dark"');
+    expect(decoded).not.toContain('fill="light"');
+  });
+
+  it('recolors fills and currentColor when an explicit color is provided', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" d="M0 0h1"/></svg>';
+    const url = getRecoloredSvgDataUrl(svg, '#38bdf8');
+    const decoded = decodeURIComponent(url.replace('data:image/svg+xml;charset=utf-8,', ''));
+    expect(decoded).toContain('fill="none"');
+    expect(decoded).toContain('stroke="#38bdf8"');
   });
 });

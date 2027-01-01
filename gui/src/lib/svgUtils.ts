@@ -2,18 +2,22 @@ const dataUrlCache = new Map<string, string>();
 const MAX_CACHE_ENTRIES = 600;
 
 /**
- * Recolors a monochrome SVG string and returns a cached `data:image/svg+xml` URL
- * so icon grids and menu previews don't re-encode SVGs on every render.
+ * Caches a `data:image/svg+xml` URL for an SVG string.
+ * When `color` is omitted, preserves the SVG's own multi-color fills/strokes
+ * (e.g. output from `recolorSvg`). When a valid CSS color is passed, recolors
+ * `currentColor` and non-`none` fills/strokes to that color.
  */
-export function getRecoloredSvgDataUrl(svg: string, color: string): string {
-  const key = `${color}\0${svg}`;
+export function getRecoloredSvgDataUrl(svg: string, color?: string): string {
+  const key = `${color ?? ''}\0${svg}`;
   const hit = dataUrlCache.get(key);
   if (hit) return hit;
-  const colored = svg
-    .replace(/currentColor/gi, color)
-    .replace(/fill="(?!none")[^"]*"/gi, `fill="${color}"`)
-    .replace(/stroke="(?!none")[^"]*"/gi, `stroke="${color}"`);
-  const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(colored)}`;
+  const output = color
+    ? svg
+        .replace(/currentColor/gi, color)
+        .replace(/fill="(?!none")[^"]*"/gi, `fill="${color}"`)
+        .replace(/stroke="(?!none")[^"]*"/gi, `stroke="${color}"`)
+    : svg;
+  const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(output)}`;
   if (dataUrlCache.size >= MAX_CACHE_ENTRIES) {
     const first = dataUrlCache.keys().next().value;
     if (first !== undefined) dataUrlCache.delete(first);

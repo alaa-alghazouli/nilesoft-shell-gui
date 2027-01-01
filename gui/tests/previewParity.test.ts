@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   TIP_STYLE_ORDER,
   VIEW_DENSITY_PAD,
+  applyRowPositionOverrides,
   filterDiscoveredForContext,
   matchesCleanupRule,
   matchesSelectionMode,
@@ -267,6 +268,35 @@ describe('Discovered third-party app items filtering & CLSID rule matching', () 
 
     const dirItems = filterDiscoveredForContext(discovered, ['Open'], 'dir', false);
     expect(dirItems.map((i) => i.label)).toEqual(['Open with Code', 'Git Bash Here']);
+  });
+
+  it('hides opaque COM shell extensions by default and includes them when toggled on', () => {
+    const discovered = [
+      { label: 'Open with Code', source: 'verb', contexts: ['file'], extended: false },
+      { label: '7-Zip', source: 'handler', contexts: ['file'], extended: false },
+    ];
+    expect(filterDiscoveredForContext(discovered, ['Open'], 'file', false).map((i) => i.label)).toEqual([
+      'Open with Code',
+    ]);
+    expect(filterDiscoveredForContext(discovered, ['Open'], 'file', false, true).map((i) => i.label)).toEqual([
+      'Open with Code',
+      '7-Zip',
+    ]);
+  });
+
+  it('applies cleanup position overrides (top, bottom, numeric) to built-in rows', () => {
+    const rows = [
+      { label: 'Open' },
+      { label: 'Share', pos: 'bottom' },
+      { label: 'Properties', pos: 'top' },
+      { label: 'Copy', pos: '1' },
+    ];
+    expect(applyRowPositionOverrides(rows).map((r) => r.label)).toEqual([
+      'Properties',
+      'Copy',
+      'Open',
+      'Share',
+    ]);
   });
 
   it('matches cleanup rules by CLSID (case-insensitive), targetId, or findText', () => {

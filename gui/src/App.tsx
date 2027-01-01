@@ -50,6 +50,7 @@ function GuiShell() {
     redo,
     dirty,
     applying,
+    restartingExplorer,
     applyNow,
     toasts,
     dismissToast,
@@ -62,11 +63,20 @@ function GuiShell() {
     discoveringItems,
     refreshDiscoveredItems,
     quickCleanupDiscovered,
+    quickCleanupTarget,
+    navigateToCleanupItem,
+    navigateToMenuNode,
+    reorderCustomNode,
+    moveCustomNode,
+    updateCustomNode,
+    duplicateCustomNode,
+    deleteCustomNode,
     previewMode,
   } = useGui();
 
   const [previewContext, setPreviewContext] = useState<string>('file');
   const [customOnlyPreview, setCustomOnlyPreview] = useState(false);
+  const [showExtensionsPreview, setShowExtensionsPreview] = useState(false);
   const [holdShiftPreview, setHoldShiftPreview] = useState(false);
   const [multiSelectPreview, setMultiSelectPreview] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
@@ -113,6 +123,7 @@ function GuiShell() {
 
   const selectedLang = languagesCatalog.find((l) => l.code === config.language.mode);
   const activeCleanupCount = config.cleanupRules.filter((r) => r.enabled).length;
+  const discoveredHandlerCount = discoveredItems.filter((i) => i.source === 'handler').length;
   const availableUpdate = updateState.result?.updateAvailable ? updateState.result : null;
   const isUpdateSkipped =
     availableUpdate != null && updateSettings.skippedVersion === availableUpdate.latestVersion;
@@ -239,12 +250,16 @@ function GuiShell() {
           <button
             type="button"
             className="gui-btn gui-btn-primary whitespace-nowrap px-3 py-1.5 text-xs"
-            disabled={applying}
+            disabled={applying || restartingExplorer}
             onClick={() => void applyNow()}
-            title="Compile and apply your changes (Ctrl+S)"
+            title={
+              config.autoRestartExplorer !== false
+                ? 'Save, apply, and automatically restart Explorer (Ctrl+S)'
+                : 'Compile and apply your changes (Ctrl+S)'
+            }
           >
             <Save size={14} />
-            <span>{applying ? 'Saving…' : 'Save & Apply'}</span>
+            <span>{restartingExplorer ? 'Restarting…' : applying ? 'Saving…' : 'Save & Apply'}</span>
           </button>
         </div>
       </header>
@@ -275,7 +290,7 @@ function GuiShell() {
                 Windows Menu Preview
               </h2>
               <InfoHint label="About Windows Menu Preview">
-                Pick any Windows right-click case (File, Folder, Desktop Background, Folder Background, Drives, Recycle Bin, Taskbar, Start, Titlebar, or Text Edit Box). Built-in items stay visible until you change them in <strong>Clean Up</strong>, custom menus filter to match each case, and on Windows third-party app items installed on this PC appear with an <strong>App</strong> badge so you can Remove, Hide, or Move them in one click.
+                Interactive preview for every Windows right-click case. <strong>Drag</strong> custom items to reorder, <strong>right-click</strong> any row to edit, remove, hide, pin, or move it, and <strong>double-click</strong> any row to jump straight to it in Menus or Clean Up. Opaque COM shell extensions are hidden by default so the preview matches your actual Windows menu.
               </InfoHint>
             </div>
             {!previewMode && (
@@ -312,22 +327,42 @@ function GuiShell() {
                 ))}
               </select>
             </label>
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                aria-pressed={customOnlyPreview}
-                onClick={() => setCustomOnlyPreview((v) => !v)}
-                className="rounded-lg border px-2 py-0.5 text-[10px] font-medium transition-colors"
-                style={{
-                  borderColor: customOnlyPreview
-                    ? 'color-mix(in oklab, var(--accent) 45%, var(--border-color))'
-                    : 'var(--border-color)',
-                  background: customOnlyPreview ? 'var(--accent-soft)' : 'var(--surface-input)',
-                  color: customOnlyPreview ? 'var(--accent)' : 'var(--text-muted)',
-                }}
-              >
-                {customOnlyPreview ? 'Custom Only: On' : 'Custom Only'}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-pressed={customOnlyPreview}
+                  onClick={() => setCustomOnlyPreview((v) => !v)}
+                  className="rounded-lg border px-2 py-0.5 text-[10px] font-medium transition-colors"
+                  style={{
+                    borderColor: customOnlyPreview
+                      ? 'color-mix(in oklab, var(--accent) 45%, var(--border-color))'
+                      : 'var(--border-color)',
+                    background: customOnlyPreview ? 'var(--accent-soft)' : 'var(--surface-input)',
+                    color: customOnlyPreview ? 'var(--accent)' : 'var(--text-muted)',
+                  }}
+                >
+                  {customOnlyPreview ? 'Custom Only' : 'All Items'}
+                </button>
+                {!customOnlyPreview && discoveredHandlerCount > 0 && (
+                  <button
+                    type="button"
+                    aria-pressed={showExtensionsPreview}
+                    onClick={() => setShowExtensionsPreview((v) => !v)}
+                    title="Show or hide third-party COM shell extensions (disabled by default to match Windows)"
+                    className="rounded-lg border px-2 py-0.5 text-[10px] font-medium transition-colors"
+                    style={{
+                      borderColor: showExtensionsPreview
+                        ? 'color-mix(in oklab, var(--accent) 45%, var(--border-color))'
+                        : 'var(--border-color)',
+                      background: showExtensionsPreview ? 'var(--accent-soft)' : 'var(--surface-input)',
+                      color: showExtensionsPreview ? 'var(--accent)' : 'var(--text-muted)',
+                    }}
+                  >
+                    Extensions ({discoveredHandlerCount})
+                  </button>
+                )}
+              </div>
               <div className="flex items-center gap-2.5">
                 <label className="inline-flex cursor-pointer items-center gap-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                   <input
@@ -357,7 +392,16 @@ function GuiShell() {
             sampleNodes={config.menus}
             cleanupRules={config.cleanupRules}
             discoveredItems={discoveredItems}
+            includeAppExtensions={showExtensionsPreview}
             onQuickCleanup={quickCleanupDiscovered}
+            onQuickCleanupTarget={quickCleanupTarget}
+            onEditCleanupItem={navigateToCleanupItem}
+            onEditCustomNode={navigateToMenuNode}
+            onReorderCustomNode={reorderCustomNode}
+            onMoveCustomNode={moveCustomNode}
+            onUpdateCustomNode={updateCustomNode}
+            onDuplicateCustomNode={duplicateCustomNode}
+            onDeleteCustomNode={deleteCustomNode}
             newItemsEnabled={config.settings.newItems.enabled}
             newItemsImage={config.settings.newItems.image}
             modifyEnabled={config.settings.modify.enabled}
@@ -381,36 +425,16 @@ function GuiShell() {
             }
           />
 
-          {/* Compact live configuration readout */}
-          <dl className="grid grid-cols-2 gap-2 text-[11px]">
-            <div className="gui-subcard px-2.5 py-2">
-              <dt style={{ color: 'var(--text-muted)' }}>Theme</dt>
-              <dd className="mt-0.5 truncate font-semibold capitalize">{config.theme.name}</dd>
-            </div>
-            <div className="gui-subcard px-2.5 py-2">
-              <dt style={{ color: 'var(--text-muted)' }}>Delay</dt>
-              <dd className="mt-0.5 font-semibold">{config.settings.showDelay} ms</dd>
-            </div>
-            <div className="gui-subcard px-2.5 py-2">
-              <dt style={{ color: 'var(--text-muted)' }}>Priority</dt>
-              <dd className="mt-0.5 font-semibold">{config.settings.priority === 1 ? 'High (1)' : 'Normal (0)'}</dd>
-            </div>
-            <div className="gui-subcard px-2.5 py-2">
-              <dt style={{ color: 'var(--text-muted)' }}>Language</dt>
-              <dd className="mt-0.5 truncate font-semibold">{selectedLang ? selectedLang.name : 'Auto'}</dd>
-            </div>
-            <div className="gui-subcard px-2.5 py-2">
-              <dt style={{ color: 'var(--text-muted)' }}>Cleanup Rules</dt>
-              <dd className="mt-0.5 font-semibold">{activeCleanupCount} active</dd>
-            </div>
-            <div className="gui-subcard px-2.5 py-2">
-              <dt style={{ color: 'var(--text-muted)' }}>Scope</dt>
-              <dd className="mt-0.5 truncate font-semibold">{config.settings.exclude.explorerOnly ? 'Explorer only' : 'All apps'}</dd>
-            </div>
-          </dl>
+          {/* Compact live configuration summary */}
+          <div className="gui-subcard flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+            <span>Theme: <strong className="capitalize" style={{ color: 'var(--text-primary)' }}>{config.theme.name}</strong></span>
+            <span>Rules: <strong style={{ color: 'var(--text-primary)' }}>{activeCleanupCount}</strong></span>
+            <span>Delay: <strong style={{ color: 'var(--text-primary)' }}>{config.settings.showDelay}ms</strong></span>
+            <span>{selectedLang ? selectedLang.name : 'Auto'}</span>
+          </div>
 
           <p className="hidden text-[11px] leading-relaxed md:block" style={{ color: 'var(--text-muted)' }}>
-            Hover or click any row in the preview to inspect the active highlight state. Hold <kbd className="rounded border px-1 py-0.5 font-mono text-[10px]" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}>Ctrl</kbd> + Right-click in Explorer after saving.
+            Right-click any row to edit, remove, hide, or move it. Drag custom items to reorder, or double-click to jump straight to its settings.
           </p>
         </aside>
         )}

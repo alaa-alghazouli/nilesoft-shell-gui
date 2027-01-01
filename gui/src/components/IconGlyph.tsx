@@ -27,7 +27,7 @@ export const IconGlyph = React.memo(function IconGlyph({
     const entry = findBuiltinImage(icon.value);
     if (entry) {
       const colored = recolorSvg(entry.svg, palette, isDark);
-      const dataUrl = getRecoloredSvgDataUrl(colored, isDark ? 'dark' : 'light');
+      const dataUrl = getRecoloredSvgDataUrl(colored);
       return (
         <img
           src={dataUrl}

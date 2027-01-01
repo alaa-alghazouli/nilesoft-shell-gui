@@ -222,7 +222,7 @@ export function IconPickerDialog({ open, onClose, value, onSelect }: IconPickerD
         {tab === 'svg' && (
           <div role="tabpanel" id="icon-panel-svg" aria-labelledby="icon-tab-svg" className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6">
             {filteredSvgs.map((img) => {
-              const src = getRecoloredSvgDataUrl(recolorSvg(img.svg, config.theme.image.colors, isDark), isDark ? 'dark' : 'light');
+              const src = getRecoloredSvgDataUrl(recolorSvg(img.svg, config.theme.image.colors, isDark));
               const selected = value?.kind === 'builtin' && value.value === img.name;
               return (
                 <button
