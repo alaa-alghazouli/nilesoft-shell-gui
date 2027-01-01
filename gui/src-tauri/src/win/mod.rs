@@ -234,8 +234,8 @@ pub fn get_registry_diagnostics() -> Vec<RegistryDiagItem> {
                 optional: true,
             },
             RegistryDiagItem {
-                hive: "HKCR".into(),
-                key_path: format!("CLSID\\{CLS_WIN11_MODERN_MENU}\\TreatAs"),
+                hive: "HKCU".into(),
+                key_path: format!(r"Software\Classes\CLSID\{CLS_WIN11_MODERN_MENU}\InprocServer32"),
                 value_name: None,
                 label: "Win11 Classic Context Menu Override".into(),
                 status: "unavailable".into(),
@@ -682,6 +682,7 @@ fn query_com_status_win() -> ComStatus {
         HKEY_CLASSES_ROOT, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE,
     };
     let drive_ext = format!(r"SOFTWARE\Classes\Drive\shellex\FolderExtensions\{CLS_FOLDER_EXTENSIONS}");
+    let hkcu_inproc = format!(r"Software\Classes\CLSID\{CLS_WIN11_MODERN_MENU}\InprocServer32");
     let hkcr_treat = format!("CLSID\\{CLS_WIN11_MODERN_MENU}\\TreatAs");
     let hkcu_treat = format!(r"Software\Classes\CLSID\{CLS_WIN11_MODERN_MENU}\TreatAs");
     ComStatus {
@@ -691,7 +692,8 @@ fn query_com_status_win() -> ComStatus {
             HKEY_CLASSES_ROOT,
             &format!("CLSID\\{CLS_FOLDER_EXTENSIONS}"),
         ) || reg_key_exists(HKEY_LOCAL_MACHINE, &drive_ext),
-        win11_classic_override: reg_key_exists(HKEY_CLASSES_ROOT, &hkcr_treat)
+        win11_classic_override: reg_key_exists(HKEY_CURRENT_USER, &hkcu_inproc)
+            || reg_key_exists(HKEY_CLASSES_ROOT, &hkcr_treat)
             || reg_key_exists(HKEY_CURRENT_USER, &hkcu_treat),
         nss_association: reg_key_exists(HKEY_CLASSES_ROOT, ".nss"),
     }
@@ -705,9 +707,11 @@ fn get_registry_diagnostics_win() -> Vec<RegistryDiagItem> {
     let approved_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Approved";
     let drive_ext = format!(r"SOFTWARE\Classes\Drive\shellex\FolderExtensions\{CLS_FOLDER_EXTENSIONS}");
     let overlay_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers\ @nilesoft.shell";
+    let hkcu_inproc = format!(r"Software\Classes\CLSID\{CLS_WIN11_MODERN_MENU}\InprocServer32");
     let hkcr_treat = format!("CLSID\\{CLS_WIN11_MODERN_MENU}\\TreatAs");
     let hkcu_treat = format!(r"Software\Classes\CLSID\{CLS_WIN11_MODERN_MENU}\TreatAs");
-    let treat_active = reg_key_exists(HKEY_CLASSES_ROOT, &hkcr_treat)
+    let win11_override_active = reg_key_exists(HKEY_CURRENT_USER, &hkcu_inproc)
+        || reg_key_exists(HKEY_CLASSES_ROOT, &hkcr_treat)
         || reg_key_exists(HKEY_CURRENT_USER, &hkcu_treat);
 
     let checks = vec![
@@ -717,7 +721,7 @@ fn get_registry_diagnostics_win() -> Vec<RegistryDiagItem> {
         build_diag_item("HKLM", approved_path.to_string(), Some(CLS_CONTEXT_MENU.to_string()), "Approved Shell Extension", reg_value_exists(HKEY_LOCAL_MACHINE, approved_path, CLS_CONTEXT_MENU), false, "Not registered — click Turn On Shell on Home."),
         build_diag_item("HKLM", drive_ext.clone(), None, "Drive Folder Extensions", reg_key_exists(HKEY_LOCAL_MACHINE, &drive_ext), true, "Off (optional) — turn on Drive Support on Home (-force-on)."),
         build_diag_item("HKLM", overlay_path.to_string(), None, "Explorer Icon Overlay Entry", reg_key_exists(HKEY_LOCAL_MACHINE, overlay_path), false, "Not registered — click Turn On Shell on Home."),
-        build_diag_item("HKCR", hkcr_treat, None, "Win11 Classic Menu Override", treat_active, true, "Off (optional) — turn on Win11 Full Menu on Home (-treat-on) to skip \"Show more options\"."),
+        build_diag_item("HKCU", hkcu_inproc, None, "Win11 Classic Menu Override", win11_override_active, true, "Off (optional) — turn on Win11 Full Menu on Home (-treat-on) to skip \"Show more options\"."),
         build_diag_item("HKCR", ".nss".to_string(), None, ".nss File Association", reg_key_exists(HKEY_CLASSES_ROOT, ".nss"), false, "Not registered — click Turn On Shell on Home."),
     ];
 

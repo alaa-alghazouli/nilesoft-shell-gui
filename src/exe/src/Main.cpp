@@ -189,11 +189,14 @@ bool SetPermissions(HKEY root, const wchar_t *subkey, REGSAM reg_view = KEY_WOW6
 bool is_modern_disabled()
 {
 	string clsid = string::ToString(IID_FileExplorerContextMenu, 2);
+	string hkcu_inproc;
+	hkcu_inproc.format(L"Software\\Classes\\CLSID\\%s\\InprocServer32", clsid.c_str());
 	string hkcr_treat;
 	hkcr_treat.format(L"CLSID\\%s\\TreatAs", clsid.c_str());
 	string hkcu_treat;
 	hkcu_treat.format(L"Software\\Classes\\CLSID\\%s\\TreatAs", clsid.c_str());
-	return Registry::Exists(HKCR, hkcr_treat, KEY_WOW64_64KEY) ||
+	return Registry::Exists(HKCU, hkcu_inproc, KEY_WOW64_64KEY) ||
+		Registry::Exists(HKCR, hkcr_treat, KEY_WOW64_64KEY) ||
 		Registry::Exists(HKCU, hkcu_treat, KEY_WOW64_64KEY);
 }
 
@@ -207,6 +210,8 @@ bool disable_modern(bool _register)
 	treat_key.format(L"CLSID\\%s\\TreatAs", clsid.c_str());
 	string hkcu_k;
 	hkcu_k.format(L"Software\\Classes\\CLSID\\%s", clsid.c_str());
+	string hkcu_inproc_key;
+	hkcu_inproc_key.format(L"Software\\Classes\\CLSID\\%s\\InprocServer32", clsid.c_str());
 	string hkcu_treat_key;
 	hkcu_treat_key.format(L"Software\\Classes\\CLSID\\%s\\TreatAs", clsid.c_str());
 	string hklm_k;
@@ -214,7 +219,7 @@ bool disable_modern(bool _register)
 	string hklm_treat_key;
 	hklm_treat_key.format(L"SOFTWARE\\Classes\\CLSID\\%s\\TreatAs", clsid.c_str());
 
-	auto set_treat_value = [&](HKEY root, const wchar_t *subkey_path) -> LSTATUS
+	auto set_empty_inproc = [&](HKEY root, const wchar_t *subkey_path) -> LSTATUS
 	{
 		auto_regkey subkey{};
 		DWORD disp = 0;
@@ -222,30 +227,30 @@ bool disable_modern(bool _register)
 									   KEY_SET_VALUE | KEY_WOW64_64KEY, nullptr, subkey, &disp);
 		if(res == ERROR_SUCCESS)
 		{
-			string treatas = CLS_ContextMenu;
+			const wchar_t empty[] = L"";
 			res = subkey.set_value(nullptr, REG_SZ,
-								   reinterpret_cast<const uint8_t *>(treatas.c_str()),
-								   (treatas.length<int>() + 1) * sizeof(wchar_t));
+								   reinterpret_cast<const uint8_t *>(empty),
+								   sizeof(empty));
 		}
 		return res;
 	};
 
-	auto delete_treat_if_exists = [&](HKEY root, const wchar_t *parent_key, const wchar_t *treat_path) -> LSTATUS
+	auto delete_key_if_exists = [&](HKEY root, const wchar_t *parent_key, const wchar_t *subkey_path) -> LSTATUS
 	{
 		auto_regkey probe{};
-		auto open_res = ::RegOpenKeyExW(root, treat_path, 0, KEY_READ | KEY_WOW64_64KEY, probe);
+		auto open_res = ::RegOpenKeyExW(root, subkey_path, 0, KEY_READ | KEY_WOW64_64KEY, probe);
 		if(open_res == ERROR_FILE_NOT_FOUND || open_res == ERROR_PATH_NOT_FOUND)
 			return ERROR_SUCCESS;
 		probe.close();
 
-		auto res = ::RegDeleteTreeW(root, treat_path);
+		auto res = ::RegDeleteTreeW(root, subkey_path);
 		if(res == ERROR_FILE_NOT_FOUND || res == ERROR_PATH_NOT_FOUND)
 			return ERROR_SUCCESS;
 		if(res == ERROR_ACCESS_DENIED && parent_key != nullptr)
 		{
 			if(SetPermissions(root, parent_key))
 			{
-				res = ::RegDeleteTreeW(root, treat_path);
+				res = ::RegDeleteTreeW(root, subkey_path);
 				if(res == ERROR_FILE_NOT_FOUND || res == ERROR_PATH_NOT_FOUND)
 					return ERROR_SUCCESS;
 			}
@@ -255,36 +260,36 @@ bool disable_modern(bool _register)
 
 	if(_register)
 	{
-		// Prefer per-machine HKLM TreatAs, taking ownership if TrustedInstaller blocks writes.
-		auto res = set_treat_value(HKEY_LOCAL_MACHINE, hklm_treat_key.c_str());
-		if(res == ERROR_ACCESS_DENIED)
-		{
-			if(SetPermissions(HKEY_LOCAL_MACHINE, hklm_k.c_str()) || SetPermissions(HKEY_CLASSES_ROOT, k.c_str()))
-				res = set_treat_value(HKEY_LOCAL_MACHINE, hklm_treat_key.c_str());
-		}
-		// Fallback to per-user HKCU TreatAs when HKLM remains protected on Windows 11.
+		// Remove any stale/conflicting TreatAs overrides first.
+		delete_key_if_exists(HKEY_CURRENT_USER, nullptr, hkcu_treat_key.c_str());
+		delete_key_if_exists(HKEY_LOCAL_MACHINE, hklm_k.c_str(), hklm_treat_key.c_str());
+		delete_key_if_exists(HKEY_CLASSES_ROOT, k.c_str(), treat_key.c_str());
+
+		// Use the official Windows 11 per-user classic context menu override:
+		// HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32 = ""
+		// Works reliably across Win11 21H2-25H2 without TrustedInstaller ACL issues.
+		auto res = set_empty_inproc(HKEY_CURRENT_USER, hkcu_inproc_key.c_str());
 		if(res != ERROR_SUCCESS)
 		{
-			auto hkcu_res = set_treat_value(HKEY_CURRENT_USER, hkcu_treat_key.c_str());
-			if(hkcu_res != ERROR_SUCCESS)
-				_log->error(L"Failed to enable Win11 classic context menu (HKLM error %lu, HKCU error %lu).",
-							static_cast<unsigned long>(res), static_cast<unsigned long>(hkcu_res));
+			_log->error(L"Failed to enable Win11 classic context menu (HKCU InprocServer32 error %lu).",
+						static_cast<unsigned long>(res));
 		}
 		return is_modern_disabled();
 	}
 	else
 	{
-		// Remove from HKCU, HKLM, and HKCR (only treating actual remaining overrides as failure).
-		delete_treat_if_exists(HKEY_CURRENT_USER, nullptr, hkcu_treat_key.c_str());
+		// Remove both InprocServer32 and any legacy TreatAs overrides across HKCU, HKLM, and HKCR.
+		delete_key_if_exists(HKEY_CURRENT_USER, nullptr, hkcu_inproc_key.c_str());
+		delete_key_if_exists(HKEY_CURRENT_USER, nullptr, hkcu_treat_key.c_str());
 		// Clean up empty HKCU CLSID parent key if we created it.
 		::RegDeleteKeyExW(HKEY_CURRENT_USER, hkcu_k.c_str(), KEY_WOW64_64KEY, 0);
 
-		delete_treat_if_exists(HKEY_LOCAL_MACHINE, hklm_k.c_str(), hklm_treat_key.c_str());
-		delete_treat_if_exists(HKEY_CLASSES_ROOT, k.c_str(), treat_key.c_str());
+		delete_key_if_exists(HKEY_LOCAL_MACHINE, hklm_k.c_str(), hklm_treat_key.c_str());
+		delete_key_if_exists(HKEY_CLASSES_ROOT, k.c_str(), treat_key.c_str());
 
 		if(is_modern_disabled())
 		{
-			_log->error(L"Failed to remove Win11 classic context menu TreatAs override.");
+			_log->error(L"Failed to remove Win11 classic context menu override.");
 			return false;
 		}
 		return true;

@@ -211,22 +211,30 @@ namespace Nilesoft
 				}
 			}
 
-			bool show_layers()
+			bool show_layers(bool force_zorder = false)
 			{
-				if(!visible_layers)
+				if(!visible_layers || force_zorder)
 				{
-					// Enforce strict Z-order: menu handle above layer above blurry backdrop.
-					auto flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER | SWP_NOREDRAW | SWP_NOACTIVATE | SWP_SHOWWINDOW;
-					::SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, flags);
-					if(layer.handle)
-					{
-						::SetWindowPos(layer.handle, handle, 0, 0, 0, 0, flags);
-						layer.visible = true;
-					}
+					// Insert bottom-to-top into the HWND_TOPMOST band so the menu window
+					// (`handle`) is mathematically guaranteed to sit above `layer` and `blurry`
+					// (otherwise the opaque solid background layer can cover the menu as a blank square).
+					const auto flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER | SWP_NOREDRAW | SWP_NOACTIVATE | SWP_SHOWWINDOW;
 					if(blurry.handle)
 					{
-						::SetWindowPos(blurry.handle, layer.handle ? layer.handle : handle, 0, 0, 0, 0, flags);
+						::SetWindowPos(blurry.handle, HWND_TOPMOST, 0, 0, 0, 0, flags);
 						blurry.visible = true;
+					}
+					if(layer.handle)
+					{
+						::SetWindowPos(layer.handle, HWND_TOPMOST, 0, 0, 0, 0, flags);
+						layer.visible = true;
+					}
+					if(handle)
+					{
+						const auto menu_flags = ::IsWindowVisible(handle)
+							? (flags & ~SWP_SHOWWINDOW)
+							: flags;
+						::SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, menu_flags);
 					}
 					visible_layers = layer.visible || blurry.visible;
 				}

@@ -2,6 +2,19 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.5] - 2027-01-01
+
+### Fixed
+- **Blank white square covering menus (direct or via "Show more options"):**
+  - Fixed `WND::show_layers()` (`src/dll/src/Include/ContextMenu.h`) Z-order race by inserting strictly bottom-to-top into `HWND_TOPMOST` (`blurry` → `layer` → `handle` last) and skipping `SWP_SHOWWINDOW` when `handle` is already visible.
+  - Updated `ContextMenu::OnMenuShow()` (`src/dll/src/ContextMenu.cpp`) to call `wnd->show_layers(true)` so Z-order is re-enforced when Explorer shows the menu window.
+  - Fixed `ContextMenu::OnDrawItem()` (`src/dll/src/ContextMenu.cpp`) to resolve the menu `HWND` from `map_menu_wnd.find(hMenu)` before falling back to `current.hWnd` when hovering back from submenus.
+- **Windows 11 "Show more options" still appearing after enabling Win11 Full Menu:**
+  - Switched `disable_modern(true)` (`src/exe/src/Main.cpp`) from `TreatAs` to the official per-user Windows 11 override `HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32` = `""`, clearing conflicting `TreatAs` keys on enable and removing both on disable.
+  - Updated Rust COM status & diagnostics (`gui/src-tauri/src/win/mod.rs`) and preview mock data (`gui/src/lib/backend.ts`) to detect both `InprocServer32` and legacy `TreatAs`.
+- **COM & Registry Diagnostics clarity:** Marked optional toggles (**Folder Extensions COM Handler**, **Drive Folder Extensions**, **Win11 Classic Menu Override**) with an **Optional** pill, neutral `off (optional)` badge, and inline guidance pointing to **Home → Drive Support** / **Win11 Full Menu**.
+- **CI release concurrency & deduplication:** Isolated `v*` tag release builds from `main` pushes and skipped duplicate `main` Windows builds when a `v*` tag points to the same commit (`.github/workflows/gui-build.yml`).
+
 ## [0.2.4] - 2026-12-31
 
 ### Fixed

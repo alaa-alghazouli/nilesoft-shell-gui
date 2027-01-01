@@ -2086,7 +2086,11 @@ namespace Nilesoft
 				text_color = _theme.text.color.nor_dis;
 			}
 
-			auto it_wnd = _map.find(current.hWnd);
+			auto it_menu_wnd = map_menu_wnd.find(hMenu);
+			const HWND menu_hwnd = (it_menu_wnd != map_menu_wnd.end() && it_menu_wnd->second.hwnd)
+				? it_menu_wnd->second.hwnd
+				: current.hWnd;
+			auto it_wnd = _map.find(menu_hwnd);
 			const bool has_layer = bool(composition) && it_wnd != _map.end() && it_wnd->second.layer.handle != nullptr;
 			auto fill_item_bg = [&](const Rect &r)
 			{
@@ -5071,7 +5075,7 @@ namespace Nilesoft
 
 			if(wnd)
 			{
-				wnd->show_layers();
+				wnd->show_layers(true);
 				//Compositor::TransparentArea(hWnd);
 				// must used sendmsg to invoke initmenupopup
 				//if(ver->IsWindows11OrGreater())

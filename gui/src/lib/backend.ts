@@ -322,7 +322,7 @@ export const backend = {
       { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF2}', label: 'Icon Overlay COM Handler', status: 'ok', detail: 'Present', optional: false },
       { hive: 'HKCR', keyPath: 'CLSID\\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF3}', label: 'Folder Extensions COM Handler', status: 'optional', detail: 'Off (optional) — turn on Drive Support on Home (-force-on).', optional: true },
       { hive: 'HKLM', keyPath: 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved', valueName: '{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF1}', label: 'Approved Shell Extension Entry', status: 'ok', detail: 'Present', optional: false },
-      { hive: 'HKCR', keyPath: 'CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\TreatAs', label: 'Win11 Classic Context Menu Override', status: 'ok', detail: 'Present', optional: true },
+      { hive: 'HKCU', keyPath: 'Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32', label: 'Win11 Classic Context Menu Override', status: 'ok', detail: 'Present', optional: true },
       { hive: 'HKCR', keyPath: '.nss', label: '.nss File Association', status: 'ok', detail: 'Present', optional: false },
     ];
   },
@@ -397,10 +397,10 @@ export const backend = {
       });
     }
     return {
-      currentVersion: '0.2.4',
-      latestVersion: channel === 'beta' ? '0.3.0-beta.1' : '0.2.4',
-      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.2.4',
-      tagName: channel === 'beta' ? 'latest' : 'v0.2.4',
+      currentVersion: '0.2.5',
+      latestVersion: channel === 'beta' ? '0.3.0-beta.1' : '0.2.5',
+      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.2.5',
+      tagName: channel === 'beta' ? 'latest' : 'v0.2.5',
       isPrerelease: channel === 'beta',
       updateAvailable: channel === 'beta',
       publishedAt: new Date().toISOString(),
@@ -409,10 +409,10 @@ export const backend = {
           ? '### Highlights\n- One-click over-the-air updates from GitHub Releases\n- Clean default installation that keeps Windows menus untouched\n- SHA-256 verified downloads with live progress'
           : '',
       releaseUrl: 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases',
-      assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.4_x64-setup.exe' : null,
+      assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.5_x64-setup.exe' : null,
       assetUrl:
         channel === 'beta'
-          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_GUI_0.2.4_x64-setup.exe'
+          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_GUI_0.2.5_x64-setup.exe'
           : null,
       assetSize: channel === 'beta' ? 12_480_000 : null,
       expectedSha256:
