@@ -2829,9 +2829,6 @@ namespace Nilesoft
 						if(!is_dark)
 							_theme.background.tintcolor = 0xCFFFFFFF;
 					}
-
-					_settings.modify_items.position = 2;
-					_settings.modify_items.image = 2;
 					break;
 				case ThemeType::Classic:
 					_theme = is_dark ? Theme::Dark(false, enableTransparency) : Theme::Light(false, enableTransparency);

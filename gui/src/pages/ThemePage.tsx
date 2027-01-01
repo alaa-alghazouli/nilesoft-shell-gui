@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, Plus, Trash2, Upload } from 'lucide-react';
+import { CheckCircle2, Download, ShieldCheck, Upload, Plus, Trash2 } from 'lucide-react';
 import { useGui } from '../state/store';
 import { themePresetsCatalog, type ThemePreset } from '../lib/catalogs';
 import { createDefaultTheme } from '../lib/defaults';
@@ -32,7 +32,7 @@ function isDarkPreset(preset: ThemePreset): boolean {
 }
 
 export function ThemePage() {
-  const { config, updateConfig, systemFonts, exportConfigJson, importConfigJson } = useGui();
+  const { config, updateConfig, systemFonts, exportConfigJson, importConfigJson, notify } = useGui();
   const [section, setSection] = useState<ThemeSection>('presets');
   const [presetFilter, setPresetFilter] = useState<PresetFilter>('all');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -40,6 +40,32 @@ export function ThemePage() {
   const t = config.theme;
   const setTheme = (fn: (prev: ThemeConfig) => ThemeConfig) =>
     updateConfig((prev) => ({ ...prev, theme: fn(prev.theme) }));
+
+  const isKeepWindowsLayout =
+    t.name === 'system' &&
+    t.background.effect === 0 &&
+    !config.settings.modify.enabled &&
+    config.settings.modify.image === 0 &&
+    !config.settings.modify.auto;
+
+  const applyKeepWindowsLayout = () => {
+    const clean = createDefaultTheme();
+    updateConfig((prev) => ({
+      ...prev,
+      theme: clean,
+      settings: {
+        ...prev.settings,
+        modify: {
+          ...prev.settings.modify,
+          enabled: false,
+          image: 0,
+          auto: false,
+          position: false,
+        },
+      },
+    }));
+    notify('Switched to Keep Windows Layout — native theme with no automatic reordering or re-iconing. Click Save & Apply to update Windows.', 'success');
+  };
 
   const applyPreset = (preset: ThemePreset) => {
     const base = createDefaultTheme();
@@ -127,7 +153,26 @@ export function ThemePage() {
             Pick a look or tweak colors, transparency, borders, and fonts with a live preview.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            aria-pressed={isKeepWindowsLayout}
+            className="gui-btn text-xs"
+            style={
+              isKeepWindowsLayout
+                ? {
+                    borderColor: 'color-mix(in oklab, var(--status-ok) 45%, var(--border-color))',
+                    background: 'color-mix(in oklab, var(--status-ok) 12%, transparent)',
+                    color: 'var(--status-ok)',
+                  }
+                : undefined
+            }
+            onClick={applyKeepWindowsLayout}
+            title="Use native System theme and turn off automatic reordering and re-iconing of built-in Windows items"
+          >
+            {isKeepWindowsLayout ? <CheckCircle2 size={14} /> : <ShieldCheck size={14} />}
+            <span>{isKeepWindowsLayout ? 'Windows Layout Active' : 'Keep Windows Layout'}</span>
+          </button>
           <button type="button" className="gui-btn text-xs" onClick={() => exportConfigJson('theme')}>
             <Download size={14} /> Export Theme
           </button>

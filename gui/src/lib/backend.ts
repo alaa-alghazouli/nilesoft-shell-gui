@@ -397,10 +397,10 @@ export const backend = {
       });
     }
     return {
-      currentVersion: '0.2.6',
-      latestVersion: channel === 'beta' ? '0.3.0-beta.1' : '0.2.6',
-      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.2.6',
-      tagName: channel === 'beta' ? 'latest' : 'v0.2.6',
+      currentVersion: '0.2.7',
+      latestVersion: channel === 'beta' ? '0.3.0-beta.1' : '0.2.7',
+      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.2.7',
+      tagName: channel === 'beta' ? 'latest' : 'v0.2.7',
       isPrerelease: channel === 'beta',
       updateAvailable: channel === 'beta',
       publishedAt: new Date().toISOString(),
@@ -409,10 +409,10 @@ export const backend = {
           ? '### Highlights\n- One-click over-the-air updates from GitHub Releases\n- Clean default installation that keeps Windows menus untouched\n- SHA-256 verified downloads with live progress'
           : '',
       releaseUrl: 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases',
-      assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.6_x64-setup.exe' : null,
+      assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.7_x64-setup.exe' : null,
       assetUrl:
         channel === 'beta'
-          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_GUI_0.2.6_x64-setup.exe'
+          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_GUI_0.2.7_x64-setup.exe'
           : null,
       assetSize: channel === 'beta' ? 12_480_000 : null,
       expectedSha256:

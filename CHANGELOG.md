@@ -2,6 +2,14 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.7] - 2027-01-01
+
+### Fixed
+- **Modern theme forcing item reordering/re-iconing:** Removed the hardcoded `_settings.modify_items.position = 2` and `_settings.modify_items.image = 2` overrides inside `ThemeType::Modern` (`src/dll/src/ContextMenu.cpp`). Choosing the `modern` theme no longer silently rearranges or re-icons built-in Windows items; auto image/grouping remains opt-in via `settings.modify.auto = true` or explicit `image`/`position` settings.
+
+### Added
+- **Keep Windows Layout button:** Added a one-click **Keep Windows Layout** toggle on the **Appearance** page (`gui/src/pages/ThemePage.tsx`) that switches to the native solid `system` theme (`effect: 0`, `opacity: 100`, `dark: 'auto'`) and turns off automatic `settings.modify` overrides (`enabled: false`, `image: 0`, `auto: false`, `position: false`) while keeping custom menu items and saved cleanup rules intact.
+
 ## [0.2.6] - 2027-01-01
 
 ### Fixed
