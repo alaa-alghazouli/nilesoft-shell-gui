@@ -20,10 +20,10 @@ permissions:
   actions: read
 
 concurrency:
-  # Share one build group across main pushes and v* tags so pushing a commit + tag
-  # never spawns duplicate Windows runners; cancel superseded runs automatically.
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'release-build' }}
-  cancel-in-progress: true
+  # Keep v* tag releases in their own non-cancellable group so a simultaneous push to
+  # main never cancels a tagged GitHub Release build.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || startsWith(github.ref, 'refs/tags/v') && format('tag-{0}', github.ref_name) || 'main-build' }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
 
 jobs:
   frontend-check:
