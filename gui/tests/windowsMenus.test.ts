@@ -4,6 +4,7 @@ import idsCatalog from '../src/catalog/ids.json';
 import {
   PREVIEW_CONTEXTS,
   WINDOWS_CONTEXT_MENUS,
+  getWin11CompactMenu,
   matchesFsoContext,
 } from '../src/lib/windowsMenus';
 
@@ -56,5 +57,19 @@ describe('Windows context menu simulations', () => {
     expect(matchesFsoContext(['namespace'], 'recyclebin')).toBe(true);
     expect(matchesFsoContext(['namespace'], 'computer')).toBe(true);
     expect(matchesFsoContext(['namespace'], 'taskbar')).toBe(false);
+  });
+
+  it('provides Windows 11 compact glass menu definitions for Explorer contexts', () => {
+    const file = getWin11CompactMenu('file');
+    expect(file.supportsShowMore).toBe(true);
+    expect(file.toolbar.map((b) => b.id)).toEqual(['cut', 'copy', 'rename', 'share', 'delete']);
+    expect(file.items.length).toBeGreaterThan(0);
+
+    const desktop = getWin11CompactMenu('back.desktop');
+    expect(desktop.supportsShowMore).toBe(true);
+    expect(desktop.toolbar.map((b) => b.id)).toEqual(['paste']);
+
+    const taskbar = getWin11CompactMenu('taskbar');
+    expect(taskbar.supportsShowMore).toBe(false);
   });
 });

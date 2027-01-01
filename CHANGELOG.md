@@ -2,6 +2,18 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.8] - 2027-01-01
+
+### Added
+- **Windows 11 Compact Glass Menu preview:** Added `Win11CompactMenuPreview` (`gui/src/components/Win11CompactMenuPreview.tsx`) and `getWin11CompactMenu()` (`gui/src/lib/windowsMenus.ts`).
+  - When **Win11 Full Menu** is **Off**, the Live Preview automatically shows the frosted Windows 11 compact glass menu (top Cut/Copy/Rename/Share/Delete or Paste icon bar, context-accurate items, **Locked by Win11** badge, and active CLSID block count).
+  - Clicking **Show more options** / **Edit Full Menu** reveals the interactive full menu preview; clicking **Turn On Win11 Full Menu** runs `shell.exe -treat-on -silent` and prompts Explorer restart right from the preview.
+  - Added a **Win11 Compact / Full Menu** toolbar pill to switch views anytime when the override is Off.
+  - When **Win11 Full Menu** is **On**, the Live Preview goes straight to the interactive full menu.
+
+### Tests
+- Added unit test verifying `getWin11CompactMenu()` definitions for `file`, `back.desktop`, and `taskbar` (`gui/tests/windowsMenus.test.ts`).
+
 ## [0.2.7] - 2027-01-01
 
 ### Fixed
