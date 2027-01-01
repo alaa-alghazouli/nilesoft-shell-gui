@@ -521,6 +521,42 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
     expectAllFilesValid(out);
   });
 
+  it('emits row=<n> on items grouped into a horizontal icon row and omits row when unset', () => {
+    const cfg = createDefaultConfig();
+    cfg.menus = [
+      {
+        kind: 'item',
+        id: 'ir-1',
+        enabled: true,
+        title: 'Copy',
+        row: 1,
+        cmdType: 'expr',
+        cmd: 'command.copy(sel.path)',
+        admin: false,
+        wait: false,
+        isDefault: false,
+        conditions: emptyConditions({ mode: 'multiple' }),
+        multiCommands: [],
+      },
+      {
+        kind: 'item',
+        id: 'ir-2',
+        enabled: true,
+        title: 'Normal',
+        cmdType: 'cmd',
+        cmd: 'notepad.exe',
+        admin: false,
+        wait: false,
+        isDefault: false,
+        conditions: emptyConditions({ mode: 'multiple' }),
+        multiCommands: [],
+      },
+    ];
+    const out = compileConfigTs(cfg);
+    expect(out.files['imports/gui/menus.nss']).toContain('row=1');
+    expect(out.files['imports/gui/menus.nss']).not.toContain('row=0');
+  });
+
   it('produces deterministic identical output on repeated compiles', () => {
     const cfg = createDefaultConfig();
     expect(compileConfigTs(cfg).files).toEqual(compileConfigTs(cfg).files);
@@ -535,11 +571,11 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
     expect(cfg.settings.modify.remove.duplicate).toBe(false);
     expect(cfg.settings.modify.remove.disabled).toBe(false);
     expect(cfg.settings.modify.remove.separator).toBe(false);
-    expect(cfg.theme.name).toBe('system');
-    expect(cfg.theme.background.opacity).toBe(100);
-    expect(cfg.theme.background.effect).toBe(0);
-    expect(cfg.theme.border.padding).toBeNull();
-    expect(cfg.theme.shadow.size).toBe(3);
+    expect(cfg.theme.name).toBe('modern');
+    expect(cfg.theme.background.opacity).toBe('auto');
+    expect(cfg.theme.background.effect).toBe(3);
+    expect(cfg.theme.border.padding).toEqual([0, 4, 0, 4]);
+    expect(cfg.theme.shadow.size).toBe(4);
     expect(cfg.cleanupRules.every((r) => !r.enabled)).toBe(true);
     expect(cfg.menus).toHaveLength(0);
 
@@ -548,11 +584,11 @@ describe('Menus, items, shorthands, FSO types, languages & starter packs', () =>
     expect(out.files['imports/gui/settings.nss']).toContain('enabled = false');
     expect(out.files['imports/gui/settings.nss']).toContain('auto = false');
     expect(out.files['imports/gui/settings.nss']).toContain('remove.duplicate = false');
-    expect(out.files['imports/gui/theme.nss']).toContain('name = "system"');
-    expect(out.files['imports/gui/theme.nss']).toContain('opacity = 100');
-    expect(out.files['imports/gui/theme.nss']).toContain('effect = 0');
+    expect(out.files['imports/gui/theme.nss']).toContain('name = "modern"');
+    expect(out.files['imports/gui/theme.nss']).toContain('opacity = auto');
+    expect(out.files['imports/gui/theme.nss']).toContain('effect = 3');
     expect(out.files['imports/gui/theme.nss']).not.toContain('padding = 0');
-    expect(out.files['imports/gui/theme.nss']).toContain('size = 3');
+    expect(out.files['imports/gui/theme.nss']).toContain('size = 4');
     expect(out.files['imports/gui/modify.nss']).not.toContain('modify(');
     expect(out.files['imports/gui/menus.nss']).not.toContain('menu(');
     expect(out.files['imports/gui/menus.nss']).not.toContain('item(');

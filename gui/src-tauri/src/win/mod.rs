@@ -461,6 +461,21 @@ pub fn extract_icons_from_binary(path: &str) -> Result<Vec<ExtractedIcon>, Strin
     }
 }
 
+/// Ensure the per-user Windows 11 full context menu override is active in HKCU
+/// (`Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32 = ""`).
+/// Requires no UAC prompt because it only writes to the current user's HKCU hive.
+/// Returns `Ok(true)` if the override was newly enabled, `Ok(false)` if already active or non-Windows.
+pub fn ensure_win11_full_menu() -> Result<bool, String> {
+    #[cfg(windows)]
+    {
+        return ensure_win11_full_menu_win();
+    }
+    #[cfg(not(windows))]
+    {
+        Ok(false)
+    }
+}
+
 /// Discover third-party context menu items (static `shell\` verbs and COM
 /// `shellex\ContextMenuHandlers\` extensions) registered in `HKCR`.
 /// Strictly read-only; returns an empty list on non-Windows hosts.
@@ -1241,6 +1256,66 @@ fn reg_enum_subkeys(
 }
 
 #[cfg(windows)]
+fn ensure_win11_full_menu_win() -> Result<bool, String> {
+    use windows_sys::Win32::Foundation::ERROR_SUCCESS;
+    use windows_sys::Win32::System::Registry::{
+        RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegSetValueExW, HKEY, HKEY_CURRENT_USER,
+        KEY_SET_VALUE, KEY_WOW64_64KEY, REG_OPTION_NON_VOLATILE, REG_SZ,
+    };
+
+    let hkcu_inproc = format!(r"Software\Classes\CLSID\{CLS_WIN11_MODERN_MENU}\InprocServer32");
+    if reg_key_exists(HKEY_CURRENT_USER, &hkcu_inproc) {
+        return Ok(false);
+    }
+
+    let hkcu_treat = format!(r"Software\Classes\CLSID\{CLS_WIN11_MODERN_MENU}\TreatAs");
+    let wide_treat = to_wide(&hkcu_treat);
+    unsafe {
+        let _ = RegDeleteTreeW(HKEY_CURRENT_USER, wide_treat.as_ptr());
+    }
+
+    let wide_key = to_wide(&hkcu_inproc);
+    let mut hkey: HKEY = std::ptr::null_mut();
+    let mut disp = 0u32;
+    let create_res = unsafe {
+        RegCreateKeyExW(
+            HKEY_CURRENT_USER,
+            wide_key.as_ptr(),
+            0,
+            std::ptr::null(),
+            REG_OPTION_NON_VOLATILE,
+            KEY_SET_VALUE | KEY_WOW64_64KEY,
+            std::ptr::null(),
+            &mut hkey,
+            &mut disp,
+        )
+    };
+    if create_res != ERROR_SUCCESS {
+        return Err(format!(
+            "Failed to enable Windows 11 full context menu (error {create_res})."
+        ));
+    }
+    let empty: [u16; 1] = [0];
+    let set_res = unsafe {
+        RegSetValueExW(
+            hkey,
+            std::ptr::null(),
+            0,
+            REG_SZ,
+            empty.as_ptr().cast(),
+            std::mem::size_of_val(&empty) as u32,
+        )
+    };
+    unsafe { RegCloseKey(hkey) };
+    if set_res != ERROR_SUCCESS {
+        return Err(format!(
+            "Failed to set Windows 11 full context menu value (error {set_res})."
+        ));
+    }
+    Ok(true)
+}
+
+#[cfg(windows)]
 fn discover_shell_menu_items_win() -> Vec<DiscoveredMenuItem> {
     use windows_sys::Win32::System::Registry::HKEY_CLASSES_ROOT;
 
@@ -1280,29 +1355,16 @@ fn discover_shell_menu_items_win() -> Vec<DiscoveredMenuItem> {
                 continue;
             }
             let verb_path = format!(r"{shell_key}\{verb}");
-            // Skip hidden/legacy/programmatic-only/suppressed/dynamic verbs that don't reliably render
+            // Skip hidden/legacy/programmatic-only/suppressed verbs (keep CommandStateHandler
+            // because third-party apps like PowerToys, TortoiseGit, and VS Code use it).
             if reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "LegacyDisable")
                 || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "ProgrammaticAccessOnly")
                 || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "Hidden")
                 || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "SuppressionPolicy")
-                || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "CommandStateHandler")
                 || reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "HideBasedOnVelocityId")
             {
                 continue;
             }
-            let extended = reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "Extended");
-            let raw_label = reg_read_string(HKEY_CLASSES_ROOT, &verb_path, Some("MUIVerb"))
-                .or_else(|| reg_read_string(HKEY_CLASSES_ROOT, &verb_path, None));
-            let label = match raw_label {
-                Some(ref s) if !s.starts_with('@') => clean_menu_label(s),
-                // Resource string (@dll,-id) usually indicates an internal Windows verb — skip it
-                Some(_) => continue,
-                None => clean_menu_label(&verb.replace('_', " ")),
-            };
-            if label.is_empty() || label.len() > 80 {
-                continue;
-            }
-            // Skip verbs without an actual command or DelegateExecute
             let command = reg_read_string(HKEY_CLASSES_ROOT, &format!(r"{verb_path}\command"), None);
             if command.is_none()
                 && !reg_value_exists(
@@ -1321,6 +1383,19 @@ fn discover_shell_menu_items_win() -> Vec<DiscoveredMenuItem> {
                 };
                 friendly_from_dll_path(first)
             });
+            let cmd_is_system = command.as_deref().is_some_and(is_windows_system_dll);
+            let extended = reg_value_exists(HKEY_CLASSES_ROOT, &verb_path, "Extended");
+            let raw_label = reg_read_string(HKEY_CLASSES_ROOT, &verb_path, Some("MUIVerb"))
+                .or_else(|| reg_read_string(HKEY_CLASSES_ROOT, &verb_path, None));
+            let label = match raw_label {
+                Some(ref s) if !s.starts_with('@') => clean_menu_label(s),
+                // Only skip unresolved @dll,-id strings when backed by a Windows system binary
+                Some(_) if cmd_is_system => continue,
+                Some(_) | None => clean_menu_label(&verb.replace('_', " ")),
+            };
+            if label.is_empty() || label.len() > 80 {
+                continue;
+            }
 
             raw.push(DiscoveredMenuItem {
                 id: format!("verb:{verb_path}"),

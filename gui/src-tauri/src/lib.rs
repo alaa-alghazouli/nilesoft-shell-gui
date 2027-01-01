@@ -39,6 +39,7 @@ pub fn run() {
             commands::get_active_window_info,
             commands::extract_icons,
             commands::discover_shell_menu_items,
+            commands::ensure_win11_full_menu,
             commands::read_shell_log,
             commands::clear_shell_log,
             commands::list_screenshots,

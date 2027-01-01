@@ -360,6 +360,23 @@ export const backend = {
     return [];
   },
 
+  async ensureWin11FullMenu(): Promise<boolean> {
+    if (isTauriRuntime()) {
+      return invoke<boolean>('ensure_win11_full_menu');
+    }
+    const com = readJson(LS_PREVIEW_COM_KEY, {
+      contextMenu: false,
+      iconOverlay: false,
+      folderExtensions: false,
+      win11ClassicOverride: true,
+      nssAssociation: false,
+    });
+    const changed = !com.win11ClassicOverride;
+    com.win11ClassicOverride = true;
+    writeJson(LS_PREVIEW_COM_KEY, com);
+    return changed;
+  },
+
   async readShellLog(shellDir?: string | null): Promise<LogEntry[]> {
     if (isTauriRuntime()) {
       return invoke<LogEntry[]>('read_shell_log', { shellDir: shellDir ?? null, maxLines: 500 });
@@ -397,10 +414,10 @@ export const backend = {
       });
     }
     return {
-      currentVersion: '0.2.8',
-      latestVersion: channel === 'beta' ? '0.3.0-beta.1' : '0.2.8',
-      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.2.8',
-      tagName: channel === 'beta' ? 'latest' : 'v0.2.8',
+      currentVersion: '0.2.9',
+      latestVersion: channel === 'beta' ? '0.3.0-beta.1' : '0.2.9',
+      releaseName: channel === 'beta' ? 'Nilesoft Shell GUI (Latest Build)' : 'v0.2.9',
+      tagName: channel === 'beta' ? 'latest' : 'v0.2.9',
       isPrerelease: channel === 'beta',
       updateAvailable: channel === 'beta',
       publishedAt: new Date().toISOString(),
@@ -409,10 +426,10 @@ export const backend = {
           ? '### Highlights\n- One-click over-the-air updates from GitHub Releases\n- Clean default installation that keeps Windows menus untouched\n- SHA-256 verified downloads with live progress'
           : '',
       releaseUrl: 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases',
-      assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.8_x64-setup.exe' : null,
+      assetName: channel === 'beta' ? 'Nilesoft Shell GUI_0.2.9_x64-setup.exe' : null,
       assetUrl:
         channel === 'beta'
-          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_GUI_0.2.8_x64-setup.exe'
+          ? 'https://github.com/alaa-alghazouli/nilesoft-shell-gui/releases/download/latest/Nilesoft_Shell_GUI_0.2.9_x64-setup.exe'
           : null,
       assetSize: channel === 'beta' ? 12_480_000 : null,
       expectedSha256:

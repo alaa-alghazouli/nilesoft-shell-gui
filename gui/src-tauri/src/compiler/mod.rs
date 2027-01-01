@@ -222,11 +222,11 @@ mod tests {
         assert!(a.files["imports/gui/settings.nss"].contains("enabled = false"));
         assert!(a.files["imports/gui/settings.nss"].contains("auto = false"));
         assert!(a.files["imports/gui/settings.nss"].contains("remove.duplicate = false"));
-        assert!(a.files["imports/gui/theme.nss"].contains("name = \"system\""));
-        assert!(a.files["imports/gui/theme.nss"].contains("opacity = 100"));
-        assert!(a.files["imports/gui/theme.nss"].contains("effect = 0"));
+        assert!(a.files["imports/gui/theme.nss"].contains("name = \"modern\""));
+        assert!(a.files["imports/gui/theme.nss"].contains("opacity = auto"));
+        assert!(a.files["imports/gui/theme.nss"].contains("effect = 3"));
         assert!(!a.files["imports/gui/theme.nss"].contains("padding = 0"));
-        assert!(a.files["imports/gui/theme.nss"].contains("size = 3"));
+        assert!(a.files["imports/gui/theme.nss"].contains("size = 4"));
         assert!(!a.files["imports/gui/modify.nss"].contains("modify("));
         assert!(!a.files["imports/gui/menus.nss"].contains("menu("));
         assert!(!a.files["imports/gui/menus.nss"].contains("item("));
@@ -278,6 +278,7 @@ mod tests {
             pos: None,
             parent: None,
             col: None,
+            row: None,
             checked: None,
             checked_expr: None,
             is_default: false,
@@ -307,6 +308,44 @@ mod tests {
     }
 
     #[test]
+    fn test_item_row_emits_for_positive_row() {
+        let mut cfg = GuiConfig::default();
+        cfg.menus.push(MenuTreeNode::Item(ItemNodeData {
+            id: "row-item".into(),
+            enabled: true,
+            title: "Copy".into(),
+            title_expr: None,
+            image: None,
+            image_select: None,
+            keys: None,
+            tip: None,
+            vis: None,
+            sep: None,
+            pos: None,
+            parent: None,
+            col: None,
+            row: Some(1),
+            checked: None,
+            checked_expr: None,
+            is_default: false,
+            conditions: ConditionConfig::default(),
+            cmd_type: "expr".into(),
+            cmd: "command.copy(sel.path)".into(),
+            args: None,
+            dir: None,
+            invoke: None,
+            window: None,
+            admin: false,
+            admin_expr: None,
+            verb: None,
+            wait: false,
+            multi_commands: vec![],
+        }));
+        let out = compile_config(&cfg);
+        assert!(out.files["imports/gui/menus.nss"].contains("row=1"));
+    }
+
+    #[test]
     fn test_quote_find_and_properties_cpp_guards() {
         assert_eq!(quote_find("copy"), "\"copy\"");
         assert_eq!(quote_find("\"pin\""), "'\"pin\"'");
@@ -329,6 +368,7 @@ mod tests {
             pos: None,
             parent: None,
             col: None,
+            row: None,
             checked: None,
             checked_expr: None,
             is_default: false,
@@ -385,6 +425,7 @@ mod tests {
             pos: Some("top".into()),
             parent: None,
             col: None,
+            row: None,
             checked: None,
             checked_expr: None,
             is_default: false,
@@ -438,6 +479,7 @@ mod tests {
             pos: None,
             parent: None,
             col: None,
+            row: None,
             checked: None,
             checked_expr: None,
             is_default: false,
@@ -493,6 +535,7 @@ mod tests {
                 pos: None,
                 parent: None,
                 col: None,
+                row: None,
                 checked: None,
                 checked_expr: None,
                 is_default: false,

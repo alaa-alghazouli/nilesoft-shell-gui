@@ -2,6 +2,24 @@
 
 All notable changes to **Nilesoft Shell GUI** are documented in this file.
 
+## [0.2.9] - 2027-01-01
+
+### Added
+- **Horizontal Icon Row (`row=<n>`):** Group multiple `item()` entries side-by-side on one horizontal icon bar (like Windows 11's Cut / Copy / Rename / Share / Delete bar):
+  - **C++ engine (`shell.dll`):** Added `MENU_ROW` hash (`IdentHash.h`), `NativeMenu::row` (`Menu.h`), parser/verification support (`Properties.cpp`, `Verification.cpp`), `row`/`row_items`/`row_hover` (`MenuItem.h`), group collapsing in `OnInitMenuPopup()`, bar sizing in `OnMeasureItem()`, rounded icon rendering with RTL and glyph/bitmap/fallback support in `OnDrawItem()`, and per-button `WM_MOUSEMOVE` hover/tooltip + `MN_BUTTONUP` click dispatch in `menu_Subclass` (`ContextMenu.cpp`).
+  - **Schema & compilers:** Added optional `row` field to `ItemNodeData` in both TypeScript and Rust, emitting `row=<n>` when `row > 0`.
+  - **Menus & Live Preview:** Added an **Icon Row (`row`)** selector and **Row N** tree badge in **Menus**, plus interactive horizontal icon bars in **Live Preview** (hover tooltips, click selection, double-click edit, and right-click **Add to Icon Row 1** / **Move out of Icon Row N**).
+- **Always-on Windows 11 Full Menu (no UAC prompt):** Added `ensure_win11_full_menu()` in Rust (`gui/src-tauri/src/win/mod.rs`) to write per-user `HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32 = ""` automatically on startup. **Turn On Shell** now passes `-register -treat-on`; **Restore Windows Default** continues to revert cleanly with `-unregister -treat-off -silent`.
+
+### Changed
+- **Windows 11 Compact Glass default theme:** Updated `createDefaultTheme()` (`defaults.ts`), `ThemeConfig::default()` (`schema.rs`), `win11-glass` preset (`themes.json`), and **Keep Windows Layout** (`ThemePage.tsx`) to match the Windows 11 frosted glass compact menu (`name = "modern"`, Acrylic `effect = 3`, `opacity = auto`, `border.radius = 2`, `border.padding = [0, 4]`, `item.radius = 1`, `item.padding = [10, 4]`, `item.margin = [4, 0]`, `shadow.size = 4`, `'Segoe UI Variable Text'` `size = 13`) while keeping automatic reordering/re-iconing off (`modify.enabled = false`).
+- **All Windows & third-party app items visible in Live Preview by default:** Enabled both static `shell\` verbs and COM `shellex\ContextMenuHandlers\` extensions by default (toggleable via **App Items (N)**), and broadened `discover_shell_menu_items_win()` so third-party verbs using `CommandStateHandler` or non-system `@dll,-id` `MUIVerb` strings are no longer dropped.
+- **Simplified UI:** Removed the manual **Win11 Full Menu** toggle tile/pill from **Home** and removed the now-unused `Win11CompactMenuPreview` switcher and `getWin11CompactMenu()` helper so the preview always opens directly to the full interactive menu.
+
+### Tests
+- Added `row=1` compiler parity tests in both `gui/tests/compiler.test.ts` and `gui/src-tauri/src/compiler/mod.rs`.
+- Updated default theme and app-item discovery tests in `gui/tests/previewParity.test.ts`, `gui/tests/compiler.test.ts`, and `gui/tests/windowsMenus.test.ts`.
+
 ## [0.2.8] - 2027-01-01
 
 ### Added

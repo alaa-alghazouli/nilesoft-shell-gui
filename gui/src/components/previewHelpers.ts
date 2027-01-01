@@ -475,7 +475,7 @@ export function filterDiscoveredForContext<
   existingLabels: Iterable<string>,
   activeContext: string,
   holdShift: boolean,
-  includeHandlers = false,
+  includeHandlers = true,
 ): T[] {
   const taken = new Set(Array.from(existingLabels, (l) => l.trim().toLowerCase()));
   const out: T[] = [];

@@ -215,6 +215,11 @@ pub async fn discover_shell_menu_items() -> Result<Vec<DiscoveredMenuItem>, Stri
 }
 
 #[tauri::command]
+pub async fn ensure_win11_full_menu() -> Result<bool, String> {
+    run_blocking(win::ensure_win11_full_menu).await?
+}
+
+#[tauri::command]
 pub async fn read_shell_log(
     shell_dir: Option<String>,
     max_lines: Option<usize>,

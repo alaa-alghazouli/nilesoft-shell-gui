@@ -8,7 +8,6 @@ import {
   HardDrive,
   History,
   Layers,
-  LayoutGrid,
   Plus,
   Power,
   PowerOff,
@@ -85,7 +84,6 @@ export function DashboardPage() {
     }
   };
 
-  const win11FullMenuOn = Boolean(systemStatus?.com.win11ClassicOverride);
   const driveSupportOn = Boolean(systemStatus?.com.folderExtensions);
 
   const comCards = [
@@ -103,11 +101,6 @@ export function DashboardPage() {
       label: 'Drive Menu Support',
       ok: driveSupportOn,
       hint: 'Only needed if a custom menu item is missing when right-clicking drives (C:, D:) or virtual folders. Most users can leave this Off.',
-    },
-    {
-      label: 'Win11 Full Menu',
-      ok: win11FullMenuOn,
-      hint: 'Windows 11 normally hides custom right-click items behind an extra "Show more options" click. Turn this On to go straight to the full menu every time (recommended on Windows 11).',
     },
   ];
 
@@ -221,7 +214,7 @@ export function DashboardPage() {
               className="gui-action-tile gui-action-tile-primary h-full w-full"
               disabled={busyAction !== null}
               onClick={() =>
-                void runAction('Turn On Shell', ['-register'], {
+                void runAction('Turn On Shell', ['-register', '-treat-on'], {
                   restartReason: 'Nilesoft Shell has been enabled for File Explorer.',
                   verify: (after) =>
                     after && !after.com.contextMenu
@@ -274,51 +267,6 @@ export function DashboardPage() {
               </span>
               <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
                 Remove all hooks &amp; Win11 override
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="gui-action-tile h-full w-full"
-              disabled={busyAction !== null}
-              onClick={() => {
-                const targetOn = !win11FullMenuOn;
-                void runAction(
-                  targetOn ? 'Enable Win11 Full Menu' : 'Restore Win11 Show more options',
-                  [targetOn ? '-treat-on' : '-treat-off'],
-                  {
-                    restartReason: targetOn
-                      ? 'Windows 11 full classic context menu has been turned On.'
-                      : 'Windows 11 modern menu ("Show more options") has been restored.',
-                    verify: (after) =>
-                      after && after.com.win11ClassicOverride !== targetOn
-                        ? `Could not turn Win11 Full Menu ${targetOn ? 'On' : 'Off'}. Please approve the Administrator prompt and try again.`
-                        : null,
-                  },
-                );
-              }}
-            >
-              <div className="flex w-full items-center justify-between gap-2">
-                <LayoutGrid size={16} style={{ color: win11FullMenuOn ? 'var(--status-ok)' : 'var(--accent)' }} aria-hidden="true" />
-                <span
-                  className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
-                  style={{
-                    background: win11FullMenuOn
-                      ? 'color-mix(in oklab, var(--status-ok) 15%, transparent)'
-                      : 'var(--surface-subtle)',
-                    color: win11FullMenuOn ? 'var(--status-ok)' : 'var(--text-muted)',
-                  }}
-                >
-                  {win11FullMenuOn ? 'On' : 'Off'}
-                </span>
-              </div>
-              <span className="text-sm font-semibold">
-                {busyAction === 'Enable Win11 Full Menu' || busyAction === 'Restore Win11 Show more options'
-                  ? 'Updating…'
-                  : 'Win11 Full Menu'}
-              </span>
-              <span className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                {win11FullMenuOn ? 'Click to restore "Show more options"' : 'Skip "Show more options" click'}
               </span>
             </button>
 

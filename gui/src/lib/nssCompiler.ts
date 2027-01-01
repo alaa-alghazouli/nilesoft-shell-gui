@@ -587,6 +587,7 @@ function compileNode(node: MenuTreeNode, depth: number, warnings: string[]): str
   }
   if (node.parent?.trim()) props.push(`parent=${quoteSmart(node.parent)}`);
   if (node.col != null) props.push(`col=${node.col}`);
+  if (node.kind === 'item' && node.row != null && node.row > 0) props.push(`row=${node.row}`);
 
   if (node.kind === 'menu') {
     if (node.expanded) props.push('expanded=true');

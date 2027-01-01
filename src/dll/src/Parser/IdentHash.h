@@ -120,6 +120,7 @@ namespace Nilesoft
 
 		constexpr auto MENU_COLUMN = 0xF6E39413U;
 		constexpr auto MENU_COL = 0x0B8866C3U;
+		constexpr auto MENU_ROW = 0x0B88A69DU;
 
 		constexpr auto MENU_EXPANDED = 0xD353D90EU;
 

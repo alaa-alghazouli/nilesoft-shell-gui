@@ -327,6 +327,7 @@ export interface ItemNodeData {
   pos?: string | null;
   parent?: string | null;
   col?: number | null;
+  row?: number | null;
   checked?: number | null;
   checkedExpr?: string | null;
   isDefault: boolean;

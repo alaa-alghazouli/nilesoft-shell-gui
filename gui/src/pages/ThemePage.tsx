@@ -42,8 +42,8 @@ export function ThemePage() {
     updateConfig((prev) => ({ ...prev, theme: fn(prev.theme) }));
 
   const isKeepWindowsLayout =
-    t.name === 'system' &&
-    t.background.effect === 0 &&
+    t.name === 'modern' &&
+    t.background.effect === 3 &&
     !config.settings.modify.enabled &&
     config.settings.modify.image === 0 &&
     !config.settings.modify.auto;
@@ -64,7 +64,7 @@ export function ThemePage() {
         },
       },
     }));
-    notify('Switched to Keep Windows Layout — native theme with no automatic reordering or re-iconing. Click Save & Apply to update Windows.', 'success');
+    notify('Switched to Windows 11 Glass layout — matches the compact glass menu with no automatic reordering or re-iconing. Click Save & Apply to update Windows.', 'success');
   };
 
   const applyPreset = (preset: ThemePreset) => {

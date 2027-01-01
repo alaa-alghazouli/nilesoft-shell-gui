@@ -221,6 +221,9 @@ namespace Nilesoft
 			int separator{};
 			int tab = -1;
 			int column = 0;
+			int row = 0;
+			std::vector<MenuItemInfo *> row_items;
+			int row_hover = -1;
 			SIZE size = { -1,-1 };
 			bool is_system{};
 			struct MUID *ui{};

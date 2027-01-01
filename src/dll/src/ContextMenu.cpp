@@ -508,6 +508,7 @@ namespace Nilesoft
 
 						mii->separator = (int)_context.parse_separator(item->separator);
 						mii->column = _context.eval_number<int>(item->column, 0);
+						mii->row = _context.eval_number<int>(item->row, 0);
 						mii->type = NativeMenuType::Item;
 						mii->handle = menu->handle;
 						mii->owner_dynamic = item;
@@ -1386,6 +1387,36 @@ namespace Nilesoft
 				}
 			}
 
+			// Collapse items sharing the same positive `row=<n>` into a single horizontal icon bar.
+			{
+				std::unordered_map<int, MenuItemInfo *> row_groups;
+				for(auto it_row = items.begin(); it_row != items.end(); )
+				{
+					auto *cand = *it_row;
+					if(cand && !cand->is_separator() && !cand->is_popup() && cand->row > 0)
+					{
+						auto grp_it = row_groups.find(cand->row);
+						if(grp_it == row_groups.end())
+						{
+							cand->row_items.clear();
+							cand->row_items.push_back(cand);
+							cand->cch = 1;
+							cand->handle = hMenu;
+							row_groups[cand->row] = cand;
+							++it_row;
+							continue;
+						}
+						cand->handle = hMenu;
+						if(cand->dynamic)
+							_items_command.push_back(cand);
+						grp_it->second->row_items.push_back(cand);
+						it_row = items.erase(it_row);
+						continue;
+					}
+					++it_row;
+				}
+			}
+
 			_items.reserve(items.size());
 			_items_command.reserve(items.size());
 			_items_popup.reserve(items.size());
@@ -2196,6 +2227,87 @@ namespace Nilesoft
 				fill_item_bg(di->rcItem);
 			}
 
+			// Horizontal icon row rendering (items sharing `row=<n>`)
+			if(!mii->row_items.empty())
+			{
+				mii->rect = *rc;
+				Rect bar = *rc;
+				bar.left += _theme.back.margin.left;
+				bar.right -= _theme.back.margin.right;
+				bar.top += _theme.back.margin.top;
+				bar.bottom -= _theme.back.margin.bottom;
+
+				const int count = static_cast<int>(mii->row_items.size());
+				const long gap = dpi(4);
+				const long avail_w = std::max<long>(1, bar.width() - gap * (count - 1));
+				const long slot_w = std::max<long>(dpi(28), avail_w / count);
+				const long slot_h = std::max<long>(dpi(28), bar.height());
+
+				for(int bi = 0; bi < count; ++bi)
+				{
+					auto *btn = mii->row_items[bi];
+					const int slot_idx = is_layoutRTL ? (count - 1 - bi) : bi;
+					const long sx = bar.left + slot_idx * (slot_w + gap);
+					Rect slot = { sx, bar.top, sx + slot_w, bar.top + slot_h };
+					btn->rect = slot;
+
+					const bool btn_hover = (bi == mii->row_hover);
+					const bool btn_disabled = (btn->fState & MFS_DISABLED) != 0;
+					Color b_bg = btn_hover
+						? (btn_disabled ? _theme.back.color.sel_dis : _theme.back.color.sel)
+						: (btn_disabled ? _theme.back.color.nor_dis : _theme.back.color.nor);
+					Color b_border = btn_hover
+						? (btn_disabled ? _theme.back.border.sel_dis : _theme.back.border.sel)
+						: (btn_disabled ? _theme.back.border.nor_dis : _theme.back.border.nor);
+					Color b_fg = btn_hover
+						? (btn_disabled ? _theme.text.color.sel_dis : _theme.text.color.sel)
+						: (btn_disabled ? _theme.text.color.nor_dis : _theme.text.color.nor);
+
+					if(btn_hover || b_bg.a > 0 || b_border.a > 0)
+						draw_rect(&dc, slot.point(), slot.size(), b_bg, b_border, _theme.back.radius);
+
+					auto *img = (btn_hover && btn->image_select.isvalid()) ? &btn->image_select : &btn->image;
+					bool drew_icon = false;
+					if(img->hbitmap)
+					{
+						DC memDC(::CreateCompatibleDC(dc), 1);
+						if(memDC && memDC.select_bitmap(img->hbitmap))
+						{
+							POINT ip = {
+								slot.left + ((slot.width() - img->size.cx) / 2),
+								slot.top + ((slot.height() - img->size.cy) / 2)
+							};
+							dc.draw_image(ip, img->size, memDC, btn_disabled ? 64 : 255);
+							memDC.reset_bitmap();
+							drew_icon = true;
+						}
+					}
+					else if(img->import == ImageImport::Draw && img->draw.type == img->draw.DT_GLYPH && img->draw.glyph.font)
+					{
+						auto *g = &img->draw.glyph;
+						Color gc = g->color[0] ? g->color[0] : (_theme.image.color[0] ? _theme.image.color[0] : b_fg);
+						if(btn_disabled) gc.opacities();
+						auto fmt = DT_NOCLIP | DT_SINGLELINE | DT_VCENTER | DT_CENTER;
+						if(g->code[0])
+							draw_string(dc, g->font, &slot, gc, &g->code[0], 1, fmt);
+						if(g->code[1])
+						{
+							Color gc2 = g->color[1] ? g->color[1] : (_theme.image.color[1] ? _theme.image.color[1] : b_fg);
+							if(btn_disabled) gc2.opacities();
+							draw_string(dc, g->font, &slot, gc2, &g->code[1], 1, fmt);
+						}
+						drew_icon = true;
+					}
+
+					if(!drew_icon && !btn->title.empty())
+					{
+						wchar_t ch = btn->title.text[0];
+						draw_string(dc, font.handle, &slot, b_fg, &ch, 1, DT_NOCLIP | DT_SINGLELINE | DT_VCENTER | DT_CENTER);
+					}
+				}
+				return 1;
+			}
+
 			if(!(state.disabled && is_static_or_label))
 			{
 				if(state.selected)
@@ -2557,7 +2669,21 @@ namespace Nilesoft
 				auto mii = get_item(mi->itemID, menu->handle, _items);
 				if(mii)
 				{
-					if(mii->cch == 0)
+					if(!mii->row_items.empty())
+					{
+						const long btn_pad = dpi(10);
+						const long btn_size = std::max<long>(dpi(32), _theme.image.size + btn_pad * 2);
+						const long gap = dpi(4);
+						const long count = static_cast<long>(mii->row_items.size());
+						mi->itemHeight = static_cast<UINT>(btn_size + _theme.back.margin.top + _theme.back.margin.bottom);
+						mi->itemWidth = static_cast<UINT>(
+							count * btn_size +
+							std::max<long>(0, count - 1) * gap +
+							_theme.back.margin.left +
+							_theme.back.margin.right
+						);
+					}
+					else if(mii->cch == 0)
 					{
 						if(!ident.equals(mi->itemID))
 							lret = msg.invoke();
@@ -6083,8 +6209,71 @@ namespace Nilesoft
 					}
 					break;
 				}
+				case WM_MOUSEMOVE:
+				{
+					if(wnd->hMenu)
+					{
+						POINT pt{};
+						if(::GetCursorPos(&pt) && ::ScreenToClient(hWnd, &pt))
+						{
+							for(auto *item : ctx->_items)
+						{
+							if(!item || item->handle != wnd->hMenu || item->row_items.empty())
+								continue;
+							int next_hover = -1;
+							if(::PtInRect(&item->rect, pt))
+							{
+								for(int bi = 0; bi < static_cast<int>(item->row_items.size()); ++bi)
+								{
+									if(::PtInRect(&item->row_items[bi]->rect, pt))
+									{
+										next_hover = bi;
+										break;
+									}
+								}
+							}
+							if(next_hover != item->row_hover)
+							{
+								item->row_hover = next_hover;
+								if(next_hover >= 0)
+									ctx->current.tip = item->row_items[next_hover];
+								::InvalidateRect(hWnd, &item->rect, FALSE);
+							}
+						}
+						}
+					}
+					break;
+				}
 				case MN_BUTTONUP:
 				{
+					// Check if clicking a button inside a horizontal icon row (`row=<n>`).
+					if(wnd->hMenu)
+					{
+						POINT pt{};
+						if(::GetCursorPos(&pt) && ::ScreenToClient(hWnd, &pt))
+						{
+							for(auto *item : ctx->_items)
+							{
+								if(!item || item->handle != wnd->hMenu || item->row_items.empty())
+									continue;
+								if(!::PtInRect(&item->rect, pt))
+									continue;
+								for(auto *btn : item->row_items)
+								{
+									if(::PtInRect(&btn->rect, pt) && !(btn->fState & MFS_DISABLED))
+									{
+										const uint32_t clicked_id = btn->wID;
+										ctx->selectid = clicked_id;
+										ctx->current.selectid = clicked_id;
+										::SendMessageW(hWnd, MN_CANCELMENUS, 0, 0);
+										ctx->InvokeCommand(clicked_id);
+										return 0;
+									}
+								}
+							}
+						}
+					}
+
 					//auto hMenu = (HMENU)::SendMessageW(hWnd, MN_GETHMENU, 0, 0);
 					//wParam is position(index) of item the button was up clicked on.
 					MENUITEMINFOW mii = { sizeof(mii), MIIM_TYPE | MIIM_ID | MIIM_SUBMENU | MIIM_STATE };

@@ -205,6 +205,7 @@ namespace Nilesoft
 					case MENU_ADMIN:
 					case MENU_COLUMN:
 					case MENU_COL:
+					case MENU_ROW:
 						return check(1, auto_signer);
 					case MENU_TEXT:
 					case MENU_TITLE:

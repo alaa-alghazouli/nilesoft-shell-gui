@@ -28,54 +28,54 @@ export function emptyConditions(overrides: Partial<ConditionConfig> = {}): Condi
 
 export function createDefaultTheme(): ThemeConfig {
   return {
-    presetId: 'system-auto',
-    name: 'system',
+    presetId: 'win11-glass',
+    name: 'modern',
     dark: 'auto',
     view: 'auto',
     background: {
       color: 'auto',
-      opacity: 100,
-      effect: 0,
+      opacity: 'auto',
+      effect: 3, // Windows 11 Acrylic glass
       tintColor: null,
       image: null,
       gradient: null,
     },
     item: {
       opacity: null,
-      radius: null,
+      radius: 1, // 4px rounded hover rows (matches Win11 compact menu)
       prefix: 'auto',
       text: { normal: null, normalDisabled: null, select: null, selectDisabled: null, align: 'auto' },
       back: { normal: null, normalDisabled: null, select: null, selectDisabled: null },
       border: { normal: null, normalDisabled: null, select: null, selectDisabled: null },
-      padding: null,
-      margin: null,
+      padding: [10, 4, 10, 4],
+      margin: [4, 0, 4, 0],
     },
     border: {
       enabled: true,
       size: 1,
       color: null,
       opacity: null,
-      radius: null,
-      padding: null,
+      radius: 2, // 8px rounded outer corners (matches Win11 compact menu)
+      padding: [0, 4, 0, 4],
     },
     shadow: {
       enabled: true,
-      size: 3,
+      size: 4,
       color: null,
       opacity: null,
-      offset: null,
+      offset: 4,
     },
     font: {
-      name: null,
-      size: null,
+      name: 'Segoe UI Variable Text',
+      size: 13,
       weight: null,
       italic: false,
     },
     separator: {
-      size: null,
+      size: 1,
       color: null,
       opacity: null,
-      margin: null,
+      margin: [8, 4, 8, 4],
     },
     symbol: {
       normal: null,
@@ -89,8 +89,8 @@ export function createDefaultTheme(): ThemeConfig {
     image: {
       enabled: true,
       colors: [],
-      gap: null,
-      size: null,
+      gap: 10,
+      size: 16,
       glyph: null,
       scale: true,
       align: 2,

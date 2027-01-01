@@ -1,7 +1,78 @@
 [
   {
+    "id": "win11-glass",
+    "label": "Windows 11 Glass (Default)",
+    "source": "builtin",
+    "description": "Matches the Windows 11 frosted glass compact menu (Acrylic, 8px corners, 4px hover rows, Segoe UI Variable Text).",
+    "theme": {
+      "presetId": "win11-glass",
+      "name": "modern",
+      "dark": "auto",
+      "view": "auto",
+      "background": {
+        "color": "auto",
+        "opacity": "auto",
+        "effect": 3,
+        "tintColor": null,
+        "image": null,
+        "gradient": null
+      },
+      "item": {
+        "opacity": null,
+        "radius": 1,
+        "prefix": "auto",
+        "text": {},
+        "back": {},
+        "border": {},
+        "padding": [10, 4, 10, 4],
+        "margin": [4, 0, 4, 0]
+      },
+      "border": {
+        "enabled": true,
+        "size": 1,
+        "color": null,
+        "opacity": null,
+        "radius": 2,
+        "padding": [0, 4, 0, 4]
+      },
+      "shadow": {
+        "enabled": true,
+        "size": 4,
+        "color": null,
+        "opacity": null,
+        "offset": 4
+      },
+      "font": {
+        "name": "Segoe UI Variable Text",
+        "size": 13,
+        "weight": null,
+        "italic": false
+      },
+      "separator": {
+        "size": 1,
+        "color": null,
+        "opacity": null,
+        "margin": [8, 4, 8, 4]
+      },
+      "image": {
+        "enabled": true,
+        "colors": [],
+        "gap": 10,
+        "size": 16,
+        "glyph": null,
+        "scale": true,
+        "align": 2
+      },
+      "layout": {
+        "width": null,
+        "rtl": false,
+        "popupAlign": 0
+      }
+    }
+  },
+  {
     "id": "system-auto",
-    "label": "System (Default)",
+    "label": "System (Solid)",
     "source": "builtin",
     "description": "Matches the native Windows light/dark menu appearance without automatic item changes.",
     "theme": {

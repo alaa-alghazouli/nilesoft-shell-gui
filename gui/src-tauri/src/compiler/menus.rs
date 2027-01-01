@@ -391,6 +391,11 @@ fn compile_node(node: &MenuTreeNode, depth: usize, out: &mut String, warnings: &
             if let Some(col) = it.col {
                 props.push(format!("col={col}"));
             }
+            if let Some(row) = it.row {
+                if row > 0 {
+                    props.push(format!("row={row}"));
+                }
+            }
             if let Some(ce) = it.checked_expr.as_deref().filter(|s| !s.trim().is_empty()) {
                 props.push(format!("checked={ce}"));
             } else if let Some(checked) = it.checked {

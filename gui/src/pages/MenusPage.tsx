@@ -137,6 +137,15 @@ function SortableTreeRow({
             <Minus size={13} className="opacity-50" />
           )}
           <span className="truncate font-medium">{label}</span>
+          {node.kind === 'item' && node.row != null && node.row > 0 && (
+            <span
+              className="rounded px-1.5 py-0.5 text-[9.5px] font-semibold"
+              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+              title={`Shown side-by-side on horizontal icon bar Row ${node.row}`}
+            >
+              Row {node.row}
+            </span>
+          )}
           <span className="ml-auto rounded px-1.5 py-0.5 text-[10px] uppercase" style={{ background: 'var(--surface-elevated)', color: 'var(--text-muted)' }}>
             {node.kind}
           </span>
@@ -687,7 +696,30 @@ export function MenusPage() {
                   </div>
 
                   {/* Layout toggles */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 text-xs">
+                    {selectedNode.kind === 'item' && (
+                      <label className="space-y-1">
+                        <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+                          Icon Row (<code>row</code>)
+                          <InfoHint label="About Icon Row">
+                            Items that share the same Row number appear side-by-side as icons on one horizontal line — like Windows 11&apos;s Cut / Copy / Rename / Share / Delete bar.
+                          </InfoHint>
+                        </span>
+                        <select
+                          value={String(selectedNode.row ?? 0)}
+                          onChange={(e) => {
+                            const val = Number(e.target.value);
+                            patchSelected((n) => (n.kind === 'item' ? { ...n, row: val > 0 ? val : null } : n));
+                          }}
+                          className="gui-input py-1 text-xs"
+                        >
+                          <option value="0">Normal line</option>
+                          <option value="1">Row 1 (Icon bar)</option>
+                          <option value="2">Row 2 (Icon bar)</option>
+                          <option value="3">Row 3 (Icon bar)</option>
+                        </select>
+                      </label>
+                    )}
                     {selectedNode.kind === 'item' && (
                       <label className="space-y-1">
                         <span style={{ color: 'var(--text-muted)' }}>Check Style (<code>checked</code>)</span>

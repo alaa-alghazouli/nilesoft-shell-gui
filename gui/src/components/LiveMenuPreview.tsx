@@ -247,6 +247,8 @@ interface PreviewRow {
   parent?: string | null;
   admin?: boolean;
   col?: number | null;
+  row?: number | null;
+  rowItems?: PreviewRow[];
   tipText?: string;
   tipStyle?: keyof TipColors;
   icon?: IconRef;
@@ -293,7 +295,7 @@ export function LiveMenuPreview({
   sampleNodes,
   cleanupRules,
   discoveredItems,
-  includeAppExtensions = false,
+  includeAppExtensions = true,
   onQuickCleanup,
   onQuickCleanupTarget,
   onEditCleanupItem,
@@ -321,6 +323,7 @@ export function LiveMenuPreview({
   highlightLabel,
 }: LiveMenuPreviewProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number>(0);
+  const [hoveredRowBtnIdx, setHoveredRowBtnIdx] = useState<number>(0);
   const [showTip, setShowTip] = useState<boolean>(showTooltip);
   const [activeTipKey, setActiveTipKey] = useState<keyof TipColors>('info');
   const [showSubmenu, setShowSubmenu] = useState<boolean>(false);
@@ -520,6 +523,7 @@ export function LiveMenuPreview({
         parent: n.parent ?? null,
         admin: n.kind === 'item' ? n.admin : false,
         col: n.col ?? null,
+        row: n.kind === 'item' ? n.row ?? null : null,
         tipText: n.tip?.text,
         tipStyle: n.tip?.style ?? undefined,
         icon: newItemsImage ? n.image ?? undefined : undefined,
@@ -545,6 +549,7 @@ export function LiveMenuPreview({
       : [];
     const customMap = new Map<string, PreviewRow>();
     const topCustomRows: PreviewRow[] = [];
+    const customRowGroups = new Map<number, PreviewRow>();
     const virtualSubmenus = new Map<string, PreviewRow>();
     for (const c of customRows) {
       const copy: PreviewRow = { ...c, children: c.children ? [...c.children] : undefined };
@@ -572,6 +577,20 @@ export function LiveMenuPreview({
           virtualSubmenus.set(key, group);
         }
         group.children = [...(group.children ?? []), copy.label];
+        continue;
+      }
+      if (!copy.submenu && !copy.separator && copy.row && copy.row > 0) {
+        const existingBar = customRowGroups.get(copy.row);
+        if (existingBar) {
+          existingBar.rowItems = [...(existingBar.rowItems ?? []), copy];
+          continue;
+        }
+        const bar: PreviewRow = {
+          ...copy,
+          rowItems: [copy],
+        };
+        customRowGroups.set(copy.row, bar);
+        topCustomRows.push(bar);
         continue;
       }
       topCustomRows.push(copy.submenu ? (customMap.get(copy.label.toLowerCase()) ?? copy) : copy);
@@ -785,7 +804,11 @@ export function LiveMenuPreview({
   };
 
   const safeHoveredIdx = rows.length > 0 ? Math.min(hoveredIdx, rows.length - 1) : -1;
-  const activeRow = safeHoveredIdx >= 0 ? rows[safeHoveredIdx] : undefined;
+  const activeContainerRow = safeHoveredIdx >= 0 ? rows[safeHoveredIdx] : undefined;
+  const activeRow =
+    activeContainerRow?.rowItems && activeContainerRow.rowItems.length > 0
+      ? activeContainerRow.rowItems[Math.min(hoveredRowBtnIdx, activeContainerRow.rowItems.length - 1)]
+      : activeContainerRow;
   const effectiveTipKey: keyof TipColors = activeRow?.tipStyle || activeTipKey;
   const tipDef = TIP_STYLE_ORDER.find((s) => s.key === effectiveTipKey) ?? TIP_STYLE_ORDER[2];
   const tipPair = activeTip.colors[effectiveTipKey] ?? (isDark ? tipDef.darkFallback : tipDef.lightFallback);
@@ -1001,6 +1024,86 @@ export function LiveMenuPreview({
                 {rows.map((row, idx) => {
                   if (row.separator) return renderSeparator(`sep-${idx}`);
                   const active = idx === safeHoveredIdx;
+                  if (row.rowItems && row.rowItems.length > 0) {
+                    return (
+                      <div
+                        key={`iconrow-${row.row}-${idx}`}
+                        className="flex items-center gap-1"
+                        style={{
+                          margin: `${itemMargin[1]}px ${itemMargin[2]}px ${itemMargin[3]}px ${itemMargin[0]}px`,
+                          width: `calc(100% - ${itemMargin[0] + itemMargin[2]}px)`,
+                        }}
+                        aria-label={`Icon Row ${row.row}`}
+                      >
+                        {row.rowItems.map((btn, bi) => {
+                          const btnActive = active && hoveredRowBtnIdx === bi;
+                          const btnDisabled = Boolean(btn.disabled);
+                          const btnFg = btnActive
+                            ? btnDisabled
+                              ? textSelectDisabled
+                              : textSelect
+                            : btnDisabled
+                            ? textNormalDisabled
+                            : textNormal;
+                          const btnBg = btnActive
+                            ? btnDisabled
+                              ? backSelectDisabled
+                              : backSelect
+                            : btnDisabled
+                            ? backNormalDisabled
+                            : backNormal;
+                          const btnBrd = btnActive
+                            ? btnDisabled
+                              ? borderSelectDisabled
+                              : borderSelect
+                            : btnDisabled
+                            ? borderNormalDisabled
+                            : borderNormal;
+                          return (
+                            <button
+                              key={btn.nodeId ?? `${btn.label}-${bi}`}
+                              type="button"
+                              title={btn.tipText || btn.label}
+                              onMouseEnter={() => {
+                                setHoveredIdx(idx);
+                                setHoveredRowBtnIdx(bi);
+                                setShowSubmenu(false);
+                              }}
+                              onFocus={() => {
+                                setHoveredIdx(idx);
+                                setHoveredRowBtnIdx(bi);
+                                setShowSubmenu(false);
+                              }}
+                              onClick={() => {
+                                setHoveredIdx(idx);
+                                setHoveredRowBtnIdx(bi);
+                                setShowSubmenu(false);
+                              }}
+                              onDoubleClick={() => handleRowDoubleClick(btn)}
+                              onContextMenu={(e) => openRowContextMenu(e, btn)}
+                              className="flex flex-1 items-center justify-center border-none transition-colors"
+                              style={{
+                                minWidth: 32,
+                                height: Math.max(32, scaledImgSize + 16),
+                                borderRadius: itemRadius,
+                                background: btnBg,
+                                boxShadow: btnBrd && btnBrd !== 'transparent' ? `inset 0 0 0 1px ${btnBrd}` : undefined,
+                                color: btnFg,
+                                opacity: btn.hiddenShift ? 0.68 : 1,
+                              }}
+                              aria-label={btn.label}
+                            >
+                              {btn.icon && btn.icon.kind !== 'none' ? (
+                                <IconGlyph icon={btn.icon} size={scaledImgSize} palette={theme.image.colors} isDark={isDark} />
+                              ) : (
+                                <span className="text-xs font-semibold leading-none">{btn.label.charAt(0).toUpperCase()}</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  }
                   const isDisabled = Boolean(row.disabled);
                   const fg = active ? (isDisabled ? textSelectDisabled : textSelect) : isDisabled ? textNormalDisabled : textNormal;
                   const bg = active ? (isDisabled ? backSelectDisabled : backSelect) : isDisabled ? backNormalDisabled : backNormal;
@@ -1469,6 +1572,35 @@ export function LiveMenuPreview({
                     >
                       <EyeOff size={13} /> {contextMenu.row.hiddenShift ? 'Show normally' : 'Hide (Shift-only)'}
                     </button>
+                    {!contextMenu.row.submenu && (contextMenu.row.row && contextMenu.row.row > 0 ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                        onClick={() => {
+                          onUpdateCustomNode(contextMenu.row.nodeId!, (n) =>
+                            n.kind === 'item' ? { ...n, row: null } : n,
+                          );
+                          setContextMenu(null);
+                        }}
+                      >
+                        <LayoutGrid size={13} /> Move out of Icon Row {contextMenu.row.row}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                        onClick={() => {
+                          onUpdateCustomNode(contextMenu.row.nodeId!, (n) =>
+                            n.kind === 'item' ? { ...n, row: 1 } : n,
+                          );
+                          setContextMenu(null);
+                        }}
+                      >
+                        <LayoutGrid size={13} /> Add to Icon Row 1
+                      </button>
+                    ))}
                   </>
                 )}
                 {onDuplicateCustomNode && (

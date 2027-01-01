@@ -50,8 +50,42 @@ describe('Preview <-> C++ Theme.h parity', () => {
     expect(byKey.danger.lightFallback).toEqual(['#f6e8e9', '#000000']);
   });
 
+  it('defaults to Windows 11 compact glass menu style', () => {
+    const theme = createDefaultTheme();
+    expect(theme.presetId).toBe('win11-glass');
+    expect(theme.name).toBe('modern');
+    expect(theme.background.effect).toBe(3);
+    expect(theme.background.opacity).toBe('auto');
+
+    const dark = resolveEffectiveThemeMetrics(theme, true);
+    expect(dark.bgBase).toBe('#2c2c2c');
+    expect(dark.bgOpacity).toBe(82);
+    expect(dark.borderPadding).toEqual([0, 4, 0, 4]);
+    expect(dark.itemPadding).toEqual([10, 4, 10, 4]);
+    expect(dark.itemMargin).toEqual([4, 0, 4, 0]);
+    expect(dark.borderRadius).toBe(8);
+    expect(dark.itemRadius).toBe(4);
+    expect(dark.fontSize).toBe(13);
+
+    const light = resolveEffectiveThemeMetrics(theme, false);
+    expect(light.bgBase).toBe('#f9f9f9');
+    expect(light.bgOpacity).toBe(90);
+  });
+
   it('resolves system theme to compact native Windows 11 defaults', () => {
     const theme = createDefaultTheme();
+    theme.presetId = 'system-auto';
+    theme.name = 'system';
+    theme.background.effect = 0;
+    theme.background.opacity = 100;
+    theme.border.padding = null;
+    theme.border.radius = null;
+    theme.item.padding = null;
+    theme.item.margin = null;
+    theme.item.radius = null;
+    theme.font.size = null;
+    theme.separator.margin = null;
+
     const dark = resolveEffectiveThemeMetrics(theme, true);
     expect(dark.bgBase).toBe('#2b2b2b');
     expect(dark.bgOpacity).toBe(100);
@@ -75,6 +109,7 @@ describe('Preview <-> C++ Theme.h parity', () => {
     theme.name = 'modern';
     theme.background.opacity = 'auto';
     theme.background.effect = 'auto';
+    theme.font.size = null;
 
     const dark = resolveEffectiveThemeMetrics(theme, true);
     expect(dark.effect).toBe(3);
@@ -101,6 +136,7 @@ describe('Preview <-> C++ Theme.h parity', () => {
 
   it('lets explicit item.padding override view.* density (ContextMenu.cpp:3215 vs 3416)', () => {
     const theme = createDefaultTheme();
+    theme.item.padding = null;
     theme.view = 'wide';
     const fromView = resolveEffectiveThemeMetrics(theme, true);
     expect(fromView.itemPadding[1]).toBe(10);
@@ -124,16 +160,20 @@ describe('Preview <-> C++ Theme.h parity', () => {
   it('resolves white, black, and classic built-in themes accurately', () => {
     const white = createDefaultTheme();
     white.name = 'white';
+    white.separator.size = null;
     expect(resolveEffectiveThemeMetrics(white, false).bgBase).toBe('#ffffff');
     expect(resolveEffectiveThemeMetrics(white, false).separatorSize).toBe(3);
 
     const black = createDefaultTheme();
     black.name = 'black';
+    black.separator.size = null;
     expect(resolveEffectiveThemeMetrics(black, true).bgBase).toBe('#000000');
     expect(resolveEffectiveThemeMetrics(black, true).separatorSize).toBe(3);
 
     const classic = createDefaultTheme();
     classic.name = 'classic';
+    classic.border.radius = null;
+    classic.item.radius = null;
     const cm = resolveEffectiveThemeMetrics(classic, false);
     // Per ContextMenu.cpp:2817, Classic delegates to Theme::Light(false)/Dark(false)
     expect(cm.borderRadius).toBe(8);
@@ -270,17 +310,17 @@ describe('Discovered third-party app items filtering & CLSID rule matching', () 
     expect(dirItems.map((i) => i.label)).toEqual(['Open with Code', 'Git Bash Here']);
   });
 
-  it('hides opaque COM shell extensions by default and includes them when toggled on', () => {
+  it('includes all discovered app items (verbs and handlers) by default and can hide handlers', () => {
     const discovered = [
       { label: 'Open with Code', source: 'verb', contexts: ['file'], extended: false },
       { label: '7-Zip', source: 'handler', contexts: ['file'], extended: false },
     ];
     expect(filterDiscoveredForContext(discovered, ['Open'], 'file', false).map((i) => i.label)).toEqual([
       'Open with Code',
-    ]);
-    expect(filterDiscoveredForContext(discovered, ['Open'], 'file', false, true).map((i) => i.label)).toEqual([
-      'Open with Code',
       '7-Zip',
+    ]);
+    expect(filterDiscoveredForContext(discovered, ['Open'], 'file', false, false).map((i) => i.label)).toEqual([
+      'Open with Code',
     ]);
   });
 

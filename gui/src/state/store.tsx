@@ -459,7 +459,25 @@ export function GuiProvider({ children }: { children: React.ReactNode }) {
           backend.discoverShellMenuItems().catch(() => [] as DiscoveredMenuItem[]),
         ]);
         if (!mounted) return;
-        setSystemStatus(status);
+        let resolvedStatus = status;
+        if (isTauriRuntime() && status.isWindows && !status.com.win11ClassicOverride) {
+          try {
+            const changed = await backend.ensureWin11FullMenu();
+            if (changed) {
+              resolvedStatus = await backend.getSystemStatus(loaded.shellInstallDir);
+              if (mounted) {
+                setExplorerRestart({
+                  reason: 'Windows 11 full menu was enabled automatically in the background.',
+                  modalOpen: false,
+                });
+              }
+            }
+          } catch {
+            // non-fatal; will retry on Turn On Shell
+          }
+        }
+        if (!mounted) return;
+        setSystemStatus(resolvedStatus);
         setBackups(bks);
         setProfiles(profs);
         setSystemFonts(fonts);

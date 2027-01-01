@@ -277,6 +277,7 @@ namespace Nilesoft
 			auto_expr title;
 			auto_expr checked;
 			auto_expr column;
+			auto_expr row;
 			// static item property
 			auto_expr invoke;
 			bool has_clsid = false;

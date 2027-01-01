@@ -19,9 +19,6 @@ import {
 } from 'lucide-react';
 import { GuiProvider, useGui } from './state/store';
 import { LiveMenuPreview } from './components/LiveMenuPreview';
-import { Win11CompactMenuPreview } from './components/Win11CompactMenuPreview';
-import { getWin11CompactMenu } from './lib/windowsMenus';
-import { backend } from './lib/backend';
 import { InfoHint } from './components/InfoHint';
 import { ReleaseNotesDialog, UpdateBanner } from './components/UpdateUi';
 import {
@@ -55,10 +52,6 @@ function GuiShell() {
     applying,
     restartingExplorer,
     applyNow,
-    systemStatus,
-    refreshSystem,
-    requireExplorerRestart,
-    notify,
     toasts,
     dismissToast,
     updateSettings,
@@ -82,10 +75,8 @@ function GuiShell() {
   } = useGui();
 
   const [previewContext, setPreviewContext] = useState<string>('file');
-  const [previewMenuMode, setPreviewMenuMode] = useState<'auto' | 'compact' | 'full'>('auto');
-  const [enablingFullMenu, setEnablingFullMenu] = useState(false);
   const [customOnlyPreview, setCustomOnlyPreview] = useState(false);
-  const [showExtensionsPreview, setShowExtensionsPreview] = useState(false);
+  const [showExtensionsPreview, setShowExtensionsPreview] = useState(true);
   const [holdShiftPreview, setHoldShiftPreview] = useState(false);
   const [multiSelectPreview, setMultiSelectPreview] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
@@ -133,33 +124,6 @@ function GuiShell() {
   const selectedLang = languagesCatalog.find((l) => l.code === config.language.mode);
   const activeCleanupCount = config.cleanupRules.filter((r) => r.enabled).length;
   const discoveredHandlerCount = discoveredItems.filter((i) => i.source === 'handler').length;
-  const win11FullMenuOn = Boolean(systemStatus?.com.win11ClassicOverride);
-  const hasCompactContext = getWin11CompactMenu(previewContext).supportsShowMore;
-  const showCompactPreview =
-    hasCompactContext &&
-    !customOnlyPreview &&
-    (previewMenuMode === 'compact' || (previewMenuMode === 'auto' && !win11FullMenuOn));
-  const blockedClsidCount = config.cleanupRules.filter(
-    (r) => r.enabled && r.visibility === 'remove' && Boolean(r.clsid?.trim()),
-  ).length;
-
-  const enableWin11FullMenuFromPreview = async () => {
-    setEnablingFullMenu(true);
-    try {
-      const res = await backend.runShellCli(['-treat-on', '-silent'], true, config.shellInstallDir);
-      const after = await refreshSystem();
-      if (!res.success || (after && !after.com.win11ClassicOverride)) {
-        notify(res.stderr || res.stdout || 'Could not enable Win11 Full Menu. Approve the Administrator prompt and try again.', 'error');
-        return;
-      }
-      setPreviewMenuMode('auto');
-      requireExplorerRestart('Windows 11 full context menu has been turned On.');
-    } catch (err) {
-      notify(String(err), 'error');
-    } finally {
-      setEnablingFullMenu(false);
-    }
-  };
   const availableUpdate = updateState.result?.updateAvailable ? updateState.result : null;
   const isUpdateSkipped =
     availableUpdate != null && updateSettings.skippedVersion === availableUpdate.latestVersion;
@@ -326,7 +290,7 @@ function GuiShell() {
                 Windows Menu Preview
               </h2>
               <InfoHint label="About Windows Menu Preview">
-                Interactive preview for every Windows right-click case. <strong>Drag</strong> custom items to reorder, <strong>right-click</strong> any row to edit, remove, hide, pin, or move it, and <strong>double-click</strong> any row to jump straight to it in Menus or Clean Up. Opaque COM shell extensions are hidden by default so the preview matches your actual Windows menu.
+                Live interactive preview showing built-in Windows items, your custom items, and third-party app items installed on this PC. <strong>Drag</strong> custom items to reorder, <strong>right-click</strong> any row to edit, remove, hide, pin, or move it, and <strong>double-click</strong> to jump straight to Menus or Clean Up.
               </InfoHint>
             </div>
             {!previewMode && (
@@ -365,33 +329,10 @@ function GuiShell() {
             </label>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                {hasCompactContext && !win11FullMenuOn && (
-                  <button
-                    type="button"
-                    aria-pressed={showCompactPreview}
-                    onClick={() => setPreviewMenuMode(showCompactPreview ? 'full' : 'compact')}
-                    title="Switch between the Windows 11 compact glass menu and the editable full menu"
-                    className="rounded-lg border px-2 py-0.5 text-[10px] font-medium transition-colors"
-                    style={{
-                      borderColor: showCompactPreview
-                        ? 'color-mix(in oklab, var(--status-warn) 45%, var(--border-color))'
-                        : 'color-mix(in oklab, var(--accent) 45%, var(--border-color))',
-                      background: showCompactPreview
-                        ? 'color-mix(in oklab, var(--status-warn) 12%, transparent)'
-                        : 'var(--accent-soft)',
-                      color: showCompactPreview ? 'var(--status-warn)' : 'var(--accent)',
-                    }}
-                  >
-                    {showCompactPreview ? 'Win11 Compact' : 'Full Menu'}
-                  </button>
-                )}
                 <button
                   type="button"
                   aria-pressed={customOnlyPreview}
-                  onClick={() => {
-                    setCustomOnlyPreview((v) => !v);
-                    setPreviewMenuMode('full');
-                  }}
+                  onClick={() => setCustomOnlyPreview((v) => !v)}
                   className="rounded-lg border px-2 py-0.5 text-[10px] font-medium transition-colors"
                   style={{
                     borderColor: customOnlyPreview
@@ -403,12 +344,12 @@ function GuiShell() {
                 >
                   {customOnlyPreview ? 'Custom Only' : 'All Items'}
                 </button>
-                {!showCompactPreview && !customOnlyPreview && discoveredHandlerCount > 0 && (
+                {!customOnlyPreview && discoveredHandlerCount > 0 && (
                   <button
                     type="button"
                     aria-pressed={showExtensionsPreview}
                     onClick={() => setShowExtensionsPreview((v) => !v)}
-                    title="Show or hide third-party COM shell extensions (disabled by default to match Windows)"
+                    title="Show or hide third-party app shell extensions discovered from Windows Registry"
                     className="rounded-lg border px-2 py-0.5 text-[10px] font-medium transition-colors"
                     style={{
                       borderColor: showExtensionsPreview
@@ -418,46 +359,34 @@ function GuiShell() {
                       color: showExtensionsPreview ? 'var(--accent)' : 'var(--text-muted)',
                     }}
                   >
-                    Extensions ({discoveredHandlerCount})
+                    App Items ({discoveredHandlerCount})
                   </button>
                 )}
               </div>
-              {!showCompactPreview && (
-                <div className="flex items-center gap-2.5">
-                  <label className="inline-flex cursor-pointer items-center gap-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                    <input
-                      type="checkbox"
-                      checked={multiSelectPreview}
-                      onChange={(e) => setMultiSelectPreview(e.target.checked)}
-                      className="accent-[var(--accent)]"
-                    />
-                    <span>Multi</span>
-                  </label>
-                  <label className="inline-flex cursor-pointer items-center gap-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                    <input
-                      type="checkbox"
-                      checked={holdShiftPreview}
-                      onChange={(e) => setHoldShiftPreview(e.target.checked)}
-                      className="accent-[var(--accent)]"
-                    />
-                    <span>Shift</span>
-                  </label>
-                </div>
-              )}
+              <div className="flex items-center gap-2.5">
+                <label className="inline-flex cursor-pointer items-center gap-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <input
+                    type="checkbox"
+                    checked={multiSelectPreview}
+                    onChange={(e) => setMultiSelectPreview(e.target.checked)}
+                    className="accent-[var(--accent)]"
+                  />
+                  <span>Multi</span>
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <input
+                    type="checkbox"
+                    checked={holdShiftPreview}
+                    onChange={(e) => setHoldShiftPreview(e.target.checked)}
+                    className="accent-[var(--accent)]"
+                  />
+                  <span>Shift</span>
+                </label>
+              </div>
             </div>
           </div>
 
-          {showCompactPreview ? (
-            <Win11CompactMenuPreview
-              contextType={previewContext}
-              darkMode={config.theme.dark}
-              blockedClsidCount={blockedClsidCount}
-              enablingFullMenu={enablingFullMenu}
-              onShowMore={() => setPreviewMenuMode('full')}
-              onEnableFullMenu={() => void enableWin11FullMenuFromPreview()}
-            />
-          ) : (
-            <LiveMenuPreview
+          <LiveMenuPreview
             theme={config.theme}
             tipSettings={config.settings.tip}
             sampleNodes={config.menus}
@@ -495,7 +424,6 @@ function GuiShell() {
               </>
             }
           />
-          )}
 
           {/* Compact live configuration summary */}
           <div className="gui-subcard flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
